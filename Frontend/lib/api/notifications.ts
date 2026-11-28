@@ -1,5 +1,7 @@
 import client, { type ApiResponse } from './client';
 
+export const NOTIFICATIONS_CHANGED_EVENT = 'aimrs:notifications-changed';
+
 export interface Notification {
   id: string;
   recipientId: string;

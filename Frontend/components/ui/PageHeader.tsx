@@ -38,7 +38,7 @@ export function PageHeader({
         ) : (
           heading
         )}
-        {detail && <p className="mt-1 max-w-3xl text-sm text-slate-600">{detail}</p>}
+        {detail && <p className={`mt-1 max-w-3xl text-sm ${inverse ? 'text-blue-50' : 'text-slate-600'}`}>{detail}</p>}
       </div>
       {action && <div className="flex-none">{action}</div>}
     </header>

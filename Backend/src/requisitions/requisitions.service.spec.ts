@@ -459,6 +459,7 @@ describe('RequisitionsService', () => {
         'Dell Latitude 5420',
         AssetType.ICT,
         AssetClass.SEP,
+        undefined,
       );
       expect(mockItemRepo.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -546,8 +547,19 @@ describe('RequisitionsService', () => {
         expect(result.requestNumber).toBe(num(59));
       });
 
-      it('takes the numbering lock before reading the existing numbers, and saves the header in that same transaction', async () => {
+      it('takes the numbering lock and saves the request and items before notifying the approver', async () => {
         qb.getRawMany.mockResolvedValue([]);
+        const transaction =
+          mockReqRepo.manager.transaction.getMockImplementation()!;
+        mockReqRepo.manager.transaction.mockImplementationOnce(
+          async (write) => {
+            const requisition = await transaction(write);
+            expect(mockReqRepo.save).toHaveBeenCalledTimes(1);
+            expect(mockItemRepo.save).toHaveBeenCalledTimes(1);
+            expect(mockNotifService.notify).not.toHaveBeenCalled();
+            return requisition;
+          },
+        );
 
         await service.create(dto, 'emp-1', UserRole.EMPLOYEE, '127.0.0.1');
 
@@ -1748,8 +1760,94 @@ describe('RequisitionsService', () => {
       expect(mockNotifService.notify).toHaveBeenCalledWith(
         req.requestedById,
         NotificationAlertType.REQUISITION_FULFILLED,
-        expect.any(String),
-        expect.any(String),
+        'Requisition fulfillment recorded',
+        expect.stringContaining(req.requestNumber),
+        req.id,
+        'requisition',
+      );
+    });
+
+    it.each([
+      { asset: true, supply: false, title: 'Asset issued to you' },
+      { asset: false, supply: true, title: 'Supplies released' },
+      {
+        asset: true,
+        supply: true,
+        title: 'Assets issued and supplies released',
+      },
+    ])('reports the handover as $title', async ({ asset, supply, title }) => {
+      const unit = {
+        id: 'unit-1',
+        assetType: AssetType.ICT,
+        assetClass: AssetClass.SEP,
+        itemDescription: 'Monitor',
+      };
+      const stock = {
+        id: 'stock-1',
+        assetType: AssetType.SUPPLIES,
+        assetClass: AssetClass.IES,
+        itemDescription: 'Bond paper',
+        quantity: 10,
+      };
+      const entries = [
+        ...(asset ? [{ record: unit, quantity: 1 }] : []),
+        ...(supply ? [{ record: stock, quantity: 4 }] : []),
+      ];
+      const req = makeReq({
+        status: RequisitionStatus.PENDING_FULFILLMENT,
+        items: entries.map(({ record, quantity }) => ({
+          id: record.id + '-line',
+          assetType: record.assetType,
+          assetClass: record.assetClass,
+          itemDescription: record.itemDescription,
+          quantity,
+        })) as RequisitionItemEntity[],
+      });
+      mockReqRepo.findOne.mockResolvedValue(req);
+      mockReqRepo.save.mockImplementation((value) => Promise.resolve(value));
+      mockReqRepo.createQueryBuilder.mockReturnValueOnce({
+        setLock: jest.fn().mockReturnThis(),
+        where: jest.fn().mockReturnThis(),
+        getOne: jest.fn().mockResolvedValue(req),
+      });
+      mockAssetRepo.findOne.mockImplementation(({ where }) => {
+        const record = entries.find(
+          (entry) => entry.record.id === where.id,
+        )?.record;
+        return Promise.resolve({
+          ...record,
+          status: AssetStatus.AVAILABLE,
+          condition: AssetCondition.SERVICEABLE,
+          custodianId: null,
+        });
+      });
+
+      await service.fulfill(
+        req.id,
+        'custodian-1',
+        UserRole.ASSET_CUSTODIAN,
+        {
+          recordHandover: true,
+          fulfilledItems: entries.map(({ record }) => ({
+            requisitionItemId: record.id + '-line',
+            assetId: record.id,
+          })),
+        },
+        '127.0.0.1',
+      );
+
+      const expected = [
+        `Fulfillment was recorded for requisition ${req.requestNumber}.`,
+        ...(asset
+          ? ['One asset was issued to you. See My Assigned Assets for details.']
+          : []),
+        ...(supply ? ['4 supply units were released to you.'] : []),
+      ].join(' ');
+      expect(mockNotifService.notify).toHaveBeenCalledWith(
+        req.requestedById,
+        NotificationAlertType.REQUISITION_FULFILLED,
+        title,
+        expected,
         req.id,
         'requisition',
       );

@@ -154,7 +154,7 @@ export function RequisitionDetailView({ request, fulfillment = false }: Readonly
             <p className="font-semibold text-slate-800">{item.itemDescription}</p>
             {item.inInventory === false && <Chip tone="amber" icon={<AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />}>Not in inventory</Chip>}
           </div>
-          <p className="mt-1 text-xs text-slate-500">{[item.assetType, item.assetClass, `Qty ${item.quantity}`].filter(Boolean).join(' · ')}</p>
+          <p className="mt-1 text-xs text-slate-500">{[item.assetType, item.assetClass, item.catalogueBrand, `Qty ${item.quantity}`].filter(Boolean).join(' · ')}</p>
         </div>)}
       </div>
     </div>

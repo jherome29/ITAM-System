@@ -16,10 +16,13 @@ export function MetricCard({
   tone,
   icon: Icon,
   href,
-}: Readonly<{ label: string; value: ReactNode; detail?: string; tone: Tone; icon: LucideIcon; href?: string }>) {
+  className = '',
+  iconClassName,
+  decoration,
+}: Readonly<{ label: string; value: ReactNode; detail?: string; tone: Tone; icon: LucideIcon; href?: string; className?: string; iconClassName?: string; decoration?: ReactNode }>) {
   const body = (
     <>
-      <span className={`grid h-12 w-12 flex-none place-items-center rounded-lg ring-1 ${toneStyles[tone]}`}>
+      <span className={`grid h-12 w-12 flex-none place-items-center rounded-lg ${iconClassName ?? `ring-1 ${toneStyles[tone]}`}`}>
         <Icon className="h-6 w-6" aria-hidden="true" />
       </span>
       <span className="min-w-0">
@@ -27,9 +30,10 @@ export function MetricCard({
         <span className="block text-2xl font-bold leading-tight text-slate-950">{value}</span>
         {detail && <span className="block text-xs text-slate-500">{detail}</span>}
       </span>
+      {decoration}
     </>
   );
-  const base = `flex min-w-0 items-center gap-4 p-4 ${surfaceClass}`;
+  const base = `flex min-w-0 items-center gap-4 p-4 ${surfaceClass} ${className}`;
   return href ? (
     <Link href={href} className={`${base} transition hover:border-blue-300 hover:shadow-md`}>
       {body}

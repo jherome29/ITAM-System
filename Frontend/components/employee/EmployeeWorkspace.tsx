@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, CalendarClock, CheckCircle2, ClipboardList, FileWarning, PackageCheck, Plus, Search } from 'lucide-react';
-import { DetailDrawer } from '@/components/ui/DetailDrawer';
 import { CenteredModal } from '@/components/ui/CenteredModal';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { Toast } from '@/components/ui/Toast';
@@ -34,12 +34,12 @@ import { EmptyMessage, EmptyRow } from '@/components/ui/EmptyRow';
 
 type EmployeeSlug = 'dashboard' | 'catalogue' | 'requisitions' | 'new-requisition' | 'assigned-assets' | 'returns-incidents';
 
-export function EmployeeWorkspace({ slug, openId }: Readonly<{ slug: EmployeeSlug; openId?: string }>) {
+export function EmployeeWorkspace({ slug, openId, returnAssetId, catalogueQuery }: Readonly<{ slug: EmployeeSlug; openId?: string; returnAssetId?: string; catalogueQuery?: string }>) {
   if (slug === 'dashboard') return <EmployeeDashboard />;
-  if (slug === 'catalogue') return <EmployeeCatalogue />;
-  if (slug === 'requisitions' || slug === 'new-requisition') return <EmployeeRequisitions initialCreateOpen={slug === 'new-requisition'} />;
-  if (slug === 'assigned-assets') return <MyAssignedAssets eyebrow="Employee Workspace" canRequestReplacement />;
-  return <EmployeeIncidents openId={openId} />;
+  if (slug === 'catalogue') return <EmployeeCatalogue key={catalogueQuery ?? ''} initialSearch={catalogueQuery} />;
+  if (slug === 'requisitions' || slug === 'new-requisition') return <EmployeeRequisitions initialCreateOpen={slug === 'new-requisition'} openId={openId} />;
+  if (slug === 'assigned-assets') return <MyAssignedAssets eyebrow="Employee Workspace" centeredDialogs />;
+  return <EmployeeIncidents openId={openId} returnAssetId={returnAssetId} />;
 }
 
 function EmployeeHeader({ title, detail, action }: Readonly<{ title: string; detail: string; action?: React.ReactNode }>) {
@@ -56,10 +56,10 @@ const TYPE_FILTERS = new Set(['ICT', 'Fixed', 'Supplies']);
 // answer means there may be more, so the page says so instead of claiming it is the whole list.
 const CATALOGUE_LIMIT = 100;
 
-function EmployeeCatalogue() {
+function EmployeeCatalogue({ initialSearch = '' }: Readonly<{ initialSearch?: string }>) {
   const [items, setItems] = useState<CatalogueItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch);
   const [filter, setFilter] = useState('All');
   const [selected, setSelected] = useState<CatalogueItem | null>(null);
   const [requested, setRequested] = useState<string[]>([]);
@@ -94,13 +94,15 @@ function EmployeeCatalogue() {
     <CenteredModal open={Boolean(selected)} title={selected ? `Request ${selected.itemDescription}` : 'Request item'} description="Complete the details below to submit this item for approval." onClose={() => setSelected(null)}>{selected && <RequisitionForm defaultItem={selected} onSubmit={(created) => { setRequested((current) => [...current, catalogueItemKey(selected)]); setSelected(null); setToast(`${selected.itemDescription} request ${created.requestNumber} was submitted for approval.`); askToPrint('requisition', created.id, created.requestNumber); }} />}</CenteredModal><Toast message={toast} />{printPrompt}</div>;
 }
 
-function EmployeeRequisitions({ initialCreateOpen = false }: Readonly<{ initialCreateOpen?: boolean }>) {
+function EmployeeRequisitions({ initialCreateOpen = false, openId }: Readonly<{ initialCreateOpen?: boolean; openId?: string }>) {
+  const router = useRouter();
   const [requests, setRequests] = useState<Requisition[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('All');
   const [creating, setCreating] = useState(initialCreateOpen);
   const [selected, setSelected] = useState<Requisition | null>(null);
+  const [linkedResult, setLinkedResult] = useState<{ id: string; request: Requisition | null } | null>(null);
   const [toast, setToast] = useState('');
   const { ask: askToPrint, prompt: printPrompt } = usePrintPrompt();
 
@@ -112,6 +114,22 @@ function EmployeeRequisitions({ initialCreateOpen = false }: Readonly<{ initialC
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    if (!openId) return;
+    let current = true;
+    requisitionsApi.getOne(openId)
+      .then((res) => { if (current) setLinkedResult({ id: openId, request: res.data }); })
+      .catch(() => { if (current) setLinkedResult({ id: openId, request: null }); });
+    return () => { current = false; };
+  }, [openId]);
+
+  const linked = openId && linkedResult?.id === openId ? linkedResult : null;
+  const detail = selected ?? linked?.request;
+  const closeDetail = () => {
+    setSelected(null);
+    if (openId) router.replace('/employee/requisitions', { scroll: false });
+  };
 
   const rows = requests.filter((request) => {
     const matchesFilter = filter === 'All' || request.status === filter || request.requisitionType === filter;
@@ -128,14 +146,19 @@ function EmployeeRequisitions({ initialCreateOpen = false }: Readonly<{ initialC
     <SearchToolbar value={search} onChange={setSearch} filterLabel="All requisitions" filterValue={filter} filterOptions={['All', 'pending_supervisor', 'pending_fulfillment', 'on_hold', 'fulfilled', 'rejected', 'cancelled', 'new', 'replacement', 'repair', 'supply']} onFilterChange={setFilter} />
     {loading ? <Panel title="Requisition History" detail="Loading your requisitions…"><div className="p-4"><LoadingSkeleton rows={6} /></div></Panel> : rows.length === 0 ? <Panel title="Requisition History" detail="0 requests match your filters"><EmptyMessage>You have not submitted any requisitions yet.</EmptyMessage></Panel> : <Panel title="Requisition History" detail={`${rows.length} requests shown`}><TableWrap><table className="min-w-[1000px] w-full"><thead><tr><th className={thClass}>Request</th><th className={thClass}>Type</th><th className={thClass}>Quantity</th><th className={thClass}>Required date</th><th className={thClass}>Approving officer</th><th className={thClass}>Last update</th><th className={thClass}>Status</th></tr></thead><tbody>{paged.pageItems.map((request) => { const items = request.items ?? []; const primaryItem = items[0]?.itemDescription ?? 'Requisition'; const extraItems = items.length > 1 ? ` +${items.length - 1} more` : ''; const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0); return <tr key={request.id} className="hover:bg-slate-50"><td className={tdClass}><button type="button" onClick={() => setSelected(request)} className="text-left"><span className="block font-bold text-slate-950"><ClampText lines={2}>{`${primaryItem}${extraItems}`}</ClampText></span><span className="text-xs text-slate-500">{request.requestNumber}</span></button></td><td className={tdClass}>{request.requisitionType.replace(/_/g, ' ')}</td><td className={tdClass}>{totalQuantity}</td><td className={tdClass}>{formatDate(request.requiredDate)}</td><td className={tdClass}>{request.approver?.name ?? 'Not yet assigned'}</td><td className={tdClass}>{formatDateTime(request.updatedAt)}</td><td className={tdClass}><StatusBadge status={request.status} label={requisitionStatusLabel(request.status)} /></td></tr>; })}</tbody></table></TableWrap><Pager page={paged.page} total={paged.total} pageSize={paged.size} onPage={paged.setPage} noun="requests" /></Panel>}
     <CenteredModal open={creating} title="New requisition" description="Provide the request details and justification for approval." onClose={() => setCreating(false)}><RequisitionForm onSubmit={handleCreate} /></CenteredModal>
-    <DetailDrawer open={Boolean(selected)} title={selected?.requestNumber ?? 'Requisition details'} onClose={() => setSelected(null)}>{selected && <RequisitionDetailView request={selected} />}</DetailDrawer><Toast message={toast} />{printPrompt}</div>;
+    <CenteredModal open={Boolean(selected || openId)} title={detail?.requestNumber ?? 'Requisition details'} onClose={closeDetail}>
+      {detail ? <RequisitionDetailView request={detail} /> : linked
+        ? <Notice tone="red">Could not open this requisition.</Notice>
+        : <LoadingSkeleton rows={5} />}
+    </CenteredModal><Toast message={toast} />{printPrompt}</div>;
 }
 
 
 // Live "Returns & Incidents" — every return / incident request the user filed,
 // with status, attachments and the custodian's decisions. `openId` comes from a
 // notification deep-link and opens that request's drawer on arrival.
-function EmployeeIncidents({ openId }: Readonly<{ openId?: string }>) {
+function EmployeeIncidents({ openId, returnAssetId }: Readonly<{ openId?: string; returnAssetId?: string }>) {
+  const router = useRouter();
   const [assets, setAssets] = useState<Asset[]>([]);
   const [requests, setRequests] = useState<AssetRequest[]>([]);
   const [loading, setLoading] = useState(true);
@@ -189,10 +212,20 @@ function EmployeeIncidents({ openId }: Readonly<{ openId?: string }>) {
   });
   const paged = usePaged(rows, `${search}|${filter}`);
   const hasIssued = assets.some((a) => a.status === 'issued');
+  const returnAsset = returnAssetId && !loading && !error
+    ? assets.find((a) => a.id === returnAssetId && a.status === 'issued')
+    : undefined;
+  const closeForm = () => {
+    setCreating(false);
+    if (returnAssetId) router.replace('/employee/returns-incidents', { scroll: false });
+  };
 
   return <div className="space-y-5"><EmployeeHeader title="Returns & Incidents" detail="Return an asset or report a repair, damage, loss or theft involving property assigned to you." action={<PrimaryButton icon={Plus} disabled={!hasIssued} onClick={() => setCreating(true)}>File report</PrimaryButton>} />
     <div className="border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">For loss or theft, notify your supervisor and the responsible custodian immediately in addition to filing this report.</div>
     {error && <Notice tone="red">{error}</Notice>}
+    {returnAssetId && !loading && !error && !returnAsset && (
+      <Notice tone="amber">This asset is no longer listed under your issued assets. Check My Assigned Assets for your current assignments.</Notice>
+    )}
     <SearchToolbar value={search} onChange={setSearch} filterLabel="All requests" filterValue={filter} filterOptions={filters} onFilterChange={setFilter} />
     <Panel title="My Requests" detail={loading ? 'Loading…' : `${rows.length} of ${requests.length} requests`}>
       {loading ? <div className="p-4"><LoadingSkeleton rows={4} /></div> : <TableWrap><table className="min-w-[760px] w-full"><thead><tr><th className={thClass}>Request</th><th className={thClass}>Type</th><th className={thClass}>Asset</th><th className={thClass}>Filed</th><th className={thClass}>Status</th><th className={thClass} /></tr></thead><tbody>
@@ -208,36 +241,29 @@ function EmployeeIncidents({ openId }: Readonly<{ openId?: string }>) {
       </tbody></table></TableWrap>}
       <Pager page={paged.page} total={paged.total} pageSize={paged.size} onPage={paged.setPage} noun="requests" />
     </Panel>
-    <DetailDrawer open={creating} title="File return or incident report" onClose={() => setCreating(false)}>
-      {creating && <AssetRequestForm assets={assets} myRequests={requests} onSubmitted={(r) => { setCreating(false); notify(`${r.requestNumber} submitted — the ${r.custodianLabel ?? 'custodian'} has been notified.`); askToPrint('asset_request', r.id, r.requestNumber); void load(); }} />}
-    </DetailDrawer>
-    <DetailDrawer open={Boolean(selected)} title={selected?.requestNumber ?? 'Request'} onClose={() => setSelected(null)}>
+    <CenteredModal open={creating || Boolean(returnAsset)} title={returnAsset ? 'Request return' : 'File return or incident report'} onClose={closeForm}>
+      {(creating || returnAsset) && <AssetRequestForm
+        key={returnAsset?.id ?? 'report'}
+        assets={assets}
+        myRequests={requests}
+        fixedAssetId={returnAsset?.id}
+        fixedType={returnAsset ? 'return' : undefined}
+        onSubmitted={(r) => { closeForm(); notify(`${r.requestNumber} submitted — the ${r.custodianLabel ?? 'custodian'} has been notified.`); askToPrint('asset_request', r.id, r.requestNumber); void load(); }}
+      />}
+    </CenteredModal>
+    <CenteredModal open={Boolean(selected)} title={selected?.requestNumber ?? 'Request'} onClose={() => setSelected(null)}>
       {selected && <div className="space-y-4">
         <AssetRequestDetail request={selected} audience="requester" />
+        {selected.type === 'return' && selected.status === 'completed' && (
+          <Link href="/employee/requisitions/new" className="text-sm font-semibold text-blue-700 hover:underline">
+            Still need an item? Submit a new requisition
+          </Link>
+        )}
         {isOpen(selected) && <SecondaryButton onClick={() => setCancelling(selected)}>Cancel request</SecondaryButton>}
       </div>}
-    </DetailDrawer>
+    </CenteredModal>
     <ConfirmDialog open={Boolean(cancelling)} title={`Cancel ${cancelling?.requestNumber ?? ''}?`} detail="The custodian will be notified that you no longer need this request." confirmLabel="Cancel request" cancelLabel="Keep request" onConfirm={() => void confirmCancel()} onCancel={() => setCancelling(null)} />
     <Toast message={toast} />
     {printPrompt}
   </div>;
-}
-
-export function EmployeeRequisitionDetail({ id }: Readonly<{ id: string }>) {
-  const [request, setRequest] = useState<Requisition | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    // GET /v1/requisitions/:id is scoped server-side to requests the caller is
-    // permitted to see, so a missing/forbidden record surfaces the same
-    // "not found" state below rather than needing a client-side ownership check.
-    requisitionsApi.getOne(id)
-      .then((res) => setRequest(res.data))
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [id]);
-
-  if (loading) return <div className="max-w-3xl space-y-5"><EmployeeHeader title="Requisition details" detail="Loading your requisition…" /><Panel title="Requisition details"><div className="p-5"><LoadingSkeleton rows={6} /></div></Panel></div>;
-  if (!request) return <div className="space-y-5"><EmployeeHeader title="Requisition not found" detail="This request does not exist or is not assigned to the current employee." /><Link href="/employee/requisitions" className="text-sm font-bold text-blue-700">Return to My Requisitions</Link></div>;
-  return <div className="max-w-3xl space-y-5"><EmployeeHeader title={request.requestNumber} detail="Your requisition details and approval progress." /><Panel title="Requisition Details"><div className="p-5"><RequisitionDetailView request={request} /></div></Panel><Link href="/employee/requisitions" className="inline-flex text-sm font-bold text-blue-700">Back to My Requisitions</Link></div>;
 }

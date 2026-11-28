@@ -495,7 +495,8 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{ role: ProposedUs
 
   const selectedRequisitionDetail = isRequisitionPage && selected ? requisitionById[String(selected.id)] : undefined;
 
-  const handover = isCustodianFulfillment && confirmAction === 'Fulfill' && selectedRequisitionDetail &&
+  const handover = isFulfillmentPage && confirmAction === 'Fulfill' && selectedRequisitionDetail &&
+    (isCustodianFulfillment || selectedRequisitionDetail.items.some((item) => item.catalogueBrand != null)) &&
     !['replacement', 'repair'].includes(selectedRequisitionDetail.requisitionType) ? selectedRequisitionDetail : null;
   const custodyFacts = selected ? [
     ['Property number', String(selected.propertyNumber || 'Not recorded')],

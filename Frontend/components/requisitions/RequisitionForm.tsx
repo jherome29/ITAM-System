@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertTriangle, RefreshCcw, Send } from 'lucide-react';
+import { AlertTriangle, Send } from 'lucide-react';
 import { Field, inputClass, PrimaryButton } from '@/components/admin/AdminUi';
 import { CatalogueItemPicker } from '@/components/requisitions/CatalogueItemPicker';
-import type { CatalogueItem, MyAsset } from '@/lib/api/assets';
+import type { CatalogueItem } from '@/lib/api/assets';
 import { requisitionsApi, type CreateRequisitionDto, type Requisition } from '@/lib/api/requisitions';
 import { MAX_REQUEST_QUANTITY, maxRequestQuantity } from '@/lib/requisitions/catalogue-items';
 import { localToday } from '@/lib/dates';
@@ -26,38 +26,26 @@ export interface RequisitionFormValues {
   quantity: string;
   assetType: string;
   assetClass: string;
-  replacedAssetId: string;
+  catalogueBrand?: string;
 }
 
-export type DerivedRequisitionType = 'new' | 'supply' | 'replacement';
+export type DerivedRequisitionType = 'new' | 'supply';
 
 export const REQUISITION_TYPE_LABEL: Record<DerivedRequisitionType, string> = {
   new: 'New item',
   supply: 'Supply',
-  replacement: 'Replacement',
 };
 
-/**
- * The request type follows from what is being requested — it is never picked
- * by hand. A replacement is started from My Assigned Assets on an asset that
- * qualifies; otherwise a supply (IES) item is 'supply' and anything else
- * 'new'. Repairs are not requisitions at all: they are filed from My Assigned
- * Assets → Request repair (Returns & Incidents).
- */
+/** Requests for consumables are supply requisitions. */
 export function deriveRequisitionType(
-  replacing: boolean,
   item: Pick<CatalogueItem, 'isSupply' | 'assetClass'> | null,
 ): DerivedRequisitionType {
-  if (replacing) return 'replacement';
   if (item?.isSupply || item?.assetClass === 'IES') return 'supply';
   return 'new';
 }
 
-// Raw form values → API payload. `replacedAssetId` rides along only for a
-// replacement request with a non-blank value; the backend rejects a
-// replacement without it (CLAUDE.md §17).
 export function buildCreateRequisitionDto(v: RequisitionFormValues): CreateRequisitionDto {
-  const dto: CreateRequisitionDto = {
+  return {
     requisitionType: v.requisitionType,
     justification: v.justification,
     requiredDate: v.requiredDate,
@@ -66,34 +54,26 @@ export function buildCreateRequisitionDto(v: RequisitionFormValues): CreateRequi
       quantity: Number(v.quantity),
       assetType: v.assetType,
       ...(v.assetClass ? { assetClass: v.assetClass } : {}),
+      ...(v.catalogueBrand === undefined ? {} : { catalogueBrand: v.catalogueBrand }),
       justification: v.justification,
     }],
   };
-  const replacedAssetId = v.replacedAssetId.trim();
-  if (v.requisitionType === 'replacement' && replacedAssetId) {
-    dto.replacedAssetId = replacedAssetId;
-  }
-  return dto;
 }
 
 export function RequisitionForm({
   defaultItem = null,
-  replacing = null,
   onSubmit,
 }: Readonly<{
   defaultItem?: CatalogueItem | null;
-  /** Start a replacement for this asset (from My Assigned Assets). */
-  replacing?: MyAsset | null;
   onSubmit: (created: Requisition) => void;
 }>) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [manual, setManual] = useState(false);
-  const [manualType, setManualType] = useState(replacing?.assetType ?? 'ICT');
+  const [manualType, setManualType] = useState('ICT');
   const [picked, setPicked] = useState<CatalogueItem | null>(defaultItem);
 
   const requisitionType = deriveRequisitionType(
-    Boolean(replacing),
     manual ? { isSupply: manualType === 'Supplies', assetClass: '' } : picked,
   );
 
@@ -115,10 +95,10 @@ export function RequisitionForm({
       justification: String(data.get('justification')),
       requiredDate: String(data.get('requiredDate')),
       itemDescription: manual ? String(data.get('itemDescription')) : picked!.itemDescription,
-      quantity: replacing ? '1' : String(data.get('quantity')),
+      quantity: String(data.get('quantity')),
       assetType: manual ? manualType : picked!.assetType,
-      assetClass: manual ? (replacing?.assetClass ?? '') : picked!.assetClass,
-      replacedAssetId: replacing?.id ?? '',
+      assetClass: manual ? '' : picked!.assetClass,
+      catalogueBrand: manual ? undefined : (picked!.brand ?? ''),
     });
     setSubmitting(true);
     try {
@@ -137,17 +117,6 @@ export function RequisitionForm({
   return <form className="space-y-4" onSubmit={handleSubmit}>
     {error && <Notice tone="red">{error}</Notice>}
 
-    {replacing && (
-      <div className="flex items-start gap-2 rounded-md border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900">
-        <RefreshCcw className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-        <div>
-          <p className="text-sm font-bold text-slate-950">Replacing {replacing.itemDescription}</p>
-          <p className="mt-0.5">{[replacing.propertyNumber, `${replacing.assetType} · ${replacing.assetClass}`].filter(Boolean).join(' · ')}</p>
-          <p className="mt-1">{replacing.replacement.reason} Pick the {replacing.assetType} item you need instead. Your current unit is collected when the replacement is issued.</p>
-        </div>
-      </div>
-    )}
-
     {manual ? (
       <div className="space-y-3">
         <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
@@ -155,13 +124,13 @@ export function RequisitionForm({
           <p>This item will be marked <b>not in inventory</b>. The custodian may need to put it on hold until it can be sourced.</p>
         </div>
         <Field label="Describe the item"><input name="itemDescription" required className={inputClass} placeholder="e.g. 27-inch monitor, USB-C docking station" /></Field>
-        {!replacing && <Field label="Asset type"><select name="assetType" value={manualType} onChange={(event) => setManualType(event.target.value)} className={inputClass}><option value="ICT">ICT</option><option value="Fixed">Fixed</option><option value="Supplies">Supplies</option></select></Field>}
+        <Field label="Asset type"><select name="assetType" value={manualType} onChange={(event) => setManualType(event.target.value)} className={inputClass}><option value="ICT">ICT</option><option value="Fixed">Fixed</option><option value="Supplies">Supplies</option></select></Field>
         <button type="button" onClick={() => setManual(false)} className="text-xs font-bold text-blue-700 hover:underline">← Back to inventory search</button>
       </div>
     ) : (
       <div className="space-y-1.5">
-        <span className="block text-xs font-bold text-slate-600">{replacing ? 'Replacement item from inventory' : 'Item from inventory'}</span>
-        <CatalogueItemPicker selected={picked} onSelect={pick} lockedAssetType={replacing?.assetType} unitsOnly={Boolean(replacing)} />
+        <span className="block text-xs font-bold text-slate-600">Item from inventory</span>
+        <CatalogueItemPicker selected={picked} onSelect={pick} />
         {!picked && (
           <button type="button" onClick={() => { setManual(true); setPicked(null); }} className="text-xs font-bold text-blue-700 hover:underline">Can&apos;t find it? Describe the item</button>
         )}
@@ -171,15 +140,13 @@ export function RequisitionForm({
     <div className="flex items-center gap-2 text-xs">
       <span className="font-bold text-slate-600">Request type</span>
       <Chip>{REQUISITION_TYPE_LABEL[requisitionType]}</Chip>
-      {!replacing && <span className="text-slate-500">To repair or replace an asset you hold, use My Assigned Assets.</span>}
+      <span className="text-slate-500">For an asset you hold, request a return or repair in My Assigned Assets.</span>
     </div>
     <div className="grid gap-4 sm:grid-cols-2">
-      {replacing
-        ? <Field label="Quantity"><input value="1" readOnly className={`${inputClass} bg-slate-50`} aria-describedby="replacement-qty" /><span id="replacement-qty" className="mt-1 block text-xs text-slate-500">One-for-one replacement.</span></Field>
-        : <Field label={manual || !picked ? 'Quantity' : `Quantity (max ${maxQty})`}><input key={maxQty} name="quantity" type="number" min="1" max={maxQty} defaultValue="1" required className={inputClass} /></Field>}
+      <Field label={manual || !picked ? 'Quantity' : `Quantity (max ${maxQty})`}><input key={maxQty} name="quantity" type="number" min="1" max={maxQty} defaultValue="1" required className={inputClass} /></Field>
       <Field label="Required date"><DateField name="requiredDate" required min={localToday()} /></Field>
     </div>
-    <Field label="Business justification"><textarea name="justification" required minLength={20} className={`${inputClass} h-28 py-2`} placeholder={replacing ? 'Describe what is wrong with your current unit and how it affects your work.' : 'Explain the operational need and intended use.'} /></Field>
+    <Field label="Business justification"><textarea name="justification" required minLength={20} className={`${inputClass} h-28 py-2`} placeholder="Explain the operational need and intended use." /></Field>
     <div className="border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900">Submission routes to your assigned Approving Officer. Availability and issuance are confirmed by the responsible custodian after approval.</div>
     <PrimaryButton type="submit" icon={Send} disabled={submitting}>{submitting ? 'Submitting…' : 'Submit requisition'}</PrimaryButton>
   </form>;

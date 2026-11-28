@@ -16,7 +16,7 @@ export default async function ApprovingOfficerPage({
   const segment = slug?.[0] ?? 'dashboard';
   if (segment === 'dashboard') return <ApprovingOfficerDashboard />;
   if (segment === 'notifications') return <NotificationsContent />;
-  if (segment === 'assigned-assets') return <MyAssignedAssets eyebrow="Approving Officer" canRequestReplacement showRequestHistory openId={typeof open === 'string' ? open : undefined} />;
+  if (segment === 'assigned-assets') return <MyAssignedAssets eyebrow="Approving Officer" showRequestHistory openId={typeof open === 'string' ? open : undefined} />;
   if (segment === 'approval-history') return <ApprovalHistory eyebrow="Approving Officer" />;
   // Only pages wired to real records may reach WorkflowPage; anything else is sample
   // data, so it is not found (see lib/workflow/live-pages.ts).

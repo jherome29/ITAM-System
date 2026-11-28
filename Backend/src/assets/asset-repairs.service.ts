@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, IsNull, Repository } from 'typeorm';
+import { EntityManager, In, IsNull, Repository } from 'typeorm';
 import { AssetRepairEntity } from './entities/asset-repair.entity';
 import { AssetEntity } from './entities/asset.entity';
 import { UserEntity } from '../users/entities/user.entity';
@@ -458,13 +458,15 @@ export class AssetRepairsService {
     holderId: string | null,
     openedById: string,
     ctx: RepairContext = {},
+    manager?: EntityManager,
   ) {
-    const existing = await this.repo.findOne({
+    const repo = manager?.getRepository(AssetRepairEntity) ?? this.repo;
+    const existing = await repo.findOne({
       where: { assetId: asset.id, completedAt: IsNull() },
     });
     if (existing) return existing;
-    return this.repo.save(
-      this.repo.create({
+    return repo.save(
+      repo.create({
         assetId: asset.id,
         holderId,
         assetRequestId: ctx.assetRequestId ?? null,

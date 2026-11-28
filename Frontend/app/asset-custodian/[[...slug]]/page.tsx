@@ -38,7 +38,7 @@ export default async function AssetCustodianPage({ params, searchParams }: Reado
   const basePath = '/asset-custodian/' + segment;
   if (segment === 'dashboard') return <ItAssetCustodianDashboard />;
   if (segment === 'notifications') return <NotificationsContent />;
-  if (segment === 'assigned-assets') return <MyAssignedAssets eyebrow={eyebrow} canRequestReplacement showRequestHistory openId={openId} />;
+  if (segment === 'assigned-assets') return <MyAssignedAssets eyebrow={eyebrow} showRequestHistory openId={openId} />;
   if (segment === 'management-reports') return <ReportsContent eyebrow={eyebrow} />;
   if (segment === 'maintenance') return <RepairQueue eyebrow={eyebrow} assetBasePath={assetBasePath} openId={openId} />;
   if (segment === 'returns-incidents') return <AssetRequestQueue eyebrow={eyebrow} openId={openId} />;

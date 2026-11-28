@@ -6,7 +6,7 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, In, Repository } from 'typeorm';
+import { EntityManager, In, IsNull, Repository } from 'typeorm';
 import { AssetEntity } from './entities/asset.entity';
 import { AssetTransactionEntity } from './entities/asset-transaction.entity';
 import { AuditService } from '../audit/audit.service';
@@ -569,6 +569,7 @@ export class AssetsService {
     itemDescription: string,
     assetType: AssetType,
     assetClass?: AssetClass,
+    catalogueBrand?: string,
   ): Promise<boolean> {
     const query = this.assetRepo
       .createQueryBuilder('a')
@@ -582,6 +583,10 @@ export class AssetsService {
       });
     if (assetClass)
       query.andWhere('a.assetClass = :assetClass', { assetClass });
+    if (catalogueBrand !== undefined)
+      query.andWhere("COALESCE(a.brand, '') = :catalogueBrand", {
+        catalogueBrand,
+      });
     return (await query.getCount()) > 0;
   }
 
@@ -1165,7 +1170,11 @@ export class AssetsService {
     context: RepairContext & {
       condition?: AssetCondition;
       issuance?: { manager: EntityManager; requisitionId: string };
-      returnReceipt?: { manager: EntityManager; holderId: string };
+      returnReceipt?: {
+        manager: EntityManager;
+        holderId: string;
+        received?: true;
+      };
     } = {},
   ): Promise<AssetEntity> {
     const receipt = context.returnReceipt;
@@ -1173,15 +1182,19 @@ export class AssetsService {
       ? await receipt.manager.getRepository(AssetEntity).findOne({
           where: {
             id,
-            status: AssetStatus.ISSUED,
-            custodianId: receipt.holderId,
+            status: receipt.received
+              ? AssetStatus.RETURNED
+              : AssetStatus.ISSUED,
+            custodianId: receipt.received ? IsNull() : receipt.holderId,
           },
           lock: { mode: 'pessimistic_write' },
         })
       : await this.findOne(id, assetTypeScope);
     if (!asset)
       throw new ConflictException(
-        'The asset is no longer issued to the requester.',
+        receipt?.received
+          ? 'The returned asset is no longer awaiting inspection routing.'
+          : 'The asset is no longer issued to the requester.',
       );
     if (
       receipt &&
@@ -1201,7 +1214,13 @@ export class AssetsService {
       targetStatus === AssetStatus.FLAGGED_FOR_DISPOSAL &&
       !context.condition &&
       asset.condition !== AssetCondition.UNSERVICEABLE;
-    if (!allowedTargets.includes(targetStatus) && !reclassify) {
+    const returnedForDisposal =
+      receipt?.received && targetStatus === AssetStatus.FLAGGED_FOR_DISPOSAL;
+    if (
+      !allowedTargets.includes(targetStatus) &&
+      !reclassify &&
+      !returnedForDisposal
+    ) {
       throw new BadRequestException(
         `Invalid lifecycle transition: "${asset.status}" → "${targetStatus}". ` +
           `Allowed transitions from "${asset.status}": [${allowedTargets.join(', ') || 'none'}]`,
@@ -1285,10 +1304,16 @@ export class AssetsService {
 
     // Repair record: one per stay in under_repair, whichever screen moved it.
     if (targetStatus === AssetStatus.UNDER_REPAIR) {
-      await this.repairs.open(saved, previousHolder, performedById, {
-        ...context,
-        problem: context.problem ?? dto.notes,
-      });
+      await this.repairs.open(
+        saved,
+        previousHolder,
+        performedById,
+        {
+          ...context,
+          problem: context.problem ?? dto.notes,
+        },
+        ...(receipt ? [receipt.manager] : []),
+      );
     } else if (previousStatus === AssetStatus.UNDER_REPAIR) {
       await this.repairs.close(
         saved,
