@@ -417,7 +417,7 @@ The key performance indicators of Chapter 3 are measured on the AIMRS side from 
 
 | KPI | Target | Manual process | AIMRS | Status |
 |---|---|---|---|---|
-| Requisition processing time (submitted to approved, submitted to issued) | Approval within 24 hours | [PENDING – needs a sample of past paper requisitions] | [PENDING – needs UAT requisitions] | [PENDING] |
+| Requisition processing time (submitted to approved, submitted to issued) | Approval within 24 hours | CICC stated 3 to 5 days for approval at the defense on 6 May 2026, longer when the supervisor is away; not yet confirmed from records [PENDING – needs a sample of past paper requisitions] | [PENDING – needs UAT requisitions] | [PENDING] |
 | Inventory record accuracy | ≥ 98% against a physical count | [PENDING – needs a physical count sample of the old records] | [PENDING – needs the same count against AIMRS] | [PENDING] |
 | Request status visibility | Every request trackable by its owner | Status asked for by visit or call (Chapter 1) | Status timeline on every requisition and request (Figure 4.3.4); user rating [PENDING – UAT] | Feature met; rating [PENDING] |
 | Approval traceability | 100%: approver, decision and time recorded | Not recorded on paper unless signed trails exist [PENDING – confirm with CICC] | In the load test, 3,809 of 3,809 approvals have an approval audit entry; [PENDING – script on UAT data] | Met in test; [PENDING] on UAT data |
@@ -426,7 +426,7 @@ The key performance indicators of Chapter 3 are measured on the AIMRS side from 
 | Report generation reliability | Reports generate without error | [PENDING – stopwatch at CICC] for preparation time | 482 of 482 report requests succeeded in the load and soak runs; PDF Asset Master List 1.11 s and Excel Requisition History 0.66 s on average (laptop) | **Met** (reliability); manual time [PENDING] |
 | User satisfaction compared with the manual process | Overall mean ≥ 4.00 | — | [PENDING – UAT] | [PENDING] |
 
-The figures marked as met come from the controlled tests of Section 4.4 and not from real use. The efficiency gain will be (T manual minus T AIMRS) divided by T manual, times 100, using the same unit for both sides; the data to collect is described in chapter4/kpi/manual-baseline-template.md. Chapter 3 (Section 3.7) plans a pilot with the old and new processes running side by side, which is also the natural source of the manual-process figures.
+The three to five days in the first row is the figure CICC gave the panel; the panel asked that it be confirmed whether this is documented policy or practice, and that approval time be kept apart from the full procurement cycle. AIMRS measures approval and issuance only. The figures marked as met come from the controlled tests of Section 4.4 and not from real use. The efficiency gain will be (T manual minus T AIMRS) divided by T manual, times 100, using the same unit for both sides; the data to collect is described in chapter4/kpi/manual-baseline-template.md. Chapter 3 (Section 3.7) plans a pilot with the old and new processes running side by side, which is also the natural source of the manual-process figures.
 
 
 ### 4.5.2 Summary per Objective

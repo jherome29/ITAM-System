@@ -37,6 +37,8 @@ D-1 **Medium, FIXED** token accepted after logout · D-2 Low CI gate 65% vs 70% 
 | Approval within 24 h; inventory accuracy ≥98% | **Pending** (needs UAT data and a physical count) | — |
 
 ## Paper corrections (checked against the real Chapters 1–3)
+
+**Ready-to-apply text:** `chapter4/paper-corrections/AIMRS_Paper_Corrections.docx` (also `.md`): 11 Find → Replace corrections with exact quotes from the paper, plus the 9 action items from the May 6 defense panel with status and proposed wording (asset definition, general objective, depreciation, contribution, useful-life check, disposal, lead time, surveys). The table below is the summary.
 Section numbers are those of the April 2026 file. "Suggested" is wording only; the decision is the team's.
 
 | # | Where | The paper says | The system does | Suggested rewording |
