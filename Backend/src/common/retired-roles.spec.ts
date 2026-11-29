@@ -3,6 +3,7 @@ import * as path from 'path';
 import { ROLES_KEY } from './decorators/roles.decorator';
 import {
   ASSIGNABLE_USER_ROLES,
+  RETIRED_USER_ROLES,
   UserRole,
 } from '../../../packages/shared/src/enums';
 import { resolveAssetTypeScope } from './utils/asset-type-scope.util';
@@ -71,12 +72,20 @@ describe('the retired Property Officer role', () => {
     );
   });
 
-  it('cannot be assigned: it is the only role left out of ASSIGNABLE_USER_ROLES', () => {
+  it('cannot be assigned: ASSIGNABLE_USER_ROLES leaves out exactly the retired roles', () => {
     expect(ASSIGNABLE_USER_ROLES).not.toContain(UserRole.PROPERTY_OFFICER);
     expect([...ASSIGNABLE_USER_ROLES].sort()).toEqual(
       Object.values(UserRole)
-        .filter((role) => role !== UserRole.PROPERTY_OFFICER)
+        .filter((role) => !RETIRED_USER_ROLES.includes(role))
         .sort(),
+    );
+    // D-9: the two merged custodian values are retired for new assignment too.
+    expect(RETIRED_USER_ROLES).toEqual(
+      expect.arrayContaining([
+        UserRole.PROPERTY_OFFICER,
+        UserRole.IT_PERSONNEL,
+        UserRole.PROPERTY_CUSTODIAN,
+      ]),
     );
   });
 

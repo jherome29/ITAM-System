@@ -17,10 +17,22 @@ export enum UserRole {
   PROPERTY_OFFICER = 'property_officer',
 }
 
-/** Every role an account can be given today (all of UserRole except the retired one). */
+/**
+ * Roles that exist only because the Postgres enum cannot drop a value and old accounts / audit rows still carry
+ * them: Property Officer (merged into the custodian on 2026-10-16) and IT Personnel and Property Custodian (merged
+ * into Asset Custodian on 2026-11-25). Existing accounts keep working (RolesGuard treats the two custodian values
+ * as Asset Custodian), but nobody can be newly given one.
+ */
+export const RETIRED_USER_ROLES: readonly UserRole[] = [
+  UserRole.PROPERTY_OFFICER,
+  UserRole.IT_PERSONNEL,
+  UserRole.PROPERTY_CUSTODIAN,
+];
+
+/** Every role an account can be given today (all of UserRole except the retired ones). */
 export const ASSIGNABLE_USER_ROLES: readonly UserRole[] = Object.values(
   UserRole,
-).filter((role) => role !== UserRole.PROPERTY_OFFICER);
+).filter((role) => !RETIRED_USER_ROLES.includes(role));
 
 export enum AssetClass {
   PPE = 'PPE', // Property, Plant & Equipment — useful life >1yr, cost >= PHP 50,000

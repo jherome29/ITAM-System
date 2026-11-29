@@ -64,10 +64,8 @@ properly, see `RUN-LOCAL.md` §11. Update this file at the end of every session.
       open request yet. The backend endpoint and `ReplacementReview.tsx` both still exist, just
       unreachable. Restore a screen (maybe on Master Admin or Management, who never had one
       either), or confirm the loss is acceptable.
-- [ ] **Tighten `ASSIGNABLE_USER_ROLES`**: `it_personnel` and `property_custodian` are still
-      technically assignable via a direct API call (only the frontend dropdown hides them,
-      unlike the hard-blocked `property_officer`). Decide whether to close that, the same way
-      `property_officer` was closed.
+- [x] **Tighten `ASSIGNABLE_USER_ROLES`**: done 2026-11-29. `it_personnel` and `property_custodian`
+      can no longer be assigned through the API (`RETIRED_USER_ROLES`), same as `property_officer`.
 - [ ] Branch cleanup (joint decision, not unilateral): ~30 stale branches beyond the merged
       ones, plus local-only `.worktrees/` and `.superpowers/` directories (gitignored, tied to
       old branches `fix/approving-officer-real-actions`, `fix/auth-all-roles-missing-property-roles`,
