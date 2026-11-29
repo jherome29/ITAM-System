@@ -15,6 +15,8 @@ Status key: **Implemented** = code exists and a test passed in the 2026-11-29 ru
 
 ## Table 4.3 — Functional requirements → code → status → tests
 
+> The real Chapter 3 (Table 3.3.1.1) has eight FRs, FR-1 to FR-8. Classification and lead-time timestamps are capabilities added during development, listed after them.
+
 | FR | Requirement | Code location | Status | Covering tests |
 |---|---|---|---|---|
 | FR-1 | Login and role access | `auth/auth.controller.ts`, `auth.service.ts`, `guards/jwt.strategy.ts`, `roles.guard.ts`; 5 live roles | Implemented | `auth.service.spec`, `roles-guard.spec`, `security.e2e-spec` (escalation, no token, tampered token), ASVS RBAC matrix 262/262 blocked, lockout test. Token refused after logout (D-1, fixed 2026-11-29) |
@@ -25,8 +27,8 @@ Status key: **Implemented** = code exists and a test passed in the 2026-11-29 ru
 | FR-6 | Event alerts (low stock, overdue return, SLA breach) | `scheduler/scheduler.service.ts` (`@Cron` hourly and daily 07:00), `requisitions.service.ts` `checkSlaBreaches` (24 h SLA), `assets.service.ts` low-stock and overdue checks, `notifications/` | Implemented | `scheduler.service.spec`, `notifications.service.spec`, `notifications-scheduler.e2e-spec` |
 | FR-7 | Incident reporting (missing/damaged → flagged, removed from pool) | `asset-requests/` (loss/theft/damage → `flagged_for_disposal` or `under_repair`), `asset-repairs.service.ts` | Implemented | `asset-requests.service.spec` (109 cases in module), `replacement-and-repair.e2e-spec` |
 | FR-8 | Service reporting | `reports/reports.service.ts`; PDF and Excel; 8 report types | **Partial** (7 of the paper's 8; Utilization Summary missing) | `reports.service.spec` (193 cases in module), `generate-form.dto.spec` |
-| FR-9 | Asset classification (PPE ≥ ₱50,000 / SEP < ₱50,000 / IES) | `packages/shared/src/utils/asset-classification.ts`, `assets.service.ts:948` | Implemented | **New** `asset-classification.spec.ts` (11 cases incl. 49,999.99 / 50,000 / 50,000.01) |
-| FR-10 | Lead-time timestamps | `requisition.entity.ts` `submittedAt`, `supervisorDecidedAt`, `fulfilledAt`, `slaDeadline` | **Partial** (no separate "reviewed" and "completed") | ASVS cycle (timestamps recorded and ordered), `requisitions.service.spec` |
+| Added (not in Table 3.3.1.1) | Asset classification (PPE ≥ ₱50,000 / SEP < ₱50,000 / IES) | `packages/shared/src/utils/asset-classification.ts`, `assets.service.ts:948` | Implemented | **New** `asset-classification.spec.ts` (11 cases incl. 49,999.99 / 50,000 / 50,000.01) |
+| Added (not in Table 3.3.1.1) | Lead-time timestamps | `requisition.entity.ts` `submittedAt`, `supervisorDecidedAt`, `fulfilledAt`, `slaDeadline` | **Partial** (no separate "reviewed" and "completed") | ASVS cycle (timestamps recorded and ordered), `requisitions.service.spec` |
 
 ## Reports and forms
 

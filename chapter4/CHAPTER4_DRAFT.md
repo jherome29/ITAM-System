@@ -14,7 +14,7 @@ The chapter covers the requirements as built (4.1), the final design (4.2), the 
 
 ### 4.1.1 Detailed Event / Use Case Diagram
 
-AIMRS serves five roles. Chapter 3 described four (Employee, Supervisor, IT Personnel and System Administrator). During development the IT Personnel and Property Custodian duties were merged into a single **Asset Custodian** role on 25 November 2026, because CICC asked that all assets be handled by one person, and a read-only **Management** role was added for oversight. The use cases of each role are listed in Table 4.1.1.
+AIMRS serves five roles. Chapter 3 (Sections 1.4.1 and 3.3.1) described four (Employee, Supervisor, IT Personnel and System Administrator). During development the IT Personnel and Property Custodian duties were merged into a single **Asset Custodian** role on 25 November 2026, because CICC asked that all assets be handled by one person, and a read-only **Management** role was added for oversight. In this chapter "Asset Custodian" is what Chapter 3 calls IT Personnel. The use cases of each role are listed in Table 4.1.1.
 
 
 **Table 4.1.1. Use Cases by Role**
@@ -35,23 +35,23 @@ Figure 4.1.1. AIMRS use case diagram
 
 ### 4.1.2 Actual System Requirements
 
-Table 4.1.2 lists the ten functional requirements of Chapter 3 and the status of each in the finished code. A requirement is "Implemented" when the code exists and a test passed in the run described in Section 4.4, and "Partial" when it exists but falls short of what Chapter 3 said. The detailed test coverage of each is in Table 4.3.
+Table 4.1.2 lists the eight functional requirements of Table 3.3.1.1 in Chapter 3 and the status of each in the finished code, followed by two capabilities that were added during development and are not in that table. A requirement is "Implemented" when the code exists and a test passed in the run described in Section 4.4, and "Partial" when it exists but falls short of what Chapter 3 said. The detailed test coverage of each is in Table 4.3.
 
 
 **Table 4.1.2. Functional Requirements as Built**
 
-| ID | Requirement | Status | Note |
+| ID | Requirement (Chapter 3) | Status | Note |
 |---|---|---|---|
-| FR-1 | Login and role access | Implemented | JWT login, five roles, lockout after five failed attempts. An access token stops working at logout (defect D-1, found by the security test and fixed, Section 4.4.6) |
-| FR-2 | Catalogue browsing | Implemented | Catalogue and item search for requesters |
-| FR-3 | Asset requisitioning | Implemented | Request type is derived from the item, not chosen by the user |
-| FR-4 | Approval workflow (multi-level, alternate approver) | Partial | One supervisor level, an alternate approver, and an administrator override. There is no chain of several approval levels |
-| FR-5 | Configuration and lifecycle tracking | Implemented | Eight asset states with an allowed-transition table; every transition is audited |
-| FR-6 | Event alerts (low stock, overdue return, SLA breach) | Implemented | Hourly and daily watchers; pending-approval nudge, SLA breach at 24 hours, overdue repair |
-| FR-7 | Incident reporting | Implemented | Return, repair, damage, loss and theft requests; flagged assets leave the available pool |
-| FR-8 | Service reporting | Partial | 7 of the 8 reports in Chapter 3 are built; the Asset Utilization Summary is not. A Repair History report was added |
-| FR-9 | Asset classification (PPE, SEP, IES) | Implemented | PPE at ₱50,000 or more per unit, SEP below, supplies are IES |
-| FR-10 | Lead-time timestamps | Partial | Submitted, decided, fulfilled and SLA deadline are stored. There is no separate "reviewed" or "completed" time |
+| FR-1 | Login and role access | Implemented | JWT login, five roles instead of four, lockout after five failed attempts. An access token stops working at logout (defect D-1, found by the security test and fixed, Section 4.4.6) |
+| FR-2 | Catalogue browsing (descriptions, quantities, real-time availability) | Implemented | Catalogue and item search for requesters |
+| FR-3 | Asset requisitioning (formal requests based on eligibility and need) | Implemented | Request type is derived from the item, not chosen by the user; replacements are checked against eligibility rules |
+| FR-4 | Approval workflow (route to supervisors or management) | Partial | Routed automatically to the approving officer of the requester's section, else division, with an alternate approver and an administrator override. One approval level, not a chain; Management is read-only and does not approve |
+| FR-5 | Configuration and lifecycle tracking (ID, assigned user, location, condition, full history) | Implemented | Eight asset states with an allowed-transition table; every transition is audited |
+| FR-6 | Event alerts (low stock, overdue returns, requisitions past the SLA) | Implemented | Hourly and daily watchers; pending-approval nudge, SLA breach at 24 hours, overdue return, overdue repair |
+| FR-7 | Incident reporting (missing or damaged assets flagged and removed from the pool) | Implemented, with one difference | Return, repair, damage, loss and theft requests. The asset leaves the available pool when the custodian completes the request, not at the moment it is filed, so that a false report cannot take an asset out of use |
+| FR-8 | Service reporting (utilization rates, inventory accuracy against physical audits, requisition turnaround) | Partial | Physical Count Summary and Requisition History reports and dashboard turnaround figures exist; the Asset Utilization Summary (utilization rates) is not built. 7 of the 8 reports in Table 3.3.4.1 exist, plus a Repair History report |
+| Added | Asset classification (PPE, SEP, IES) | Implemented | PPE at ₱50,000 or more per unit, SEP below, supplies are IES; not an FR in Table 3.3.1.1 |
+| Added | Lead-time timestamps | Partial | Submitted, decided, fulfilled and SLA deadline are stored; there is no separate "reviewed" or "completed" time. They feed the requisition turnaround of FR-8 |
 
 
 **Table 4.1.3. Development Technologies**
@@ -119,19 +119,19 @@ Figure 4.2.3. Asset lifecycle state diagram
 
 ### 4.2.4 Design Against ITIL 4 and Security by Design
 
-Each design decision maps to an activity of the ITIL 4 Service Value Chain, as Table 4.1 shows. Security was designed in from the first line of code and is summarised in Table 4.2 together with how each control was verified in Section 4.4.6.
+Each design decision maps to an activity of the ITIL 4 Service Value Chain, as Table 4.1 shows (six activities, as in Section 3.2.1 of Chapter 3; Section 1.3.2 of Chapter 1 says five, which should be made consistent). Security was designed in from the first line of code and is summarised in Table 4.2 together with how each control was verified in Section 4.4.6.
 
 
-**Table 4.1. ITIL 4 Service Value Chain Activities and the Features That Realise Them**
+**Table 4.1. ITIL 4 Service Value Chain Activities, the ITAM Lifecycle Stage They Serve, and the Features That Realise Them**
 
-| SVC activity | Implemented features | Status |
-|---|---|---|
-| Plan | Runtime-tunable settings: SLA hours, low-stock threshold, repeat-repair limit, entity name and fund cluster, with last-changed record | Implemented |
-| Engage | Requisition submission and status timeline; return, repair, damage, loss and theft requests; notifications with deep links | Implemented |
-| Design and Transition | Role guards; routing to the approver by section then division; alternate approver; replacement-eligibility rules; asset-type scope; lifecycle transition table | Implemented (one approval level, not a multi-level chain) |
-| Obtain/Build | Asset registration with all CICC fields; QR and barcode; automatic PPE, SEP or IES class; 18 COA form generators | Implemented |
-| Deliver and Support | Issuance, return, transfer, repair with loaner, flag for disposal, fulfilment queue, returns and incidents, event alerts | Implemented |
-| Improve | Executive dashboards; append-only audit trail with filters and export; management reports; physical-count sheet | Implemented, except the Asset Utilization Summary report |
+| SVC activity | ITAM lifecycle stage | Implemented features | Status |
+|---|---|---|---|
+| Plan | Planning | Runtime-tunable settings: SLA hours, low-stock threshold, repeat-repair limit, entity name and fund cluster, with last-changed record | Implemented |
+| Engage | Planning (requests) | Requisition submission and status timeline; return, repair, damage, loss and theft requests; notifications with deep links | Implemented |
+| Design and Transition | Acquisition and operation (controls) | Role guards; routing to the approver by section then division; alternate approver; replacement-eligibility rules; asset-type scope; lifecycle transition table | Implemented (one approval level, not a multi-level chain) |
+| Obtain/Build | Acquisition | Asset registration with all CICC fields; QR and barcode; automatic PPE, SEP or IES class; 18 COA form generators | Implemented |
+| Deliver and Support | Operation and monitoring, maintenance, disposal documentation | Issuance, return, transfer, repair with loaner, flag for disposal, fulfilment queue, returns and incidents, event alerts | Implemented |
+| Improve | Monitoring across the lifecycle | Executive dashboards; append-only audit trail with filters and export; management reports; physical-count sheet | Implemented, except the Asset Utilization Summary report |
 
 
 **Table 4.2. Security by Design Controls: Implementation and Verification**
@@ -247,10 +247,10 @@ Testing followed Section 3.6 of Chapter 3: unit tests, security and integration 
 | FR-4 | Routing, approve and reject unit tests; alternate approver e2e; audit completeness test | Unit, integration | Pass (single level only) |
 | FR-5 | Lifecycle transition unit tests; replacement and repair e2e; repairs e2e | Unit, integration | Pass |
 | FR-6 | Scheduler and notification unit tests; notifications scheduler e2e | Unit, integration | Pass |
-| FR-7 | Returns and incidents unit tests; replacement and repair e2e | Unit, integration | Pass |
-| FR-8 | Report service unit tests (193 cases); full-cycle test shows the requisition in the Excel report | Unit, integration | Pass (7 of 8 reports) |
-| FR-9 | Classification boundary test (11 cases) | Unit | Pass |
-| FR-10 | Requisition unit tests; full-cycle test records and orders the timestamps | Unit, integration | Pass (three of five stages) |
+| FR-7 | Returns and incidents unit tests; replacement and repair e2e | Unit, integration | Pass (flagging happens at the custodian step) |
+| FR-8 | Report service unit tests (193 cases); full-cycle test shows the requisition in the Excel report; 482 report requests in the load and soak runs, none failed | Unit, integration, load | Pass (7 of 8 reports; no utilization report) |
+| Added: classification | Classification boundary test (11 cases) | Unit | Pass |
+| Added: lead-time timestamps | Requisition unit tests; full-cycle test records and orders the timestamps | Unit, integration | Pass (four timestamps) |
 
 The integration (end-to-end) suite that ships with the project ran against the real database: **15 suites, 121 test cases, all passed** (95 seconds).
 
@@ -285,7 +285,7 @@ The critical paths are covered as follows: approval routing and its audit entry,
 
 Chapter 3 set these criteria: nominal-load responses within 2 seconds; at the planning peak of 50 concurrent users for 15 minutes, responses within 5 seconds with under 1 percent errors; a stress ramp to the breaking point without a crash, data loss or audit-log corruption; and a 60-minute soak at nominal load with no memory leak or progressive slowdown. The tests were run on 29 November 2026 with Apache JMeter 5.6.3 in non-GUI mode, against a production build of the backend.
 
-**Test environment.** The team had no staging server at the time, so the tests ran on a single developer laptop (Intel Core i5-10300H, 4 cores and 8 threads, 15.8 GB of RAM, Windows 11, Docker Desktop). The JMeter load generator, the NestJS backend in its production Docker image and a throwaway PostgreSQL 16 database (about 500 seeded users, 2,000 assets and 8,000 audit rows) all shared that one machine. The figures are therefore not the performance of the CICC server and must be re-measured on the real staging host. Because the load generator took CPU from the application, they are, if anything, conservative. The rate limiter was lifted for the test, and each virtual user had its own account and its own client address, logged in once, and waited one to three seconds between requests, as real staff would.
+**Test environment.** The team had no staging server at the time, so the tests ran on a single developer laptop (Intel Core i5-10300H, 4 cores and 8 threads, 15.8 GB of RAM, Windows 11, Docker Desktop). The JMeter load generator, the NestJS backend in its production Docker image and a throwaway PostgreSQL 16 database (about 500 seeded users, 2,000 assets and 8,000 audit rows) all shared that one machine. The figures are therefore not the performance of the CICC server and must be re-measured on the real staging host. Because the load generator took CPU from the application, they are, if anything, conservative. CPU and memory of the application and database were recorded throughout, as Section 3.6.2.2 asks; network utilization was not. The rate limiter was lifted for the test, and each virtual user had its own account and its own client address, logged in once, and waited one to three seconds between requests, as real staff would.
 
 The transaction mix followed Chapter 3: Employees browsed the catalogue, submitted a requisition and checked its status; Supervisors listed and approved pending requisitions; Asset Custodians loaded the inventory dashboard and looked up an asset by QR code; Management and Administrators loaded dashboards and the audit log; and on one iteration in ten a custodian or management user generated a PDF or Excel report. Users were split 70, 10, 12, 4 and 4 percent across the five roles.
 
@@ -413,28 +413,42 @@ The UAT will be answered by CICC staff who play the four roles in the scripted s
 The key performance indicators of Chapter 3 are measured on the AIMRS side from the timestamps and audit records in the UAT database by a read-only script (`chapter4/kpi/compute-kpis.ts`), which excludes load-test records and prints the date range and sample size used. The comparison side must come from CICC's own paper and spreadsheet records, collected with the template in `chapter4/kpi/manual-baseline-template.md`. Efficiency gain is (T manual minus T AIMRS) divided by T manual, times 100.
 
 
-**Table 4.11. Key Performance Indicators**
+**Table 4.11. Key Performance Indicators (Chapter 1, Specific Objective 3)**
 
-| KPI | Target | Manual process | AIMRS | Gain or status |
+| KPI | Target | Manual process | AIMRS | Status |
 |---|---|---|---|---|
-| Requisition time, submitted to approved (average, median) | Within 24 hours | [PENDING – needs a sample of past paper requisitions] | [PENDING – needs UAT requisitions] | [PENDING] |
-| Requisition time, submitted to issued | — | [PENDING] | [PENDING] | [PENDING] |
-| Share approved within 24 hours | 100% of target met | [PENDING] | [PENDING] | [PENDING] |
-| Approval traceability (approver, decision, time recorded) | 100% | not recorded on paper unless signed trails exist [PENDING – confirm with CICC] | [PENDING – script on UAT data] | [PENDING] |
-| Audit trail completeness | 100% | [PENDING] | 100% in the security test (7 of 7); [PENDING – script on UAT data] | [PENDING] |
-| Report generation time | — | [PENDING – stopwatch at CICC] | [PENDING] | [PENDING] |
-| Inventory accuracy | ≥ 98% | [PENDING – needs a physical count sample] | [PENDING] | [PENDING] |
-| User satisfaction vs the manual process | ≥ 4.00 | — | [PENDING – UAT] | [PENDING] |
+| Requisition processing time (submitted to approved, submitted to issued) | Approval within 24 hours | [PENDING – needs a sample of past paper requisitions] | [PENDING – needs UAT requisitions] | [PENDING] |
+| Inventory record accuracy | ≥ 98% against a physical count | [PENDING – needs a physical count sample of the old records] | [PENDING – needs the same count against AIMRS] | [PENDING] |
+| Request status visibility | Every request trackable by its owner | Status asked for by visit or call (Chapter 1) | Status timeline on every requisition and request (Figure 4.3.4); user rating [PENDING – UAT] | Feature met; rating [PENDING] |
+| Approval traceability | 100%: approver, decision and time recorded | Not recorded on paper unless signed trails exist [PENDING – confirm with CICC] | In the load test, 3,809 of 3,809 approvals have an approval audit entry; [PENDING – script on UAT data] | Met in test; [PENDING] on UAT data |
+| Access control enforcement | 100% of unauthorized attempts blocked | Not applicable to paper | 262 of 262 unauthorized attempts blocked across 85 routes (Table 4.6) | **Met** |
+| Audit trail completeness | 100% of state-changing actions logged | [PENDING – confirm with CICC] | 7 of 7 actions logged in the security test; 34,613 of 34,613 submissions logged in the load test; [PENDING – script on UAT data] | Met in test; [PENDING] on UAT data |
+| Report generation reliability | Reports generate without error | [PENDING – stopwatch at CICC] for preparation time | 482 of 482 report requests succeeded in the load and soak runs; PDF Asset Master List 1.11 s and Excel Requisition History 0.66 s on average (laptop) | **Met** (reliability); manual time [PENDING] |
+| User satisfaction compared with the manual process | Overall mean ≥ 4.00 | — | [PENDING – UAT] | [PENDING] |
 
-The 100 percent audit completeness in Table 4.11 is the result of the controlled security test only. It is not yet a measurement on real usage.
+The figures marked as met come from the controlled tests of Section 4.4 and not from real use. The efficiency gain will be (T manual minus T AIMRS) divided by T manual, times 100, using the same unit for both sides; the data to collect is described in chapter4/kpi/manual-baseline-template.md. Chapter 3 (Section 3.7) plans a pilot with the old and new processes running side by side, which is also the natural source of the manual-process figures.
 
 
 ### 4.5.2 Summary per Objective
 
-[PENDING – map to the specific objectives in Chapter 1 of the AIMRS paper; they were not available when this chapter was drafted]. The status below is by feature area and is taken from the evidence above.
+Chapter 1 (Section 1.3.2) states three specific objectives: to design AIMRS with its two core modules under ITAM, the Service Value Chain and Security by Design; to develop it as a web platform with the listed features; and to evaluate it with a structured instrument and KPIs. Table 4.12 states each, what was found, and its status. Table 4.12a then gives the same evidence by feature area.
 
 
-**Table 4.12. Summary of Results**
+**Table 4.12. Summary of Results per Specific Objective**
+
+| Specific objective (Chapter 1) | What was required | Result | Status |
+|---|---|---|---|
+| 1. Design | Two core modules (Asset Registry and Lifecycle; Requisition and Approval Workflow) under ITAM and the Service Value Chain, with Security by Design | Both modules are designed and built (Sections 4.2.1 to 4.2.4, Tables 4.1 and 4.2). The Service Value Chain is mapped with six activities; Chapter 1 says five in one place and six in another | Achieved |
+| 2a. Develop: dashboard and records | Centralized inventory dashboard; inventory database with complete asset records; QR and barcode identification | Dashboards for custodian, administrator and management; registry with every required CICC field and full status history; QR and barcode generation and scanning | Achieved |
+| 2b. Develop: requisition workflow | Online requisition with multi-level approval and status tracking visible to all stakeholders | Online requisition with status timeline, routing, alternate approver and administrator override. One approval level, not several | Partly achieved |
+| 2c. Develop: access control | Role-based access control for employees, supervisors, IT personnel and system administrators | Role-based access control on every route for five roles; 262 of 262 unauthorized attempts blocked | Achieved (five roles) |
+| 2d. Develop: security | Encrypted data handling, secure authentication, audit trail of all transactions, data minimization | bcrypt hashing, lockout, 8-hour tokens, append-only audit (34 action types), minimal personal data; 15 of 15 ASVS tests after one defect was fixed. Encryption in transit is provided by the CICC proxy and at rest by the database host, not by AIMRS itself | Achieved, with encryption provided by the deployment |
+| 3. Evaluate | Structured instrument for employees, supervisors and IT personnel covering functionality, usability, SVC alignment and Security by Design; the eight KPIs against the manual process | Instrument and scoring script are ready (chapter4/uat). Technical KPIs are measured (Table 4.11); user satisfaction, processing time and inventory accuracy need the UAT and the manual-process records | [PENDING – needs the UAT and CICC records] |
+
+Table 4.12a gives the same evidence by feature area.
+
+
+**Table 4.12a. Results by Feature Area**
 
 | Area | What was built and tested | Evidence | Status |
 |---|---|---|---|
