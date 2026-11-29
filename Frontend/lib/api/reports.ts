@@ -29,7 +29,8 @@ export interface KpiData {
   // Share of assets with a property no. and a serial no. — a data-quality measure,
   // not inventory accuracy (that needs a physical count the system does not record).
   recordCompleteness: number;
-  avgApprovalHours: number;
+  /** Mean hours from submission to the approver's decision; null until something is decided. */
+  avgApprovalHours: number | null;
   slaComplianceRate: number;
   totalAssets: number;
   totalRequisitions: number;

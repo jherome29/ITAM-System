@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AdminDashboardStats } from './api/admin';
 import {
+  accountsByRole,
   auditActor,
   buildAttention,
   decisionDetail,
@@ -141,5 +142,30 @@ describe('what a background watcher says', () => {
       tone: 'muted',
     });
     expect(watcherResult(undefined, 'every hour').text).toBe('Runs every hour; not yet since the last restart');
+  });
+});
+
+describe('accountsByRole', () => {
+  // The bug: the chart had no asset_custodian row, so 3 of 8 accounts were never shown.
+  it('adds up to every account the backend counted', () => {
+    const byRole = { employee: 1, supervisor: 2, asset_custodian: 3, management: 1, system_admin: 1 };
+    const rows = accountsByRole(byRole);
+
+    expect(rows.reduce((sum, row) => sum + row.count, 0)).toBe(8);
+    expect(rows.find((row) => row.role === 'asset_custodian')).toEqual({ role: 'asset_custodian', label: 'Asset Custodian', count: 3 });
+  });
+
+  it('always lists the five current roles, by their one name, even at 0', () => {
+    expect(accountsByRole({}).map((row) => row.label)).toEqual([
+      'Employee', 'Approving Officer', 'Asset Custodian', 'Management', 'Master Admin',
+    ]);
+  });
+
+  it('lists a legacy role only while an account still holds it', () => {
+    const rows = accountsByRole({ employee: 1, it_personnel: 0, property_officer: 2 });
+
+    expect(rows.map((row) => row.label)).not.toContain('IT Personnel (legacy)');
+    expect(rows.at(-1)).toEqual({ role: 'property_officer', label: 'Property Officer (retired)', count: 2 });
+    expect(rows.reduce((sum, row) => sum + row.count, 0)).toBe(3);
   });
 });

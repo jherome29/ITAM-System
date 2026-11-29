@@ -1,6 +1,7 @@
 import type { AdminDashboardStats } from './api/admin';
 import type { HealthStatus } from './api/health';
 import type { WatcherRun } from './api/scheduler';
+import { backendRoleLabel } from './roles/role-label';
 
 // The Administration Overview's rules and wording, kept out of the component so they can be tested. The
 // figures themselves come from GET /api/v1/admin/dashboard-stats (Backend/src/admin/admin.service.ts).
@@ -115,4 +116,21 @@ export function watcherResult(run: WatcherRun | undefined, schedule: string): { 
 export function auditActor(entry: { userName?: string | null; metadata?: Record<string, unknown> | null }): string | null {
   if (entry.metadata?.systemInitiated === true) return 'System (automatic)';
   return entry.userName ?? null;
+}
+
+// "Accounts by role" counted 5 of 8 accounts: its own label list had no asset_custodian
+// row, so the three accounts migration 020 moved there vanished. The rows are now the
+// five current roles (always shown, even at 0) plus any legacy value an account still
+// holds, so the rows always add up to every account the backend counted.
+const CURRENT_ROLES = ['employee', 'supervisor', 'asset_custodian', 'management', 'system_admin'];
+
+export interface RoleCountRow {
+  role: string;
+  label: string;
+  count: number;
+}
+
+export function accountsByRole(byRole: Readonly<Record<string, number | undefined>>): RoleCountRow[] {
+  const extra = Object.keys(byRole).filter((role) => !CURRENT_ROLES.includes(role) && (byRole[role] ?? 0) > 0);
+  return [...CURRENT_ROLES, ...extra].map((role) => ({ role, label: backendRoleLabel(role), count: byRole[role] ?? 0 }));
 }

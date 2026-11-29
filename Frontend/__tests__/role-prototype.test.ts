@@ -12,7 +12,7 @@ describe('role-based sidebar navigation', () => {
   it('shows only personal workflow pages for employees', () => {
     const labels = roleNavigation[ProposedUserRole.EMPLOYEE].map((item) => item.label);
     expect(labels).toEqual([
-      'My Dashboard',
+      'Dashboard',
       'Asset Catalogue',
       'My Requisitions',
       'My Assigned Assets',
@@ -23,10 +23,10 @@ describe('role-based sidebar navigation', () => {
 
   it('combines custodian operations while keeping three inventory pages', () => {
     const items = roleNavigation[ProposedUserRole.ASSET_CUSTODIAN];
-    expect(items.filter(item => ['IT Inventory', 'Fixed Asset Inventory', 'Supplies Inventory'].includes(item.label)).map(item => item.href)).toEqual([
+    expect(items.filter(item => ['IT Assets', 'Fixed Assets', 'Supplies'].includes(item.label)).map(item => item.href)).toEqual([
       '/asset-custodian/it-inventory', '/asset-custodian/fixed-assets', '/asset-custodian/supplies',
     ]);
-    expect(items.map(item => item.label)).toContain('Maintenance & Repair');
+    expect(items.map(item => item.label)).toContain('Maintenance');
     expect(hasUiPermission(ProposedUserRole.ASSET_CUSTODIAN, 'issue_ict_assets')).toBe(true);
     expect(hasUiPermission(ProposedUserRole.ASSET_CUSTODIAN, 'issue_property')).toBe(true);
     expect(Object.values(ProposedUserRole)).toHaveLength(5);

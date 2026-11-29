@@ -19,6 +19,7 @@ import { CenteredModal } from '@/components/ui/CenteredModal';
 import { labelClass } from '@/components/ui/controls';
 import { Notice } from '@/components/ui/Notice';
 import { roleLabel } from '@/lib/assets/asset-history';
+import { backendRoleLabel } from '@/lib/roles/role-label';
 import { Pager } from '@/components/ui/Pager';
 import { collectAllPages } from '@/lib/api/collect-pages';
 import { usePaged } from '@/lib/use-paged';
@@ -38,11 +39,11 @@ export function AdminIdentityPages({ slug }: Readonly<{ slug: IdentitySlug }>) {
 // `role` field on CreateUserDto is validated server-side with @IsEnum(UserRole),
 // so these values must match exactly (not the frontend-only ProposedUserRole labels).
 const USER_ROLE_OPTIONS: ReadonlyArray<{ value: string; label: string }> = [
-  { value: 'employee', label: 'Employee' },
-  { value: 'supervisor', label: 'Supervisor' },
-  { value: 'asset_custodian', label: 'Asset Custodian' },
-  { value: 'system_admin', label: 'System Administrator' },
-  { value: 'management', label: 'Management' },
+  { value: 'employee', label: backendRoleLabel('employee') },
+  { value: 'supervisor', label: backendRoleLabel('supervisor') },
+  { value: 'asset_custodian', label: backendRoleLabel('asset_custodian') },
+  { value: 'system_admin', label: backendRoleLabel('system_admin') },
+  { value: 'management', label: backendRoleLabel('management') },
 ];
 
 const ROLE_FILTER_OPTIONS = [{ value: 'All', label: 'All roles' }, ...USER_ROLE_OPTIONS];

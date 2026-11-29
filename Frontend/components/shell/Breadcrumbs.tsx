@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import { breadcrumbLabel } from '@/lib/roles/breadcrumb-label';
+import { breadcrumbLabel, workspaceCrumbLabel } from '@/lib/roles/breadcrumb-label';
 
 export function Breadcrumbs() {
   const pathname = usePathname();
@@ -17,13 +17,14 @@ export function Breadcrumbs() {
       {parts.map((part, index) => {
         const href = `/${parts.slice(0, index + 1).join('/')}`;
         const isLast = index === parts.length - 1;
+        const label = index === 0 ? workspaceCrumbLabel(part) : breadcrumbLabel(part);
         return (
           <span key={href} className="flex items-center gap-2">
             {index > 0 && <ChevronRight className="h-3.5 w-3.5" />}
             {isLast ? (
-              <span className="font-semibold text-slate-950">{breadcrumbLabel(part)}</span>
+              <span className="font-semibold text-slate-950">{label}</span>
             ) : (
-              <Link href={href} className="hover:text-blue-700">{breadcrumbLabel(part)}</Link>
+              <Link href={href} className="hover:text-blue-700">{label}</Link>
             )}
           </span>
         );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatDateTime } from './requisition-view';
+import { bySlaDeadline, formatDate, formatDateTime, isPastSla, slaBadge } from './requisition-view';
 
 // CICC works in Manila time (UTC+8), so an event logged at 00:45 local on the
 // 16th is stored as 16:45 UTC on the 15th. formatDate() was written for
@@ -36,5 +36,42 @@ describe('formatDate', () => {
     expect(formatDate(undefined)).toBe('—');
     expect(formatDate('')).toBe('—');
     expect(formatDate('not a date')).toBe('—');
+  });
+});
+
+// The Approving Officer owns the 24-hour SLA but their dashboard never said a request was
+// past it; only the Master Admin saw that.
+describe('the approval SLA on the dashboard', () => {
+  const now = new Date('2026-11-29T08:00:00Z');
+  const req = (slaDeadline: string | null, status = 'pending_supervisor') => ({ status, slaDeadline });
+
+  it('is past once the deadline has gone and the request still waits for the approver', () => {
+    expect(isPastSla(req('2026-11-28T08:00:00Z'), now)).toBe(true);
+    expect(isPastSla(req('2026-11-29T09:00:00Z'), now)).toBe(false);
+  });
+
+  it('no longer counts once the approver has decided, or with no deadline', () => {
+    expect(isPastSla(req('2026-11-28T08:00:00Z', 'pending_fulfillment'), now)).toBe(false);
+    expect(isPastSla(req(null), now)).toBe(false);
+  });
+
+  it('puts the oldest deadline first and requests with none last', () => {
+    const sorted = bySlaDeadline([req(null), req('2026-11-29T09:00:00Z'), req('2026-10-09T00:00:00Z')]);
+    expect(sorted.map((r) => r.slaDeadline)).toEqual(['2026-10-09T00:00:00Z', '2026-11-29T09:00:00Z', null]);
+  });
+});
+
+describe('slaBadge', () => {
+  const now = new Date('2026-11-29T08:00:00Z');
+  const pending = (slaDeadline: string) => ({ status: 'pending_supervisor', slaDeadline });
+
+  it('counts hours up to two days', () => {
+    expect(slaBadge(pending('2026-11-29T03:00:00Z'), now)).toEqual({ label: 'Overdue by 5h', tone: 'red' });
+    expect(slaBadge(pending('2026-11-29T11:00:00Z'), now)).toEqual({ label: 'Due in 3h', tone: 'amber' });
+  });
+
+  // A request seven weeks past its deadline read "Overdue by 1241h".
+  it('counts days after that', () => {
+    expect(slaBadge(pending('2026-10-08T23:00:00Z'), now)?.label).toBe('Overdue by 51d');
   });
 });

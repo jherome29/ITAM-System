@@ -1,3 +1,5 @@
+import { roleDisplayLabels, roleRouteSegments } from './proposed-roles';
+
 // Path segments that should render fully uppercased rather than title-cased
 // (e.g. "it-asset-custodian" -> "IT Asset Custodian", "qr-scanner" -> "QR Scanner").
 const ACRONYMS = new Set(['it', 'qr', 'ict', 'sla', 'id', 'par', 'ics', 'ris', 'coa', 'kpi']);
@@ -22,4 +24,15 @@ export function breadcrumbLabel(segment: string): string {
       ACRONYMS.has(part.toLowerCase()) ? part.toUpperCase() : part.charAt(0).toUpperCase() + part.slice(1),
     )
     .join(' ');
+}
+
+/**
+ * The first crumb names the workspace by its role's one name ("management-audit" ->
+ * "Management", not "Management Audit"); an address that is no workspace reads as above.
+ */
+export function workspaceCrumbLabel(segment: string): string {
+  const role = (Object.keys(roleRouteSegments) as Array<keyof typeof roleRouteSegments>).find(
+    (key) => roleRouteSegments[key] === segment,
+  );
+  return role ? roleDisplayLabels[role] : breadcrumbLabel(segment);
 }

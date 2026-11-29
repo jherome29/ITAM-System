@@ -10,9 +10,9 @@ const render = (status: string, label?: string) => renderToStaticMarkup(<StatusB
 
 describe('StatusBadge', () => {
   it('shows a status in words, not as the stored value', () => {
-    expect(render('under_repair')).toContain('>Under Repair<');
-    expect(render('flagged_for_disposal')).toContain('>For Disposal<');
-    expect(render('pending_supervisor')).toContain('>Pending Approval<');
+    expect(render('under_repair')).toContain('>Under repair<');
+    expect(render('flagged_for_disposal')).toContain('>For disposal<');
+    expect(render('pending_supervisor')).toContain('>Pending approval<');
   });
 
   it('gives each kind of status its colour: good is green, waiting amber, bad red', () => {

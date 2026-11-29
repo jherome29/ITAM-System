@@ -51,10 +51,37 @@ describe('the sidebar footer', () => {
   // "Management & Audit Viewer" was cut to "Management & Audit Vi…" by a truncating line.
   it('lets a long role name wrap instead of cutting it off', () => {
     const html = sidebar();
-    const roleLine = /<p class="([^"]*)">Employee<\/p>/.exec(html);
+    const roleLine = /<p class="([^"]*)"[^>]*>Employee<\/p>/.exec(html);
 
     expect(roleLine).not.toBeNull();
     expect(roleLine![1]).not.toContain('truncate');
+  });
+
+  // The official title took two lines at 240px; the footer shows a short name on one
+  // line and keeps the full title on hover.
+  it('shows a short role name with the full title on hover', () => {
+    const html = renderToStaticMarkup(
+      <SidebarNav
+        role={ProposedUserRole.MANAGEMENT_AUDIT_VIEWER}
+        items={roleNavigation[ProposedUserRole.MANAGEMENT_AUDIT_VIEWER]}
+        collapsed={false}
+        onToggle={() => undefined}
+      />,
+    );
+
+    expect(html).toMatch(/<p[^>]+title="Management &amp; Audit Viewer"[^>]*>Management<\/p>/);
+  });
+});
+
+// Every workspace's menu follows one section pattern (Overview first, Updates last).
+describe('the sidebar sections', () => {
+  it('start with Overview and end with Updates for every role', () => {
+    for (const items of Object.values(roleNavigation)) {
+      const sections = items.flatMap((item) => (item.section ? [item.section] : []));
+      expect(sections[0]).toBe('Overview');
+      expect(sections.at(-1)).toBe('Updates');
+      expect(sections).toContain('My Accountability');
+    }
   });
 });
 

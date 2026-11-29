@@ -166,7 +166,7 @@ export function TopBar({ role, onMenuClick, dashboardSearch = false, onUnreadCou
             </div>
           )}
         </div>
-        {dashboardSearch && user && (
+        {user && (
           <span aria-label={`Signed in as ${user.firstName} ${user.lastName}`} className="hidden size-10 shrink-0 place-items-center rounded-full bg-blue-50 text-xs font-bold text-blue-700 sm:grid">
             {user.firstName.charAt(0)}{user.lastName.charAt(0)}
           </span>
