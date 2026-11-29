@@ -1,6 +1,6 @@
 // Renders the Chapter 4 diagrams to PNG: node chapter4/figures/build-diagrams.ts
 // Mermaid is loaded from a CDN by a throwaway HTML page and screenshotted by headless Chrome. Needs internet and Chrome.
-import { existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -89,12 +89,14 @@ const diagrams: Record<string, { w: number; h: number; code: string }> = {
 for (const [name, d] of Object.entries(diagrams)) {
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#fff;font-family:Arial}#g{padding:20px;width:${d.w - 40}px}</style></head><body><div id="g"><pre class="mermaid">${d.code.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre></div>
 <script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs';mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'loose',flowchart:{useMaxWidth:true,htmlLabels:true},sequence:{useMaxWidth:true}});</script></body></html>`;
-  const tmp = join(tmpdir(), `${name}.html`);
+  // a private, unpredictable folder (not a fixed name in the shared temp dir)
+  const tmpDir = mkdtempSync(join(tmpdir(), 'aimrs-fig-'));
+  const tmp = join(tmpDir, `${name}.html`);
   writeFileSync(tmp, html);
   mkdirSync(here, { recursive: true });
   const out = join(here, `${name}.png`);
   rmSync(out, { force: true });
   spawnSync(chrome, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--virtual-time-budget=15000', `--screenshot=${out}`, `--window-size=${d.w},${d.h}`, `file:///${tmp.replace(/\\/g, '/')}`], { stdio: 'ignore' });
   console.log(name, existsSync(out) ? 'ok' : 'FAILED');
-  rmSync(tmp, { force: true });
+  rmSync(tmpDir, { recursive: true, force: true });
 }
