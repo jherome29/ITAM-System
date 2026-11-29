@@ -12,7 +12,7 @@ describe('role-based sidebar navigation', () => {
   it('shows only personal workflow pages for employees', () => {
     const labels = roleNavigation[ProposedUserRole.EMPLOYEE].map((item) => item.label);
     expect(labels).toEqual([
-      'My Dashboard',
+      'Dashboard',
       'Asset Catalogue',
       'My Requisitions',
       'My Assigned Assets',

@@ -12,22 +12,15 @@ import {
   requesterLabel,
   requisitionStatusLabel,
   requisitionTimeline,
-  slaBadge,
-  type SlaTone,
 } from '@/lib/requisitions/requisition-view';
 import { Chip } from '@/components/ui/Chip';
 import { RecordPrints } from '@/components/shared/RecordPrints';
-import type { Tone } from '@/components/ui/tones';
 import { humanize } from '@/lib/text';
 
 // The SLA countdown is a chip in the shared tones: red once overdue, amber when close.
-const SLA_TONE: Record<SlaTone, Tone> = { red: 'red', amber: 'amber', slate: 'slate' };
+import { SlaBadge } from './SlaBadge';
 
-export function SlaBadge({ request }: Readonly<{ request: Pick<Requisition, 'status' | 'slaDeadline'> }>) {
-  const sla = slaBadge(request);
-  if (!sla) return null;
-  return <Chip tone={SLA_TONE[sla.tone]}>{sla.label}</Chip>;
-}
+export { SlaBadge };
 
 /**
  * The unit a replacement requisition replaces — what the approver weighs and

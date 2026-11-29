@@ -1,5 +1,6 @@
 'use client';
 
+import { ProposedUserRole, roleDisplayLabels } from '@/lib/roles/proposed-roles';
 import Link from 'next/link';
 import type { LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -31,6 +32,7 @@ import { localToday } from '@/lib/dates';
 import { formatDate, requisitionStatusLabel } from '@/lib/requisitions/requisition-view';
 import { Chip } from '@/components/ui/Chip';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { SlaBadge } from '@/components/requisitions/SlaBadge';
 import { MetricCard } from '@/components/ui/MetricCard';
 import { Panel } from '@/components/ui/Panel';
 import { toneStyles } from '@/components/ui/tones';
@@ -105,7 +107,7 @@ export function EmployeeDashboard() {
   return (
     <div className="@container flex min-w-0 flex-col gap-4">
       <RoleHero
-        eyebrow="My Dashboard"
+        eyebrow={roleDisplayLabels[ProposedUserRole.EMPLOYEE]}
         title={`Good day, ${user?.firstName || 'there'}`}
         detail="Manage assets, requisitions, and returns all in one place."
         actions={[
@@ -247,6 +249,7 @@ export function EmployeeDashboard() {
                       </div>
                       <div className="flex items-center gap-2 pl-[52px] sm:pl-0">
                         <StatusBadge status={request.status} label={requisitionStatusLabel(request.status)} />
+                        <SlaBadge request={request} />
                         <ChevronRight aria-hidden="true" className="size-4 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-blue-600" />
                       </div>
                     </Link>

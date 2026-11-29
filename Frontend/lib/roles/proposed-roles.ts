@@ -20,8 +20,12 @@ export const workspaceLabels: Record<ProposedUserRole, string> = {
   [ProposedUserRole.MANAGEMENT_AUDIT_VIEWER]: 'Management',
 };
 
-/** The role under the user's name in the sidebar footer: one line at the sidebar's width. */
-export const sidebarRoleLabels: Record<ProposedUserRole, string> = {
+/**
+ * The one name of each role on screen: sidebar footer, breadcrumb, dashboard eyebrow, admin
+ * chart, audit pills (via backendRoleLabel). Short enough for one line in the sidebar; the
+ * full official title is proposedRoleLabels.
+ */
+export const roleDisplayLabels: Record<ProposedUserRole, string> = {
   ...workspaceLabels,
   [ProposedUserRole.MASTER_ADMIN]: 'Master Admin',
 };

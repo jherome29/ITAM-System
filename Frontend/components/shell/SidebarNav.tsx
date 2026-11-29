@@ -6,7 +6,7 @@ import { ChevronDown, LogOut, PanelLeftClose, PanelLeftOpen, X } from 'lucide-re
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import type { RoleNavItem } from '@/lib/roles/role-navigation';
-import { proposedRoleLabels, ProposedUserRole, sidebarRoleLabels } from '@/lib/roles/proposed-roles';
+import { proposedRoleLabels, ProposedUserRole, roleDisplayLabels } from '@/lib/roles/proposed-roles';
 import { appConfig } from '@/lib/config';
 import { useAuth } from '@/lib/auth/use-auth';
 
@@ -135,7 +135,7 @@ export function SidebarNav({
           {(!collapsed || mobile) && (
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold leading-5 text-white">{displayName}</p>
-              <p className="text-xs leading-5 text-blue-200" title={proposedRoleLabels[role]}>{sidebarRoleLabels[role]}</p>
+              <p className="text-xs leading-5 text-blue-200" title={proposedRoleLabels[role]}>{roleDisplayLabels[role]}</p>
             </div>
           )}
           {(!collapsed || mobile) && (

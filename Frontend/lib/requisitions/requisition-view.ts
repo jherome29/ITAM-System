@@ -34,9 +34,21 @@ export function slaBadge(
   if (req.status !== 'pending_supervisor' || !req.slaDeadline) return null;
   const diff = new Date(req.slaDeadline).getTime() - now.getTime();
   const hours = Math.floor(Math.abs(diff) / HOUR_MS);
-  const span = hours < 1 ? 'under 1h' : `${hours}h`;
+  // Past two days the hours stop meaning anything ("Overdue by 1241h"): count days.
+  const span = hours < 1 ? 'under 1h' : hours < 48 ? `${hours}h` : `${Math.floor(hours / 24)}d`;
   if (diff < 0) return { label: `Overdue by ${span}`, tone: 'red' };
   return { label: `Due in ${span}`, tone: diff <= SLA_WARN_HOURS * HOUR_MS ? 'amber' : 'slate' };
+}
+
+/** Still awaiting the approver after its SLA deadline: the backend's own rule (slaDeadline < now). */
+export function isPastSla(req: { status: string; slaDeadline?: string | null }, now: Date = new Date()): boolean {
+  return req.status === 'pending_supervisor' && Boolean(req.slaDeadline) && new Date(req.slaDeadline as string).getTime() < now.getTime();
+}
+
+/** Oldest SLA deadline first, so the overdue requests head the list; none last. */
+export function bySlaDeadline<T extends { slaDeadline?: string | null }>(items: readonly T[]): T[] {
+  const at = (r: T) => (r.slaDeadline ? new Date(r.slaDeadline).getTime() : Number.POSITIVE_INFINITY);
+  return [...items].sort((a, b) => at(a) - at(b));
 }
 
 export interface PersonSummary {

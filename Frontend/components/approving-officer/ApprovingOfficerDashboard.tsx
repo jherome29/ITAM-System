@@ -1,8 +1,13 @@
 'use client';
 
+import { ProposedUserRole, roleDisplayLabels } from '@/lib/roles/proposed-roles';
 import { useEffect, useState } from 'react';
-import { Bell, CalendarOff, ClipboardCheck, ClipboardList, History, ListChecks } from 'lucide-react';
+import Link from 'next/link';
+import { AlertTriangle, Bell, CalendarOff, ClipboardCheck, ClipboardList, History, ListChecks } from 'lucide-react';
 import { requisitionsApi } from '@/lib/api/requisitions';
+import { collectAllPages } from '@/lib/api/collect-pages';
+import { bySlaDeadline, isPastSla } from '@/lib/requisitions/requisition-view';
+import { Notice } from '@/components/ui/Notice';
 import { notificationsApi } from '@/lib/api/notifications';
 import { usersApi } from '@/lib/api/users';
 import { useAuth } from '@/lib/auth/use-auth';
@@ -79,14 +84,14 @@ function MyAvailabilityCard({ className = '' }: Readonly<{ className?: string }>
 
 export function ApprovingOfficerDashboard() {
   const { data, loading, error } = useRoleDashboardData(async () => {
-    const [pendingRes, statsRes, notifRes] = await Promise.all([
-      requisitionsApi.list(1, 15, 'pending_supervisor'),
+    // The whole queue, not page 1: the SLA count must see every waiting request.
+    const [pending, statsRes, notifRes] = await Promise.all([
+      collectAllPages(async (page, limit) => (await requisitionsApi.list(page, limit, 'pending_supervisor')).data, 100),
       requisitionsApi.stats(),
       notificationsApi.list(),
     ]);
     return {
-      pendingApprovals: pendingRes.data.data,
-      pendingTotal: pendingRes.data.total,
+      pendingApprovals: bySlaDeadline(pending),
       stats: statsRes.data,
       unreadCount: notifRes.data.unreadCount,
     };
@@ -95,7 +100,9 @@ export function ApprovingOfficerDashboard() {
   if (loading) return <DashboardSkeleton />;
 
   const pendingApprovals = data?.pendingApprovals ?? [];
-  const pendingTotal = data?.pendingTotal ?? 0;
+  const pendingTotal = pendingApprovals.length;
+  const now = new Date();
+  const pastSla = pendingApprovals.filter((req) => isPastSla(req, now)).length;
   const stats = data?.stats ?? null;
   const unreadCount = data?.unreadCount ?? 0;
   const failed = Boolean(error);
@@ -103,7 +110,7 @@ export function ApprovingOfficerDashboard() {
   return (
     <div className="@container flex min-w-0 flex-col gap-4">
       <RoleDashboardHeader
-        eyebrow="Approving Officer"
+        eyebrow={roleDisplayLabels[ProposedUserRole.APPROVING_OFFICER]}
         detail="Review requisitions from your section and keep approvals within the 24-hour SLA."
         actions={[
           { href: '/approving-officer/approvals', label: 'Open approval queue', icon: ListChecks, primary: true },
@@ -112,6 +119,12 @@ export function ApprovingOfficerDashboard() {
         ]}
       />
       <DashboardError message={error} />
+      {pastSla > 0 && (
+        <Notice tone="red" icon={<AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />}>
+          {pastSla} {pastSla === 1 ? 'requisition is' : 'requisitions are'} past the approval SLA.{' '}
+          <Link href="/approving-officer/approvals" className="underline underline-offset-2">Review them in the approval queue</Link>
+        </Notice>
+      )}
 
       <section aria-label="Dashboard totals" className={DASHBOARD_METRICS_GRID}>
         <MetricCard className={DASHBOARD_CARD} icon={ClipboardCheck} tone="amber" iconClassName="bg-amber-100 text-amber-800" label="Pending my approval" value={failed ? '—' : pendingTotal} href="/approving-officer/approvals" decoration={<MetricWave tone="amber" value={failed ? null : pendingTotal} />} />
@@ -123,7 +136,7 @@ export function ApprovingOfficerDashboard() {
       <div className="grid min-w-0 items-start gap-4 @[52rem]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <RequisitionListSection
           title="Awaiting my approval"
-          detail="Approve or reject each request from the queue"
+          detail="Oldest deadline first. Approve or reject each request from the queue"
           items={pendingApprovals}
           total={pendingTotal}
           href="/approving-officer/approvals"

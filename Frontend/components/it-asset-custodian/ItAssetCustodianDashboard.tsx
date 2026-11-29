@@ -1,5 +1,6 @@
 'use client';
 
+import { ProposedUserRole, roleDisplayLabels } from '@/lib/roles/proposed-roles';
 import Link from 'next/link';
 import { formatDate } from '@/lib/dates';
 import {
@@ -23,9 +24,9 @@ const queuePreviewSize = 5;
 const numberFormat = new Intl.NumberFormat('en-PH');
 
 const inventoryCategories = [
-  { type: 'ICT', label: 'IT Inventory', path: 'it-inventory', icon: Laptop, color: 'bg-blue-600' },
-  { type: 'Fixed', label: 'Fixed Asset Inventory', path: 'fixed-assets', icon: Building2, color: 'bg-indigo-500' },
-  { type: 'Supplies', label: 'Supplies Inventory', path: 'supplies', icon: Package, color: 'bg-teal-600' },
+  { type: 'ICT', label: 'IT Assets', path: 'it-inventory', icon: Laptop, color: 'bg-blue-600' },
+  { type: 'Fixed', label: 'Fixed Assets', path: 'fixed-assets', icon: Building2, color: 'bg-indigo-500' },
+  { type: 'Supplies', label: 'Supplies', path: 'supplies', icon: Package, color: 'bg-teal-600' },
 ] as const;
 
 export function ItAssetCustodianDashboard() {
@@ -60,7 +61,7 @@ export function ItAssetCustodianDashboard() {
   return (
     <div className="@container flex min-w-0 flex-col gap-4">
       <RoleDashboardHeader
-        eyebrow="Asset Custodian"
+        eyebrow={roleDisplayLabels[ProposedUserRole.ASSET_CUSTODIAN]}
         detail="Fulfill approved requests, track custody, and keep the inventory accurate."
         actions={[
           { href: queuePath, label: 'Open fulfillment', icon: ListChecks, primary: true },
@@ -70,7 +71,8 @@ export function ItAssetCustodianDashboard() {
       />
       <DashboardError message={error} />
 
-      <section aria-label="Dashboard totals" className="grid gap-3 min-[360px]:grid-cols-2 @[48rem]:grid-cols-3 @[68rem]:grid-cols-5">
+      {/* Five cards: a 3- or 4-column grid left an empty slot, so they wrap and the last row stretches. */}
+      <section aria-label="Dashboard totals" className="flex flex-wrap gap-3 *:min-w-52 *:flex-1">
         {metrics.map(({ label, value, icon, iconClassName, href }) => (
           <MetricCard
             key={label}

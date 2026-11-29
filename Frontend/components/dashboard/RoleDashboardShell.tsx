@@ -9,6 +9,7 @@ import { Panel } from '@/components/ui/Panel';
 import { Notice } from '@/components/ui/Notice';
 import { EmptyMessage } from '@/components/ui/EmptyRow';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { SlaBadge } from '@/components/requisitions/SlaBadge';
 import { surfaceClass } from '@/components/ui/controls';
 import { formatDate, requisitionStatusLabel } from '@/lib/requisitions/requisition-view';
 import { RoleHero, type RoleHeroAction } from './RoleHero';
@@ -114,6 +115,7 @@ export function RequisitionListSection({
                 </div>
                 <div className="flex items-center gap-2 pl-[52px] sm:pl-0">
                   <StatusBadge status={req.status} label={requisitionStatusLabel(req.status)} />
+                  <SlaBadge request={req} />
                   <ChevronRight aria-hidden="true" className="size-4 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-blue-600" />
                 </div>
               </Link>

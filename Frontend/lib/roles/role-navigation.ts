@@ -7,7 +7,6 @@ import {
   FileBarChart,
   FileClock,
   FileText,
-  Gauge,
   History,
   KeyRound,
   Landmark,
@@ -39,7 +38,7 @@ export interface RoleNavItem {
 // 240px sidebar on one line; the page itself carries the full title.
 export const roleNavigation: Record<ProposedUserRole, RoleNavItem[]> = {
   [ProposedUserRole.EMPLOYEE]: [
-    { section: 'Overview', label: 'My Dashboard', href: '/employee/dashboard', icon: LayoutDashboard },
+    { section: 'Overview', label: 'Dashboard', href: '/employee/dashboard', icon: LayoutDashboard },
     { section: 'Request & Track', label: 'Asset Catalogue', href: '/employee/catalogue', icon: Package },
     { label: 'My Requisitions', href: '/employee/requisitions', icon: ClipboardList },
     { section: 'My Accountability', label: 'My Assigned Assets', href: '/employee/assigned-assets', icon: PackageCheck },
@@ -85,7 +84,7 @@ export const roleNavigation: Record<ProposedUserRole, RoleNavItem[]> = {
     { section: 'Updates', label: 'Notifications', href: '/master-admin/notifications', icon: Bell },
   ],
   [ProposedUserRole.MANAGEMENT_AUDIT_VIEWER]: [
-    { section: 'Overview', label: 'Dashboard', href: '/management-audit/dashboard', icon: Gauge, readOnly: true },
+    { section: 'Overview', label: 'Dashboard', href: '/management-audit/dashboard', icon: LayoutDashboard, readOnly: true },
     { section: 'Reports', label: 'Asset Reports', href: '/management-audit/asset-reports', icon: FileBarChart, readOnly: true },
     { label: 'Requisition Reports', href: '/management-audit/requisition-reports', icon: ClipboardList, readOnly: true },
     { label: 'Repair & Disposal', href: '/management-audit/maintenance-disposal', icon: Wrench, readOnly: true },

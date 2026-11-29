@@ -1,5 +1,6 @@
 'use client';
 
+import { ProposedUserRole, roleDisplayLabels } from '@/lib/roles/proposed-roles';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Activity, AlertTriangle, ArrowRight, Boxes, CheckCircle2, ClipboardCheck, FileClock, Server, Settings, Users } from 'lucide-react';
@@ -10,7 +11,7 @@ import { reportsApi, type KpiData } from '@/lib/api/reports';
 import { auditApi, type AuditLog } from '@/lib/api/audit';
 import { auditEventLabel } from '@/lib/audit-label';
 import { attentionPanelState } from '@/lib/admin-attention';
-import { auditActor, buildAttention, decisionDetail, decisionHref, decisionTotal, watcherResult, type WatcherTone } from '@/lib/admin-dashboard';
+import { accountsByRole, auditActor, buildAttention, decisionDetail, decisionHref, decisionTotal, watcherResult, type WatcherTone } from '@/lib/admin-dashboard';
 import { schedulerApi, type WatcherName, type WatcherStatus, type WatcherSweep } from '@/lib/api/scheduler';
 import { MetricCard, Panel, StatusChip, type AdminTone } from './AdminUi';
 import { RoleHero } from '@/components/dashboard/RoleHero';
@@ -19,21 +20,6 @@ import { formatDateTime, formatTime } from '@/lib/dates';
 import { formatApprovalTime } from '@/lib/reports/approval-time';
 import { roleLabel } from '@/lib/assets/asset-history';
 
-// Backend UserRole enum value -> the label already used on the Users & Roles
-// screens (AdminIdentityPages USER_ROLE_OPTIONS). Kept local so the dashboard
-// has no reason to import from that screen.
-const ROLE_LABELS: Record<string, string> = {
-  employee: 'Employee',
-  supervisor: 'Supervisor',
-  it_personnel: 'IT Personnel',
-  system_admin: 'System Administrator',
-  management: 'Management',
-  property_custodian: 'Property Custodian',
-};
-const ROLE_ORDER = Object.keys(ROLE_LABELS);
-// The retired Property Officer role is listed only while an account still holds it: that is a
-// leftover for the administrator to move to Property Custodian.
-const RETIRED_ROLE_LABELS: Record<string, string> = { property_officer: 'Property Officer (retired)' };
 
 function formatUptime(seconds: number): string {
   if (seconds <= 0) return '—';
@@ -175,13 +161,14 @@ export function AdminDashboard() {
   const platformTone: AdminTone = health ? (health.db ? 'green' : 'red') : 'slate';
   const attention = stats ? buildAttention(stats, health) : [];
   const panel = attentionPanelState(loading, stats !== null, attention.length);
-  const roleMax = stats ? Math.max(1, ...Object.values(stats.users.byRole)) : 1;
+  const roleRows = stats ? accountsByRole(stats.users.byRole) : [];
+  const roleMax = Math.max(1, ...roleRows.map((row) => row.count));
 
   return (
     <div className="@container flex min-w-0 flex-col gap-5">
       <RoleHero
         compact
-        eyebrow="Master Administrator"
+        eyebrow={roleDisplayLabels[ProposedUserRole.MASTER_ADMIN]}
         title="Administration Overview"
         detail="Live account, requisition, asset, and platform figures — every number below is read straight from the system of record."
         actions={[
@@ -261,11 +248,10 @@ export function AdminDashboard() {
         <Panel className={DASHBOARD_CARD} icon={Users} title="Accounts by role" detail="Active and inactive accounts, grouped by assigned role">
           <div className="space-y-3 p-4">
             {stats ? (
-              [...ROLE_ORDER, ...Object.keys(RETIRED_ROLE_LABELS).filter((role) => (stats.users.byRole[role] ?? 0) > 0)].map((role) => {
-                const count = stats.users.byRole[role] ?? 0;
+              roleRows.map(({ role, label, count }) => {
                 return (
                   <div key={role} className="grid grid-cols-[10rem_1fr_2.5rem] items-center gap-3">
-                    <span className="truncate text-sm text-slate-700">{ROLE_LABELS[role] ?? RETIRED_ROLE_LABELS[role]}</span>
+                    <span className="truncate text-sm text-slate-700" title={label}>{label}</span>
                     <span className="h-2 rounded-full bg-slate-100">
                       <span className="block h-full rounded-full bg-blue-600" style={{ width: `${(count / roleMax) * 100}%` }} />
                     </span>

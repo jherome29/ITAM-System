@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { breadcrumbLabel } from './breadcrumb-label';
+import { breadcrumbLabel, workspaceCrumbLabel } from './breadcrumb-label';
 
 // The crumb was made from the address, so "returns-incidents" read "Returns
 // Incidents" while the page itself is titled "Returns & Incidents".
@@ -28,5 +28,17 @@ describe('breadcrumbLabel', () => {
   it('writes the pages that are named with an ampersand the way their titles are', () => {
     expect(breadcrumbLabel('returns-incidents')).toBe('Returns & Incidents');
     expect(breadcrumbLabel('maintenance-disposal')).toBe('Maintenance & Disposal');
+  });
+});
+
+describe('workspaceCrumbLabel', () => {
+  it('names each workspace by its role, not its address', () => {
+    expect(workspaceCrumbLabel('management-audit')).toBe('Management');
+    expect(workspaceCrumbLabel('master-admin')).toBe('Master Admin');
+    expect(workspaceCrumbLabel('approving-officer')).toBe('Approving Officer');
+  });
+
+  it('reads an address that is no workspace like any other crumb', () => {
+    expect(workspaceCrumbLabel('it-asset-custodian')).toBe('IT Asset Custodian');
   });
 });

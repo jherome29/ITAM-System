@@ -51,7 +51,7 @@ CICC asked for a printed proof after every step. You can print a copy of any **r
 
 | Menu | What it does |
 |---|---|
-| My Dashboard | A quick summary: what you hold, what is waiting |
+| Dashboard | A quick summary: what you hold, what is waiting |
 | Asset Catalogue | Browse what is in stock and start a request |
 | My Requisitions | Your requests and where each one is (waiting for approval, approved, issued) |
 | My Assigned Assets | The items you hold. Start a return, repair, damage, loss or theft report from here |
@@ -135,7 +135,7 @@ CICC asked for a printed proof after every step. You can print a copy of any **r
 
 ---
 
-## Page 5: System Administrator
+## Page 5: Master Admin (System Administrator)
 
 **You are:** the person who looks after accounts, settings and the full history.
 
@@ -153,7 +153,7 @@ CICC asked for a printed proof after every step. You can print a copy of any **r
 
 | Login | Email | Password |
 |---|---|---|
-| System Administrator | admin@cicc.gov.ph | Admin@CICC2026! |
+| Master Admin | admin@cicc.gov.ph | Admin@CICC2026! |
 
 **Try this:** on the Dashboard, the **Needs your decision** card and the amber lines above it show what custodians filed for themselves; press **Open** to go to it. Then open Users & Accounts and look at the demo accounts, then open the Audit Log and find the actions you saw other testers do. Every paper copy printed shows there too (**form generated**, with the copy number and who printed it).
 
