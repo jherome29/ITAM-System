@@ -11,7 +11,7 @@ import { usePrintPrompt } from '@/components/shared/RecordPrints';
 import { AdminPageHeader, Field, Panel, PrimaryButton, SearchToolbar, SecondaryButton, StatusChip, TableWrap, inputClass, tdClass, tdNoWrapClass, thClass } from '@/components/admin/AdminUi';
 import { AssetRequestDetail } from './AssetRequestDetail';
 import { AttachmentPicker } from './AttachmentPicker';
-import { assetRequestsApi, type AssetRequest } from '@/lib/api/asset-requests';
+import { assetRequestsApi, type AssetRequest, type ReturnCondition } from '@/lib/api/asset-requests';
 import {
   REQUEST_STATUS_LABEL,
   REQUEST_STATUS_TONE,
@@ -66,6 +66,7 @@ export function AssetRequestQueue({ eyebrow, openId, adminFallback = false, pend
   eyebrow: string; openId?: string; adminFallback?: boolean; pendingReturns?: boolean; onReceived?: () => void;
 }>) {
   const [receiptConfirmed, setReceiptConfirmed] = useState(false);
+  const [returnCondition, setReturnCondition] = useState<ReturnCondition | ''>('');
   const [rows, setRows] = useState<AssetRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -116,6 +117,7 @@ export function AssetRequestQueue({ eyebrow, openId, adminFallback = false, pend
   const open = (r: AssetRequest | null) => {
     setSelected(r);
     setReceiptConfirmed(false);
+    setReturnCondition('');
     setActionError('');
     setHandoverDate('');
     setNotes('');
@@ -173,7 +175,7 @@ export function AssetRequestQueue({ eyebrow, openId, adminFallback = false, pend
       <AdminPageHeader
         eyebrow={eyebrow}
         title={pendingReturns ? 'Pending Returns' : 'Returns & Incidents'}
-        detail={pendingReturns ? 'Confirm receipt after the holder brings the asset back.' : adminFallback
+        detail={pendingReturns ? 'Inspect the asset when the holder hands it back, then confirm receipt.' : adminFallback
           ? `Custodians cannot decide their own return, repair or incident requests, so those escalate here. ${awaitingCount} awaiting your decision; the rest are read-only.`
           : 'Return, repair, damage, loss and theft requests from asset holders. Approve to schedule the hand-over, then mark the item received.'}
       />
@@ -255,11 +257,21 @@ export function AssetRequestQueue({ eyebrow, openId, adminFallback = false, pend
               <section className="space-y-3 rounded-lg border border-slate-200 p-4">
                 <h3 className="text-sm font-bold text-slate-950">{completeActionLabel(selected.type)}</h3>
                 <p className="text-xs text-slate-500">
-                  {selected.type === 'return' && 'Confirms the item is back. The asset becomes Returned and is unassigned from the holder.'}
+                  {selected.type === 'return' && 'Record the condition you observed at handover. Confirming receipt clears the holder’s assignment.'}
                   {selected.type === 'repair' && 'Confirms the item was handed over. The asset becomes Under repair.'}
                   {selected.type === 'damage' && 'Confirms the item was handed over. Choose where it goes next.'}
                   {(selected.type === 'loss' || selected.type === 'theft') && 'Records the incident. The asset is flagged for disposal and an RLSDDP is suggested.'}
                 </p>
+                {selected.type === 'return' && (
+                  <Field label="Condition on receipt">
+                    <select className={inputClass} required value={returnCondition} onChange={(e) => setReturnCondition(e.target.value as ReturnCondition | '')}>
+                      <option value="">Choose the inspected condition</option>
+                      <option value="serviceable">Serviceable → Available inventory</option>
+                      <option value="for_repair">For repair → Maintenance &amp; Repair</option>
+                      <option value="unserviceable">Unserviceable → Disposal Recommendations</option>
+                    </select>
+                  </Field>
+                )}
                 {selected.type === 'damage' && (
                   <Field label="Outcome">
                     <select className={inputClass} value={outcome} onChange={(e) => setOutcome(e.target.value as '' | 'repair' | 'disposal')}>
@@ -269,20 +281,26 @@ export function AssetRequestQueue({ eyebrow, openId, adminFallback = false, pend
                     </select>
                   </Field>
                 )}
-                <Field label="Notes (condition on receipt, etc.)">
+                <Field label={selected.type === 'return' && returnCondition === 'unserviceable' ? 'Reason the asset is unserviceable (required)' : 'Notes (optional)'}>
                   <textarea className={`${inputClass} h-20 py-2`} value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} />
                 </Field>
                 <div>
                   <span className="mb-1.5 block text-xs font-bold text-slate-600">Condition photos (optional)</span>
                   <AttachmentPicker files={receiptFiles} onChange={setReceiptFiles} />
                 </div>
-                {pendingReturns && <label className="flex items-start gap-2 text-sm">
+                {selected.type === 'return' && <label className="flex items-start gap-2 text-sm">
                   <input type="checkbox" className="mt-1" checked={receiptConfirmed} onChange={(event) => setReceiptConfirmed(event.target.checked)} />
                   I received this asset from the holder.
                 </label>}
                 <PrimaryButton
-                  disabled={busy || (pendingReturns && !receiptConfirmed) || (selected.type === 'damage' && !outcome) || Boolean(fileProblem(receiptFiles))}
-                  onClick={() => run('completed', () => assetRequestsApi.complete(selected.id, { outcome: outcome || undefined, notes: notes.trim() || undefined, files: receiptFiles, returnReceived: pendingReturns && receiptConfirmed }))}
+                  disabled={busy || (selected.type === 'return' && (!receiptConfirmed || !returnCondition || (returnCondition === 'unserviceable' && !notes.trim()))) || (selected.type === 'damage' && !outcome) || Boolean(fileProblem(receiptFiles))}
+                  onClick={() => run('completed', () => assetRequestsApi.complete(selected.id, {
+                    outcome: outcome || undefined,
+                    notes: notes.trim() || undefined,
+                    files: receiptFiles,
+                    returnReceived: selected.type === 'return' && receiptConfirmed,
+                    returnCondition: selected.type === 'return' ? returnCondition || undefined : undefined,
+                  }))}
                 >
                   {pendingReturns ? "Confirm receipt" : completeActionLabel(selected.type)}
                 </PrimaryButton>

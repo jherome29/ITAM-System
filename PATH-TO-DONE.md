@@ -28,8 +28,7 @@ already fully re-verified and green on every required check — nothing is block
       API; a requisition line's asset class made optional (schema `021`); three small
       bug fixes (approver name on submit, PAR/ICS not generated on fulfilment, a React
       key collision); a 13-advisory dependency bump; a CodeQL fix — PR #116 + #113–115.
-- [ ] **Apply schema `021` to the shared Supabase dev database** (it's at `019`) before
-      testing a manually-entered requisition line with no asset class against it.
+- [x] Applied schema `021` to the shared Supabase dev database on 2026-11-29.
 - [ ] **Decide the Replacement Validation / Disposal Review regression**: both screens
       now redirect into Fulfillment / Disposal (2026-11-26), which don't show held
       items that qualify for replacement with no open request yet. Restore a screen,
@@ -149,13 +148,12 @@ already fully re-verified and green on every required check — nothing is block
 - [ ] Production `.env` via secrets, not files (JWT secrets ≥ 32 chars, DB URL, `ALLOWED_ORIGIN`,
       `TRUST_PROXY`; the process runs on Asia/Manila time unless `TZ` is set).
 - [ ] Backup / restore procedure + a tested restore.
-- [ ] Run the full schema set `Database/schemas/001…021` against the prod DB, in order (020 is a
+- [ ] Run the full schema set `Database/schemas/001…022` against the prod DB, in order (020 is a
       numbering gap, there is no such file — `Database/README.md`). **Run `003`, `006`, `007`,
       `008`, `010`, `013` and `019` with plain `psql -f` (no `--single-transaction`):**
       they use `ALTER TYPE … ADD VALUE`, which cannot run inside a transaction. All are safe to re-run.
-- [ ] Shared dev Supabase is at `019`, **not `021`** (confirmed 2026-11-28: `requisition_items.asset_class`
-      is still `NOT NULL` there). Apply `021` before testing a manually-entered requisition line against
-      it. Any teammate's older local Docker Postgres still needs whichever files it's missing.
+- [x] Verified that shared dev Supabase accepts a null asset class on requisition items after applying `021`.
+- [x] Applied schema `022` to store the approved catalogue brand for handover validation.
 - [ ] The pilot must **not** use the shared Supabase dev database: 15-connection cap, and it holds
       demo rows (`DEMO-`). (The `[VERIFY-2026-10-14]` rows were removed on 2026-10-18.)
 

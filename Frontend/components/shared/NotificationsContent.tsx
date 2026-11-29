@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Bell, CheckCircle, XCircle, AlertCircle, ChevronRight } from 'lucide-react';
-import { notificationsApi, type Notification } from '@/lib/api/notifications';
+import { NOTIFICATIONS_CHANGED_EVENT, notificationsApi, type Notification } from '@/lib/api/notifications';
 import { notificationTarget, workspaceBasePath } from '@/lib/notifications/notification-target';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
@@ -44,6 +44,7 @@ export function NotificationsContent() {
   const markAllRead = async () => {
     await notificationsApi.markAllRead();
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED_EVENT));
   };
 
   return (
@@ -86,7 +87,11 @@ export function NotificationsContent() {
               <Link
                 key={n.id}
                 href={target}
-                onClick={() => { if (!n.isRead) notificationsApi.markRead(n.id).catch(() => {}); }}
+                onClick={() => {
+                  if (!n.isRead) void notificationsApi.markRead(n.id).then(() => {
+                    window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED_EVENT));
+                  }).catch(() => {});
+                }}
                 className={`${cardClass} hover:border-blue-400`}
               >
                 {body}

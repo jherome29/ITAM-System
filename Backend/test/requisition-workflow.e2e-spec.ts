@@ -211,7 +211,19 @@ describe('Requisition workflow (e2e)', () => {
         condition: AssetCondition.SERVICEABLE,
         status: AssetStatus.AVAILABLE,
         itemDescription: 'Custody test monitor',
+        brand: 'Test brand',
         propertyNumber: 'E2E-CUSTODY-MONITOR',
+      }),
+    );
+    const wrongBrand = await assetRepo.save(
+      assetRepo.create({
+        assetType: unit.assetType,
+        assetClass: unit.assetClass,
+        condition: AssetCondition.SERVICEABLE,
+        status: AssetStatus.AVAILABLE,
+        itemDescription: unit.itemDescription,
+        brand: 'Other brand',
+        propertyNumber: 'E2E-CUSTODY-OTHER-BRAND',
       }),
     );
     const employeeToken = await loginAs('e2e.employee@cicc.gov.ph');
@@ -228,6 +240,8 @@ describe('Requisition workflow (e2e)', () => {
           {
             assetType: AssetType.ICT,
             itemDescription: unit.itemDescription,
+            assetClass: unit.assetClass,
+            catalogueBrand: unit.brand,
             quantity: 1,
           },
         ],
@@ -243,6 +257,18 @@ describe('Requisition workflow (e2e)', () => {
       .set('Authorization', 'Bearer ' + supervisorToken)
       .send({})
       .expect(200);
+    await request(app.getHttpServer())
+      .post('/api/v1/requisitions/' + req.id + '/fulfill')
+      .set('Authorization', 'Bearer ' + custodianToken)
+      .send({
+        fulfilledItems: [
+          { requisitionItemId: req.items[0].id, assetId: wrongBrand.id },
+        ],
+      })
+      .expect(400);
+    expect(
+      (await assetRepo.findOneByOrFail({ id: wrongBrand.id })).status,
+    ).toBe(AssetStatus.AVAILABLE);
     await request(app.getHttpServer())
       .post('/api/v1/requisitions/' + req.id + '/fulfill')
       .set('Authorization', 'Bearer ' + custodianToken)

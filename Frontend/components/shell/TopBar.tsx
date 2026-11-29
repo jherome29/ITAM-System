@@ -6,11 +6,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { Breadcrumbs } from './Breadcrumbs';
 import { ProposedUserRole } from '@/lib/roles/proposed-roles';
 import { roleNavigation } from '@/lib/roles/role-navigation';
-import { notificationsApi, type Notification } from '@/lib/api/notifications';
+import { NOTIFICATIONS_CHANGED_EVENT, notificationsApi, type Notification } from '@/lib/api/notifications';
 import { notificationTarget, workspaceBasePath } from '@/lib/notifications/notification-target';
 import { formatDate, formatMonthDay } from '@/lib/dates';
 import { Chip } from '@/components/ui/Chip';
 import { EmptyMessage } from '@/components/ui/EmptyRow';
+import { useAuth } from '@/lib/auth/use-auth';
+import { EmployeeDashboardSearch } from '@/components/employee/EmployeeDashboardSearch';
 
 // Turns a backend notification into the "ASSETS - TODAY" caption the dropdown shows.
 // Prefer the related record type; fall back to the alert type (e.g. "LOW STOCK").
@@ -28,7 +30,13 @@ function captionFor(n: Notification): string {
   return `${label} - ${when}`;
 }
 
-export function TopBar({ role, onMenuClick }: Readonly<{ role: ProposedUserRole; onMenuClick: () => void }>) {
+export function TopBar({ role, onMenuClick, dashboardSearch = false, onUnreadCountChange }: Readonly<{
+  role: ProposedUserRole;
+  onMenuClick: () => void;
+  dashboardSearch?: boolean;
+  onUnreadCountChange?: (count: number) => void;
+}>) {
+  const { user } = useAuth();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -55,7 +63,12 @@ export function TopBar({ role, onMenuClick }: Readonly<{ role: ProposedUserRole;
 
   useEffect(() => {
     loadNotifications();
+    window.addEventListener(NOTIFICATIONS_CHANGED_EVENT, loadNotifications);
+    return () => window.removeEventListener(NOTIFICATIONS_CHANGED_EVENT, loadNotifications);
   }, [loadNotifications]);
+  useEffect(() => {
+    onUnreadCountChange?.(unreadCount);
+  }, [onUnreadCountChange, unreadCount]);
 
   const importantNotifications = notifications.filter((item) => !item.isRead).slice(0, 3);
   const basePath = workspaceBasePath(roleNavigation[role][0].href);
@@ -85,6 +98,7 @@ export function TopBar({ role, onMenuClick }: Readonly<{ role: ProposedUserRole;
         </div>
       </div>
       <div className="flex items-center gap-2">
+        {dashboardSearch && <EmployeeDashboardSearch />}
         <span className="hidden h-11 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-600 sm:flex">
           <CalendarDays className="h-5 w-5" />
           {date}
@@ -111,7 +125,7 @@ export function TopBar({ role, onMenuClick }: Readonly<{ role: ProposedUserRole;
             )}
           </button>
           {notificationsOpen && (
-            <div className="absolute right-0 top-12 z-50 w-96 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl">
+            <div className="absolute right-0 top-12 z-50 w-[min(24rem,calc(100vw-5rem))] overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl">
               <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
                 <div>
                   <p className="text-sm font-bold text-slate-950">Important Notifications</p>
@@ -152,6 +166,11 @@ export function TopBar({ role, onMenuClick }: Readonly<{ role: ProposedUserRole;
             </div>
           )}
         </div>
+        {dashboardSearch && user && (
+          <span aria-label={`Signed in as ${user.firstName} ${user.lastName}`} className="hidden size-10 shrink-0 place-items-center rounded-full bg-blue-50 text-xs font-bold text-blue-700 sm:grid">
+            {user.firstName.charAt(0)}{user.lastName.charAt(0)}
+          </span>
+        )}
       </div>
     </header>
   );

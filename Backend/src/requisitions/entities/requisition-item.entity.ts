@@ -28,6 +28,9 @@ export class RequisitionItemEntity {
   @Column({ type: 'enum', enum: AssetClass, nullable: true })
   assetClass!: AssetClass | null;
 
+  @Column({ type: 'text', nullable: true })
+  catalogueBrand!: string | null;
+
   @Column({ type: 'text' })
   itemDescription!: string;
 

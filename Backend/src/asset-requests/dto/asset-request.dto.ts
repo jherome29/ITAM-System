@@ -10,7 +10,10 @@ import {
   MinLength,
 } from 'class-validator';
 import { Transform } from 'class-transformer';
-import { AssetRequestType } from '../../../../packages/shared/src/enums';
+import {
+  AssetCondition,
+  AssetRequestType,
+} from '../../../../packages/shared/src/enums';
 
 /** Body of POST /asset-requests (multipart — files travel as `attachments`). */
 export class CreateAssetRequestDto {
@@ -61,10 +64,20 @@ export class RejectAssetRequestDto {
 export const DAMAGE_OUTCOMES = ['repair', 'disposal'] as const;
 export type DamageOutcome = (typeof DAMAGE_OUTCOMES)[number];
 
+export const RETURN_CONDITIONS = [
+  AssetCondition.SERVICEABLE,
+  AssetCondition.FOR_REPAIR,
+  AssetCondition.UNSERVICEABLE,
+] as const;
+
 export class CompleteAssetRequestDto {
   @IsOptional()
   @IsIn(['true'])
   returnReceived?: 'true';
+
+  @IsOptional()
+  @IsIn(RETURN_CONDITIONS)
+  returnCondition?: (typeof RETURN_CONDITIONS)[number];
 
   // Damage only: whether the received item goes to repair or is flagged for disposal.
   @IsOptional()

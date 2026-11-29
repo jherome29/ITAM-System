@@ -1,5 +1,7 @@
 import client, { type ApiResponse } from './client';
 
+export type ReturnCondition = 'serviceable' | 'for_repair' | 'unserviceable';
+
 export type AssetRequestType = 'return' | 'repair' | 'damage' | 'loss' | 'theft';
 export type AssetRequestStatus = 'submitted' | 'approved' | 'completed' | 'rejected' | 'cancelled';
 
@@ -107,11 +109,12 @@ export const assetRequestsApi = {
     client.patch<ApiResponse<AssetRequest>>(`/v1/asset-requests/${id}/reject`, { reason }).then((r) => r.data),
 
   /** Sent as multipart so condition-on-receipt photos can ride along. */
-  complete: (id: string, dto: { outcome?: 'repair' | 'disposal'; notes?: string; files?: File[]; returnReceived?: boolean }) => {
+  complete: (id: string, dto: { outcome?: 'repair' | 'disposal'; notes?: string; files?: File[]; returnReceived?: boolean; returnCondition?: ReturnCondition }) => {
     const body = new FormData();
     if (dto.outcome) body.append('outcome', dto.outcome);
     if (dto.notes) body.append('notes', dto.notes);
     if (dto.returnReceived) body.append('returnReceived', 'true');
+    if (dto.returnCondition) body.append('returnCondition', dto.returnCondition);
     (dto.files ?? []).forEach((file) => body.append('attachments', file, file.name));
     return client.patch<ApiResponse<AssetRequest>>(`/v1/asset-requests/${id}/complete`, body).then((r) => r.data);
   },

@@ -23,6 +23,7 @@ export function CenteredModal({
   inactive?: boolean;
 }>) {
   const titleId = useId();
+  const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const dismissal = useRef({ onClose, inactive });
 
@@ -36,7 +37,11 @@ export function CenteredModal({
     const previousOverflow = document.body.style.overflow;
     const previousFocus = document.activeElement as HTMLElement | null;
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !dismissal.current.inactive) dismissal.current.onClose();
+      if (event.key !== 'Escape' || dismissal.current.inactive) return;
+      // A confirmation can be open above this modal, including inside a form.
+      const activeDialog = document.activeElement?.closest('[aria-modal="true"]');
+      if (activeDialog && activeDialog !== dialog.current) return;
+      dismissal.current.onClose();
     };
 
     document.body.style.overflow = 'hidden';
@@ -62,6 +67,7 @@ export function CenteredModal({
         aria-label="Close modal backdrop"
       />
       <dialog
+        ref={dialog}
         open
         aria-modal="true"
         aria-labelledby={titleId}
