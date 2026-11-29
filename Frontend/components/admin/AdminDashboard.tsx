@@ -16,6 +16,7 @@ import { MetricCard, Panel, StatusChip, type AdminTone } from './AdminUi';
 import { RoleHero } from '@/components/dashboard/RoleHero';
 import { DASHBOARD_ACTION, DASHBOARD_CARD } from '@/components/dashboard/dashboard-styles';
 import { formatDateTime, formatTime } from '@/lib/dates';
+import { formatApprovalTime } from '@/lib/reports/approval-time';
 import { roleLabel } from '@/lib/assets/asset-history';
 
 // Backend UserRole enum value -> the label already used on the Users & Roles
@@ -283,7 +284,7 @@ export function AdminDashboard() {
             {kpi ? (
               [
                 ['Record completeness', `${kpi.recordCompleteness}%`],
-                ['Avg. approval time', `${kpi.avgApprovalHours} h`],
+                ['Avg. approval time', formatApprovalTime(kpi.avgApprovalHours)],
                 ['SLA compliance', `${kpi.slaComplianceRate}%`],
                 ['Fulfilled this month', String(kpi.fulfilledThisMonth)],
               ].map(([label, value]) => (

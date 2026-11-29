@@ -5,6 +5,7 @@ import { Activity, BarChart3, ClipboardList, FileBarChart, FileClock, Layers3, T
 import { reportsApi, type KpiData } from '@/lib/api/reports';
 import { requisitionsApi, type RequisitionStats } from '@/lib/api/requisitions';
 import { assetsApi, type AssetStats } from '@/lib/api/assets';
+import { formatApprovalTime } from '@/lib/reports/approval-time';
 import { assetStatusRows, requisitionStatusRows, statusShare, type StatusRow } from '@/lib/reports/status-share';
 import { MetricCard } from '@/components/ui/MetricCard';
 import { Panel } from '@/components/ui/Panel';
@@ -83,7 +84,7 @@ export function ManagementAuditDashboard() {
         <MetricCard className={DASHBOARD_CARD} icon={Activity} tone="blue" iconClassName="bg-blue-100 text-blue-700" label="Total assets" value={kpi?.totalAssets ?? '—'} />
         <MetricCard className={DASHBOARD_CARD} icon={TrendingUp} tone="green" iconClassName="bg-emerald-100 text-emerald-800" label="SLA compliance" value={kpi ? `${kpi.slaComplianceRate}%` : '—'} />
         <MetricCard className={DASHBOARD_CARD} icon={BarChart3} tone="blue" iconClassName="bg-indigo-100 text-indigo-700" label="Record completeness" value={kpi ? `${kpi.recordCompleteness}%` : '—'} />
-        <MetricCard className={DASHBOARD_CARD} icon={TrendingDown} tone="amber" iconClassName="bg-amber-100 text-amber-800" label="Avg approval (hrs)" value={kpi?.avgApprovalHours ?? '—'} />
+        <MetricCard className={DASHBOARD_CARD} icon={TrendingDown} tone="amber" iconClassName="bg-amber-100 text-amber-800" label="Avg approval time" value={kpi ? formatApprovalTime(kpi.avgApprovalHours) : '—'} />
       </section>
 
       <div className="grid min-w-0 gap-4 @[52rem]:grid-cols-2">
