@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { AlertTriangle, ArrowRight, Boxes, CheckCircle2, ClipboardCheck, FileClock, Server, Settings, Users } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowRight, Boxes, CheckCircle2, ClipboardCheck, FileClock, Server, Settings, Users } from 'lucide-react';
 import { adminApi, type AdminDashboardStats } from '@/lib/api/admin';
 import { healthApi, type HealthStatus } from '@/lib/api/health';
 import { systemConfigApi, type SystemConfig } from '@/lib/api/systemConfig';
@@ -257,7 +257,7 @@ export function AdminDashboard() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
-        <Panel className={DASHBOARD_CARD} title="Accounts by role" detail="Active and inactive accounts, grouped by assigned role">
+        <Panel className={DASHBOARD_CARD} icon={Users} title="Accounts by role" detail="Active and inactive accounts, grouped by assigned role">
           <div className="space-y-3 p-4">
             {stats ? (
               [...ROLE_ORDER, ...Object.keys(RETIRED_ROLE_LABELS).filter((role) => (stats.users.byRole[role] ?? 0) > 0)].map((role) => {
@@ -278,7 +278,7 @@ export function AdminDashboard() {
           </div>
         </Panel>
 
-        <Panel className={DASHBOARD_CARD} title="Operational pulse" detail="Cross-system KPIs (shared with Management)">
+        <Panel className={DASHBOARD_CARD} icon={Activity} title="Operational pulse" detail="Cross-system KPIs (shared with Management)">
           <div className="divide-y divide-slate-100 px-4">
             {kpi ? (
               [
@@ -302,6 +302,7 @@ export function AdminDashboard() {
       <div className="grid gap-4 xl:grid-cols-2">
         <Panel
           className={DASHBOARD_CARD}
+          icon={Server}
           title="Platform health"
           detail="Probe result and the runtime configuration in effect"
           action={<Link href="/master-admin/configuration" className={DASHBOARD_ACTION}>Edit settings <ArrowRight className="size-4" aria-hidden="true" /></Link>}
@@ -351,6 +352,7 @@ export function AdminDashboard() {
 
         <Panel
           className={DASHBOARD_CARD}
+          icon={FileClock}
           title="Recent audit activity"
           detail="Latest entries from the append-only audit trail"
           action={<Link href="/master-admin/audit" className={DASHBOARD_ACTION}>Open audit log <ArrowRight className="size-4" aria-hidden="true" /></Link>}

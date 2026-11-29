@@ -12,7 +12,6 @@ import { MetricCard } from '@/components/ui/MetricCard';
 import { Panel } from '@/components/ui/Panel';
 import { EmptyMessage } from '@/components/ui/EmptyRow';
 import { DashboardSkeleton } from '@/components/states/DashboardSkeleton';
-import { MetricWave, type MetricWaveTone } from '@/components/dashboard/MetricWave';
 import { DASHBOARD_ACTION, DASHBOARD_CARD, DASHBOARD_PANEL_HEADER } from '@/components/dashboard/dashboard-styles';
 import {
   DashboardError, NotificationsCard, RoleDashboardHeader, useRoleDashboardData,
@@ -48,12 +47,14 @@ export function ItAssetCustodianDashboard() {
 
   const inventoryByType = data?.stats.inventoryByType;
   const inventoryTotal = inventoryByType && Object.values(inventoryByType).reduce((sum, count) => sum + count, 0);
-  const metrics: Array<{ label: string; value: number | undefined; icon: typeof Boxes; wave: MetricWaveTone; iconClassName: string; href: string }> = [
-    { label: 'Inventory records', value: inventoryTotal, icon: Boxes, wave: 'blue', iconClassName: 'bg-blue-100 text-blue-700', href: `${basePath}/assets` },
-    { label: 'Available', value: data?.stats.available, icon: CheckCircle2, wave: 'emerald', iconClassName: 'bg-emerald-100 text-emerald-800', href: `${basePath}/assets` },
-    { label: 'Awaiting fulfillment', value: data?.pendingTotal, icon: ClipboardList, wave: 'amber', iconClassName: 'bg-amber-100 text-amber-800', href: queuePath },
-    { label: 'Under repair', value: data?.stats.underRepair, icon: Wrench, wave: 'rose', iconClassName: 'bg-rose-100 text-rose-700', href: `${basePath}/maintenance` },
-    { label: 'Disposed assets', value: data?.stats.disposed, icon: Archive, wave: 'slate', iconClassName: 'bg-slate-100 text-slate-700', href: `${basePath}/disposed-assets` },
+  // Five figures share the row, so the cards carry no wave: next to it the labels had
+  // no room left and broke one letter per line.
+  const metrics: Array<{ label: string; value: number | undefined; icon: typeof Boxes; iconClassName: string; href: string }> = [
+    { label: 'Inventory records', value: inventoryTotal, icon: Boxes, iconClassName: 'bg-blue-100 text-blue-700', href: `${basePath}/assets` },
+    { label: 'Available', value: data?.stats.available, icon: CheckCircle2, iconClassName: 'bg-emerald-100 text-emerald-800', href: `${basePath}/assets` },
+    { label: 'Awaiting fulfillment', value: data?.pendingTotal, icon: ClipboardList, iconClassName: 'bg-amber-100 text-amber-800', href: queuePath },
+    { label: 'Under repair', value: data?.stats.underRepair, icon: Wrench, iconClassName: 'bg-rose-100 text-rose-700', href: `${basePath}/maintenance` },
+    { label: 'Disposed assets', value: data?.stats.disposed, icon: Archive, iconClassName: 'bg-slate-100 text-slate-700', href: `${basePath}/disposed-assets` },
   ];
 
   return (
@@ -70,7 +71,7 @@ export function ItAssetCustodianDashboard() {
       <DashboardError message={error} />
 
       <section aria-label="Dashboard totals" className="grid gap-3 min-[360px]:grid-cols-2 @[48rem]:grid-cols-3 @[68rem]:grid-cols-5">
-        {metrics.map(({ label, value, icon, wave, iconClassName, href }) => (
+        {metrics.map(({ label, value, icon, iconClassName, href }) => (
           <MetricCard
             key={label}
             className={DASHBOARD_CARD}
@@ -80,7 +81,6 @@ export function ItAssetCustodianDashboard() {
             icon={icon}
             tone="blue"
             iconClassName={iconClassName}
-            decoration={<MetricWave tone={wave} value={value} />}
           />
         ))}
       </section>

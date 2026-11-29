@@ -28,7 +28,7 @@
   --font-sans: "DM Sans", sans-serif;
 }
 
-.employee-dashboard-theme {
+.dashboard-theme {
   --navy: var(--cicc-navy);
   --brand-dark: var(--cicc-blue-deep);
   --brand: var(--cicc-blue);
@@ -80,7 +80,7 @@ body {
 }
 
 /*
- * Custom scrollbars — app-wide.
+ * Custom scrollbars â€” app-wide.
  * Replaces the chunky native Windows scrollbar (arrow buttons + solid grey
  * track) with a slim, floating overlay-style bar. Applied to every scroll
  * container so it's consistent across all roles and panels.

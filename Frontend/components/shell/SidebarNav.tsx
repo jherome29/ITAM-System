@@ -29,7 +29,6 @@ export function SidebarNav({
   const pathname = usePathname();
   const { logout, user } = useAuth();
   const compact = collapsed && !mobile;
-  const employee = role === ProposedUserRole.EMPLOYEE;
   const displayName = user ? `${user.firstName} ${user.lastName}` : proposedRoleLabels[role];
   const initials = user
     ? `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase()
@@ -39,7 +38,7 @@ export function SidebarNav({
     <aside
       className={`${
         mobile ? 'relative h-full max-w-full' : 'fixed inset-y-0 left-0 z-30 hidden h-screen lg:flex'
-      } ${compact ? 'w-20' : employee && !mobile ? 'w-60' : 'w-72'} isolate flex-col bg-linear-to-b from-(--cicc-navy) via-(--cicc-navy) to-(--cicc-blue-deep) text-white transition-all`}
+      } ${compact ? 'w-20' : mobile ? 'w-72' : 'w-60'} isolate flex-col bg-linear-to-b from-(--cicc-navy) via-(--cicc-navy) to-(--cicc-blue-deep) text-white transition-all`}
     >
       {!compact && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-[4.5rem] -z-10 h-40">
@@ -93,7 +92,7 @@ export function SidebarNav({
               >
                 <Icon className="h-5 w-5 flex-none" />
                 {(!collapsed || mobile) && <span className="leading-snug">{item.label}</span>}
-                {employee && !compact && item.label === 'Notifications' && unreadCount > 0 && (
+                {!compact && item.label === 'Notifications' && unreadCount > 0 && (
                   <span aria-label={`${unreadCount} unread notifications`} className="ml-auto rounded-full bg-blue-600 px-1.5 py-0.5 text-xs leading-none text-white">{unreadCount > 99 ? '99+' : unreadCount}</span>
                 )}
               </Link>
@@ -103,7 +102,7 @@ export function SidebarNav({
       </nav>
 
       <div className="border-t border-white/10 bg-(--cicc-navy) px-4 py-3">
-        <div className={`flex min-h-12 items-center ${compact ? 'justify-center' : employee ? 'gap-2' : 'gap-3'}`}>
+        <div className={`flex min-h-12 items-center ${compact ? 'justify-center' : 'gap-2'}`}>
           <span className="grid h-9 w-9 flex-none place-items-center rounded-full border border-blue-300/30 bg-blue-950 text-xs font-bold leading-none text-blue-100">
             {initials}
           </span>
@@ -117,7 +116,7 @@ export function SidebarNav({
             <button
               type="button"
               onClick={() => logout()}
-              className={`grid flex-none place-items-center rounded-md text-blue-200 hover:bg-white/10 hover:text-white ${employee ? 'size-8' : 'size-10'}`}
+              className={`grid flex-none place-items-center rounded-md text-blue-200 hover:bg-white/10 hover:text-white size-8`}
               aria-label="Sign out"
               title="Sign out"
             >
