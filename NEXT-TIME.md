@@ -58,12 +58,9 @@ properly, see `RUN-LOCAL.md` §11. Update this file at the end of every session.
       `UPDATED-ROLE-ASSET-CUSTODIAN` to `main`.
 - [ ] **Apply schema `021`** to the shared Supabase dev database (it's at `019`) before testing
       a manually-entered requisition line with no asset class against it.
-- [ ] **Decide the Replacement Validation / Disposal Review regression**, found while updating
-      these docs: both screens now redirect into Fulfillment / Disposal (2026-11-26, "retire
-      redundant navigation"), which don't show held items that qualify for replacement with no
-      open request yet. The backend endpoint and `ReplacementReview.tsx` both still exist, just
-      unreachable. Restore a screen (maybe on Master Admin or Management, who never had one
-      either), or confirm the loss is acceptable.
+- [x] Replacement Validation / Disposal Review: mounted again on their addresses (2026-11-29). Still
+      open: a sidebar entry (the nav spec forbids it today), and whether Master Admin or Management
+      (who never had one) should get a screen.
 - [ ] **Tighten `ASSIGNABLE_USER_ROLES`**: `it_personnel` and `property_custodian` are still
       technically assignable via a direct API call (only the frontend dropdown hides them,
       unlike the hard-blocked `property_officer`). Decide whether to close that, the same way

@@ -73,3 +73,16 @@ Backend/server-error.log
 
 # Superpowers SDD scratch (ledger, briefs, review packages)
 .superpowers/
+
+# ─── Chapter 4 QA kit (credentials, downloaded tools, local dumps) ───
+chapter4/.secrets/
+chapter4/defense/demo-accounts.md
+chapter4/qa/perf/tools/
+chapter4/qa/perf/accounts/
+chapter4/qa/perf/*.log
+qa/.env.test
+chapter4/qa/perf/results/*.jtl
+chapter4/qa/perf/results/*_report/
+chapter4/qa/perf/results/*.log
+chapter4/qa/perf/results/*.out
+chapter4/qa/unit/coverage-all/

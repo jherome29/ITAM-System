@@ -29,10 +29,9 @@ already fully re-verified and green on every required check — nothing is block
       bug fixes (approver name on submit, PAR/ICS not generated on fulfilment, a React
       key collision); a 13-advisory dependency bump; a CodeQL fix — PR #116 + #113–115.
 - [x] Applied schema `021` to the shared Supabase dev database on 2026-11-29.
-- [ ] **Decide the Replacement Validation / Disposal Review regression**: both screens
-      now redirect into Fulfillment / Disposal (2026-11-26), which don't show held
-      items that qualify for replacement with no open request yet. Restore a screen,
-      or confirm the loss is acceptable (`docs/guides/ROLES.md` has the detail).
+- [x] **Replacement Validation / Disposal Review**: the two read-only screens are mounted again
+      on `/asset-custodian/replacements` and `/asset-custodian/disposal-review` (2026-11-29).
+- [ ] Decide whether they also get a sidebar entry (`role-navigation.spec.ts` currently forbids it).
 - [ ] Open the `develop` → `main` PR.
 
 - [x] PR #102 / #103 (returns & incidents, repairs, replacement flow) — **merged to `develop`**.

@@ -103,7 +103,7 @@ checklist report for the paper. The Jest security suite and a k6 baseline are do
 ## Suggested order of next work
 
 1. **Open and merge the `develop` → `main` PR** — `develop` is already re-verified and green on every required check.
-2. **Decide the Replacement Validation / Disposal Review regression** (above) — restore a screen or confirm the loss is acceptable; fix the end-date bug in the period reports; decide the other flagged
+2. **Replacement Validation / Disposal Review**: mounted again by address on 2026-11-29; decide whether they get a sidebar entry; fix the end-date bug in the period reports; decide the other flagged
    questions above (Annex A.4 scope, asset history by person).
 3. **Compare the generated PDFs against the official templates in `FORMS/`**
    (checked for layout and content, not against the paper forms), then the form

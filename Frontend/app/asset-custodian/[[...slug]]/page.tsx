@@ -9,6 +9,8 @@ import { MyAssignedAssets } from '@/components/assets/MyAssignedAssets';
 import { RepairQueue } from '@/components/repairs/RepairQueue';
 import { AssetRequestQueue } from '@/components/asset-requests/AssetRequestQueue';
 import { PhysicalInventorySheet } from '@/components/assets/PhysicalInventorySheet';
+import { DisposalReview } from '@/components/assets/DisposalReview';
+import { ReplacementReview } from '@/components/requisitions/ReplacementReview';
 import { ReportsContent } from '@/components/shared/ReportsContent';
 import { FormsWorkspaceContent } from '@/components/shared/FormsWorkspaceContent';
 import { NotificationsContent } from '@/components/shared/NotificationsContent';
@@ -43,8 +45,11 @@ export default async function AssetCustodianPage({ params, searchParams }: Reado
   if (segment === 'maintenance') return <RepairQueue eyebrow={eyebrow} assetBasePath={assetBasePath} openId={openId} />;
   if (segment === 'returns-incidents') return <AssetRequestQueue eyebrow={eyebrow} openId={openId} />;
   if (segment === 'physical-inventory') return <PhysicalInventorySheet eyebrow={eyebrow} formsPath={formsPath} />;
-  if (segment === 'replacements' || segment === 'replacement-validation') redirect('/asset-custodian/fulfillment');
-  if (segment === 'disposal-review') redirect('/asset-custodian/disposal');
+  // Read-only lists (CLAUDE.md Module 2, defect D-7). Not in the sidebar (role-navigation.spec forbids it), but the
+  // addresses work again: 'replacements' lists held items that qualify for replacement with no open request yet,
+  // which the Fulfillment queue cannot show.
+  if (segment === 'replacements' || segment === 'replacement-validation') return <ReplacementReview eyebrow={eyebrow} assetBasePath={assetBasePath} />;
+  if (segment === 'disposal-review') return <DisposalReview eyebrow={eyebrow} assetBasePath={assetBasePath} />;
   if (segment === 'disposed-assets') {
     if (!child) redirect(`${basePath}/it`);
     if (!Object.hasOwn(disposedTypes, child) || (slug?.length ?? 0) > 3) notFound();

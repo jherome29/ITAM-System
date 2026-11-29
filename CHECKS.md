@@ -101,10 +101,10 @@ cd Backend && npm run test
 cd Backend && npm run test:cov
 ```
 **Pass condition:** Coverage thresholds are met (configured in `Backend/package.json`):
-- Statements: ≥ 65%
+- Statements: ≥ 70%
 - Branches: ≥ 55%
 - Functions: ≥ 55%
-- Lines: ≥ 65%
+- Lines: ≥ 70%
 
 **Current state (2026-11-28):** 985 tests passing · 90.24% statements · 86.74% branches · 90.94% functions · 90.24% lines. Down from the 2026-10-18 figures (95%→90%) — the Asset Custodian merge, the CICC asset-import script and the dependency-advisory fixes added more code than tests in the same PR — but still comfortably above gate.
 

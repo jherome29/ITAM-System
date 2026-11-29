@@ -1,0 +1,23 @@
+(node:2180) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/Documents(D)/CAPSTONE/chapter4/qa/security/run-asvs.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to D:\Documents(D)\CAPSTONE\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ Network aimrs-e2e_default Creating 
+ Network aimrs-e2e_default Created 
+ Container aimrs_e2e_postgres Creating 
+ Container aimrs_e2e_postgres Created 
+ Container aimrs_e2e_postgres Starting 
+ Container aimrs_e2e_postgres Started 
+ Container aimrs_e2e_postgres Waiting 
+ Container aimrs_e2e_postgres Healthy 
+Test Suites: 1 passed, 1 total
+Tests:       15 passed, 15 total
+Snapshots:   0 total
+Time:        22.683 s
+Ran all test suites.
+ Container aimrs_e2e_postgres Stopping 
+ Container aimrs_e2e_postgres Stopped 
+ Container aimrs_e2e_postgres Removing 
+ Container aimrs_e2e_postgres Removed 
+ Network aimrs-e2e_default Removing 
+ Network aimrs-e2e_default Removed 

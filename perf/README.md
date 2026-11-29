@@ -42,6 +42,9 @@ THROTTLE_LIMIT=100000000 DB_POOL_MAX=30 docker compose up -d --build
 # 2. Seed ~CICC data volume into the throwaway DB (~362 users, ~2,000 assets,
 #    ~8,000 audit rows). Safe to re-run (ON CONFLICT DO NOTHING).
 docker exec -i aimrs_postgres psql -U aimrs_user -d aimrs_dev < perf/seed-volume.sql
+# add -v users=500 to psql for more accounts (default 360). Roles by position: 70% employee, 10% supervisor,
+# 12% asset_custodian, 4% management, 4% system_admin; one account per JMeter thread
+# (chapter4/qa/perf/make-accounts.ts writes the matching CSVs).
 
 # 3. Run the load test.
 k6 run perf/load-assets.js

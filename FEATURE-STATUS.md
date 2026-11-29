@@ -159,12 +159,11 @@ editable at runtime (System Admin only, audited, with "last changed … by …")
 
 ## 🟡 Works but has a caveat
 
-- **Replacement Validation and Disposal Review have no screen.** The backend endpoint
-  and the `ReplacementReview.tsx` component both still exist, but `/asset-custodian/replacements`
-  and `/disposal-review` now redirect into Fulfillment and Disposal Recommendations
-  instead (2026-11-26, "retire redundant navigation"), which don't show the one thing
-  those screens were for — held items that already qualify for replacement with no
-  open request yet. Likely an unintended regression of the Asset Custodian merge.
+- **Replacement Validation and Disposal Review are reachable by address only.** Since 2026-11-29
+  `/asset-custodian/replacements` and `/asset-custodian/disposal-review` mount the read-only
+  `ReplacementReview` and `DisposalReview` screens again (they had redirected into Fulfillment and
+  Disposal since the 2026-11-26 nav cleanup). They are not in the sidebar, which the navigation spec
+  forbids; whether to add them is a team decision.
 
 - **COA form templates** — all 18 render with correct data and layout, but several
   still differ from CICC's official forms: an extra unofficial third signatory

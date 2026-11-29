@@ -1,0 +1,4 @@
+respondent_id,role,functionality_1,functionality_2,usability_1,usability_2,svc_alignment_1,svc_alignment_2,security_1,security_2,service_improvement_1,service_improvement_2
+FAKE-1,employee,5,5,4,4,3,3,5,4,5,5
+FAKE-2,supervisor,1,2,1,2,1,1,2,2,1,1
+FAKE-3,asset_custodian,3,3,3,3,3,3,3,3,3,3
