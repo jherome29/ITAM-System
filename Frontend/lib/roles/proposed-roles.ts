@@ -20,6 +20,12 @@ export const workspaceLabels: Record<ProposedUserRole, string> = {
   [ProposedUserRole.MANAGEMENT_AUDIT_VIEWER]: 'Management',
 };
 
+/** The role under the user's name in the sidebar footer: one line at the sidebar's width. */
+export const sidebarRoleLabels: Record<ProposedUserRole, string> = {
+  ...workspaceLabels,
+  [ProposedUserRole.MASTER_ADMIN]: 'Master Admin',
+};
+
 export const roleHomePaths: Record<ProposedUserRole, string> = {
   [ProposedUserRole.EMPLOYEE]: '/employee/dashboard',
   [ProposedUserRole.APPROVING_OFFICER]: '/approving-officer/dashboard',

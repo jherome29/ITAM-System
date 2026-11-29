@@ -2,10 +2,11 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { LogOut, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { ChevronDown, LogOut, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import type { RoleNavItem } from '@/lib/roles/role-navigation';
-import { proposedRoleLabels, ProposedUserRole } from '@/lib/roles/proposed-roles';
+import { proposedRoleLabels, ProposedUserRole, sidebarRoleLabels } from '@/lib/roles/proposed-roles';
 import { appConfig } from '@/lib/config';
 import { useAuth } from '@/lib/auth/use-auth';
 
@@ -29,6 +30,19 @@ export function SidebarNav({
   const pathname = usePathname();
   const { logout, user } = useAuth();
   const compact = collapsed && !mobile;
+  // The custodian's menu is taller than a laptop screen. The native scrollbar stays hidden
+  // (it would take width the labels need), so a fade and a chevron say there is more below.
+  const navRef = useRef<HTMLElement>(null);
+  const [moreBelow, setMoreBelow] = useState(false);
+  const checkMoreBelow = useCallback(() => {
+    const el = navRef.current;
+    if (el) setMoreBelow(el.scrollTop + el.clientHeight < el.scrollHeight - 4);
+  }, []);
+  useEffect(() => {
+    checkMoreBelow();
+    window.addEventListener('resize', checkMoreBelow);
+    return () => window.removeEventListener('resize', checkMoreBelow);
+  }, [checkMoreBelow, items, collapsed]);
   const displayName = user ? `${user.firstName} ${user.lastName}` : proposedRoleLabels[role];
   const initials = user
     ? `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase()
@@ -68,7 +82,8 @@ export function SidebarNav({
         )}
       </div>
 
-      <nav className={`flex-1 space-y-1 overflow-y-auto py-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${compact ? 'px-2' : 'px-3'}`}>
+      <div className="relative flex min-h-0 flex-1 flex-col">
+      <nav ref={navRef} onScroll={checkMoreBelow} className={`flex-1 space-y-1 overflow-y-auto py-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${compact ? 'px-2' : 'px-2.5'}`}>
         {items.map((item, index) => {
           const Icon = item.icon;
           const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -85,7 +100,7 @@ export function SidebarNav({
                 onClick={onClose}
                 title={item.label}
                 className={`flex min-h-11 items-center rounded-md py-2 text-sm font-semibold transition ${
-                  collapsed && !mobile ? 'justify-center px-0' : 'gap-3 px-3'
+                  collapsed && !mobile ? 'justify-center px-0' : 'gap-2.5 px-3'
                 } ${
                   isActive ? 'bg-blue-600 text-white shadow-sm' : 'text-blue-100 hover:bg-white/10 hover:text-white'
                 }`}
@@ -100,6 +115,17 @@ export function SidebarNav({
           );
         })}
       </nav>
+      {moreBelow && (
+        <button
+          type="button"
+          onClick={() => navRef.current?.scrollBy({ top: navRef.current.clientHeight * 0.6, behavior: 'smooth' })}
+          aria-label="Show more menu items"
+          className="absolute inset-x-0 bottom-0 flex h-12 items-end justify-center bg-linear-to-t from-(--cicc-navy) to-transparent pb-1 text-blue-100 hover:text-white"
+        >
+          <ChevronDown className="h-5 w-5" />
+        </button>
+      )}
+      </div>
 
       <div className="border-t border-white/10 bg-(--cicc-navy) px-4 py-3">
         <div className={`flex min-h-12 items-center ${compact ? 'justify-center' : 'gap-2'}`}>
@@ -109,7 +135,7 @@ export function SidebarNav({
           {(!collapsed || mobile) && (
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold leading-5 text-white">{displayName}</p>
-              <p className="text-xs leading-5 text-blue-200">{proposedRoleLabels[role]}</p>
+              <p className="text-xs leading-5 text-blue-200" title={proposedRoleLabels[role]}>{sidebarRoleLabels[role]}</p>
             </div>
           )}
           {(!collapsed || mobile) && (

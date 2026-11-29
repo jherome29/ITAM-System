@@ -84,7 +84,7 @@ CICC asked for a printed proof after every step. You can print a copy of any **r
 
 | Menu | What it does |
 |---|---|
-| Approval Dashboard | How many requests are waiting and how fast you answer |
+| Dashboard | How many requests are waiting and how fast you answer |
 | Approval Queue | The requests waiting for you. Open one to **Approve** or **Reject** (a reason is required to reject) |
 | Approval History | Every decision you made and how long it took |
 | My Requisitions, My Assigned Assets | Your own requests and items, like any employee |
@@ -113,13 +113,13 @@ CICC asked for a printed proof after every step. You can print a copy of any **r
 | Menu | What it does |
 |---|---|
 | Dashboard | Stock, waiting requests, low-stock alerts |
-| IT Inventory / Fixed Asset Inventory / Supplies Inventory | Every asset, by kind, with its history. Add new ones here |
-| Requisition Fulfillment | Approved requests waiting for you. **Fulfil** (and pick the unit to issue) or put **on hold** if out of stock |
+| IT Assets / Fixed Assets / Supplies | Every asset, by kind, with its history. Add new ones here |
+| Fulfillment | Approved requests waiting for you. **Fulfil** (and pick the unit to issue) or put **on hold** if out of stock |
 | Custody & Issuance | Who holds what. Issue, transfer or take back an item |
-| Maintenance & Repair | Items being repaired. Update progress, lend a spare, close as repaired or not repairable |
+| Maintenance | Items being repaired. Update progress, lend a spare, close as repaired or not repairable |
 | Barcode Scanner | Scan an asset's QR label to open its record |
-| Physical Inventory | The count sheet: what the system expects to find in each location |
-| Disposal Recommendations | Flag unusable items for disposal, with a written reason |
+| Physical Count | The count sheet: what the system expects to find in each location |
+| Disposal | Flag unusable items for disposal, with a written reason |
 | Reports & Forms | Make the official forms (PAR, ICS, PTR and others) and see the archive |
 | Management Reports | Master list, issuance, returns and repair reports (PDF or Excel) |
 
@@ -131,7 +131,7 @@ CICC asked for a printed proof after every step. You can print a copy of any **r
 |---|---|---|
 | Asset Custodian | property.custodian@cicc.gov.ph | PropertyCustodian@2026! |
 
-**Try this:** open `/asset-custodian/returns-incidents`. **AR-2026-0021** (a chair return) and **AR-2026-0022** (an air conditioner damage report) are waiting. Approve one, mark it received, and see what happens next (a repair record opens for the damage). Then open Requisition Fulfillment and fulfil **REQ-2026-0055** (Employee 5's laptop), and open Reports & Forms and make a form. Each step you finish (fulfil, hold, approve or complete a return or incident report, close a repair, lend a spare) offers a **paper copy**; the **Paper copy** box on every record has the earlier ones.
+**Try this:** open `/asset-custodian/returns-incidents`. **AR-2026-0021** (a chair return) and **AR-2026-0022** (an air conditioner damage report) are waiting. Approve one, mark it received, and see what happens next (a repair record opens for the damage). Then open Fulfillment and fulfil **REQ-2026-0055** (Employee 5's laptop), and open Reports & Forms and make a form. Each step you finish (fulfil, hold, approve or complete a return or incident report, close a repair, lend a spare) offers a **paper copy**; the **Paper copy** box on every record has the earlier ones.
 
 ---
 
@@ -144,18 +144,18 @@ CICC asked for a printed proof after every step. You can print a copy of any **r
 
 | Menu | What it does |
 |---|---|
-| Admin Dashboard | What is waiting for **your decision** (requests a custodian filed for themselves, each with an Open link), system health, the background checks that send alerts, and the latest audit entries |
+| Dashboard | What is waiting for **your decision** (requests a custodian filed for themselves, each with an Open link), system health, the background checks that send alerts, and the latest audit entries |
 | Users & Accounts | Create, search, deactivate, unlock or sign out accounts; reset a password |
 | Roles & Permissions | Change which of the five roles an account has |
 | System Settings | Limits such as the approval time target, the repeat-repair limit, sign-in attempts, and the name and fund cluster printed on forms |
 | Audit Log | Every action: who, what, when, from where. Filter and export it |
-| Returns & Incidents, Repairs, Requisition Fulfillment | Only the requests a custodian filed for themselves |
+| Returns & Incidents, Repairs, Fulfillment | Only the requests a custodian filed for themselves |
 
 | Login | Email | Password |
 |---|---|---|
 | System Administrator | admin@cicc.gov.ph | Admin@CICC2026! |
 
-**Try this:** on the Admin Dashboard, the **Needs your decision** card and the amber lines above it show what custodians filed for themselves; press **Open** to go to it. Then open Users & Accounts and look at the demo accounts, then open the Audit Log and find the actions you saw other testers do. Every paper copy printed shows there too (**form generated**, with the copy number and who printed it).
+**Try this:** on the Dashboard, the **Needs your decision** card and the amber lines above it show what custodians filed for themselves; press **Open** to go to it. Then open Users & Accounts and look at the demo accounts, then open the Audit Log and find the actions you saw other testers do. Every paper copy printed shows there too (**form generated**, with the copy number and who printed it).
 
 ---
 
@@ -165,8 +165,8 @@ CICC asked for a printed proof after every step. You can print a copy of any **r
 
 | Menu | What it does |
 |---|---|
-| Executive Dashboard | Key figures: requests, approvals and how fast they are, asset status |
-| Asset Reports, Requisition Reports, Maintenance & Disposal Reports, Physical Count Reports | Make reports as PDF or Excel |
+| Dashboard | Key figures: requests, approvals and how fast they are, asset status |
+| Asset Reports, Requisition Reports, Repair & Disposal, Physical Count | Make reports as PDF or Excel |
 | Audit Log | The full history, read-only |
 | Forms Archive | Every official form made so far |
 
