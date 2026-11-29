@@ -1,9 +1,8 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import type { LucideIcon } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   Bell,
@@ -30,8 +29,6 @@ import { notificationsApi } from '@/lib/api/notifications';
 import { assetsApi, type MyAsset } from '@/lib/api/assets';
 import { localToday } from '@/lib/dates';
 import { formatDate, requisitionStatusLabel } from '@/lib/requisitions/requisition-view';
-import { PageHeader } from '@/components/ui/PageHeader';
-import { buttonClass } from '@/components/ui/buttons';
 import { Chip } from '@/components/ui/Chip';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { MetricCard } from '@/components/ui/MetricCard';
@@ -40,7 +37,9 @@ import { toneStyles } from '@/components/ui/tones';
 import { Notice } from '@/components/ui/Notice';
 import { EmptyMessage } from '@/components/ui/EmptyRow';
 import { humanize } from '@/lib/text';
-import hero from './EmployeeDashboardHero.module.css';
+import { RoleHero } from '@/components/dashboard/RoleHero';
+import { MetricWave } from '@/components/dashboard/MetricWave';
+import { DASHBOARD_ACTION, DASHBOARD_CARD, DASHBOARD_METRICS_GRID, DASHBOARD_PANEL_HEADER } from '@/components/dashboard/dashboard-styles';
 
 /** A loaned item due back within this many days shows under "Needs your attention". */
 const DUE_SOON_DAYS = 7;
@@ -62,17 +61,9 @@ function dueBack(assets: MyAsset[], today: string): MyAsset[] {
 // Statuses that mean a request is still moving — mirrors RequisitionStatus in
 // packages/shared/src/enums minus the terminal FULFILLED/REJECTED/CANCELLED states.
 const ACTIVE_STATUSES = new Set(['pending_supervisor', 'pending_fulfillment', 'on_hold']);
-const DASHBOARD_CARD = 'border-(--dashboard-border)! shadow-md! shadow-blue-800/10!';
-const DASHBOARD_PANEL_HEADER = 'gap-2! px-4 py-2.5!';
-const DASHBOARD_ACTION = 'inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-blue-50 px-3 text-xs font-bold text-blue-700 transition hover:bg-blue-100';
 
 export function EmployeeDashboard() {
   const { user } = useAuth();
-  const heroId = useId();
-  const wavePatternId = `employee-hero-dots-${heroId}`;
-  const separatorId = `employee-hero-separator-${heroId}`;
-  const innerSeparatorId = `employee-hero-separator-inner-${heroId}`;
-  const buildingClipId = `employee-hero-photo-${heroId}`;
   const [requests, setRequests] = useState<Requisition[]>([]);
   const [stats, setStats] = useState<RequisitionStats | null>(null);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -113,81 +104,22 @@ export function EmployeeDashboard() {
 
   return (
     <div className="@container flex min-w-0 flex-col gap-4">
-      <section className={hero.banner} aria-label="My Dashboard">
-        <svg className={hero.wave} viewBox="0 0 800 240" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <pattern id={wavePatternId} width="5" height="5" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="0.8" className={hero.dot} />
-            </pattern>
-          </defs>
-          <path
-            d="M0 240 C100 90 180 120 280 195 S440 10 550 75 S700 210 800 85 V240 Z"
-            fill={`url(#${wavePatternId})`}
-          />
-        </svg>
-
-        <div className={hero.artwork}>
-          <svg className={hero.separator} viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-              <linearGradient id={separatorId} x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" className={hero.blueStop} />
-                <stop offset="100%" className={hero.deepBlueStop} />
-              </linearGradient>
-              <linearGradient id={innerSeparatorId} x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" className={hero.navyStop} />
-                <stop offset="100%" className={hero.blueStop} />
-              </linearGradient>
-              <clipPath id={buildingClipId} clipPathUnits="objectBoundingBox">
-                <path d="M.315 0 C.155 0 .195 1 .035 1 H1 V0 Z" />
-              </clipPath>
-            </defs>
-            <path d="M.28 0 C.12 0 .16 1 0 1 H1 V0 Z" fill={`url(#${separatorId})`} />
-            <path d="M.296 0 C.136 0 .176 1 .016 1 H1 V0 Z" fill={`url(#${innerSeparatorId})`} />
-          </svg>
-          <div className={hero.building} style={{ clipPath: `url(#${buildingClipId})` }} aria-hidden="true">
-            <Image
-              src="/employee-dashboard-building-dict.webp"
-              alt=""
-              fill
-              sizes="(max-width: 900px) 180px, 50vw"
-              className={hero.buildingPhoto}
-            />
-            <div className={hero.buildingOverlay} />
-          </div>
-          <Image src="/logo.png" alt="CICC seal" width={225} height={225} className={hero.seal} />
-        </div>
-
-        <div className={hero.content}>
-          <div className={hero.heading}>
-            <PageHeader
-              inverse
-              eyebrow="My Dashboard"
-              title={`Good day, ${user?.firstName || 'there'}`}
-              detail="Manage assets, requisitions, and returns all in one place."
-            />
-          </div>
-          <nav aria-label="Quick actions" className={hero.actions}>
-            <Link href="/employee/requisitions/new" className={`${buttonClass()} ${hero.button} ${hero.primary}`}>
-              <Plus className="size-4" aria-hidden="true" />
-              New requisition
-            </Link>
-            <Link href="/employee/catalogue" className={`${buttonClass({ variant: 'secondary' })} ${hero.button} ${hero.secondary}`}>
-              <Search className="size-4" aria-hidden="true" />
-              Browse catalogue
-            </Link>
-            <Link href="/employee/returns-incidents" className={`${buttonClass({ variant: 'secondary' })} ${hero.button} ${hero.secondary}`}>
-              <Undo2 className="size-4" aria-hidden="true" />
-              File return or incident
-            </Link>
-          </nav>
-        </div>
-      </section>
+      <RoleHero
+        eyebrow="My Dashboard"
+        title={`Good day, ${user?.firstName || 'there'}`}
+        detail="Manage assets, requisitions, and returns all in one place."
+        actions={[
+          { href: '/employee/requisitions/new', label: 'New requisition', icon: Plus, primary: true },
+          { href: '/employee/catalogue', label: 'Browse catalogue', icon: Search },
+          { href: '/employee/returns-incidents', label: 'File return or incident', icon: Undo2 },
+        ]}
+      />
 
       {error && (
         <Notice tone="red">{error}</Notice>
       )}
 
-      <section aria-label="Dashboard totals" className="grid gap-3 min-[360px]:grid-cols-2 @[48rem]:grid-cols-4">
+      <section aria-label="Dashboard totals" className={DASHBOARD_METRICS_GRID}>
         <MetricCard
           className={DASHBOARD_CARD}
           href="/employee/assigned-assets"
@@ -364,56 +296,6 @@ export function EmployeeDashboard() {
   );
 }
 
-
-const METRIC_WAVE_COLORS = {
-  blue: '59, 130, 246',
-  indigo: '99, 102, 241',
-  orange: '249, 115, 22',
-  emerald: '16, 185, 129',
-};
-
-// The wave is decorative. The card's count comes from live data.
-function MetricWave({ tone, value }: Readonly<{ tone: keyof typeof METRIC_WAVE_COLORS; value: number | null }>) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const context = canvas?.getContext('2d');
-    if (!canvas || !context) return;
-
-    const color = METRIC_WAVE_COLORS[tone];
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.beginPath();
-    context.moveTo(2, 61);
-    if (value === 0) {
-      context.lineTo(190, 61);
-    } else {
-      context.bezierCurveTo(23, 58, 35, 38, 55, 38);
-      context.bezierCurveTo(70, 38, 83, 54, 97, 48);
-      context.bezierCurveTo(118, 39, 130, 13, 151, 15);
-      context.bezierCurveTo(164, 16, 177, 26, 190, 29);
-    }
-    context.strokeStyle = `rgb(${color})`;
-    context.lineWidth = 3;
-    context.lineCap = 'round';
-    context.stroke();
-
-    context.lineTo(190, 76);
-    context.lineTo(2, 76);
-    context.closePath();
-    const shade = context.createLinearGradient(0, value === 0 ? 61 : 12, 0, 76);
-    shade.addColorStop(0, `rgb(${color})`);
-    shade.addColorStop(1, `rgba(${color}, 0)`);
-    context.fillStyle = shade;
-    context.globalAlpha = 0.24;
-    context.fill();
-    context.globalAlpha = 1;
-  }, [tone, value]);
-
-  if (value === null) return null;
-
-  return <canvas ref={canvasRef} aria-hidden="true" width={192} height={80} className="ml-auto hidden h-10 w-[min(7cqw,6rem)] shrink-0 @[68rem]:block" />;
-}
 
 function AttentionRow({ icon: Icon, title, detail, meta, href, action, tone }: Readonly<{ icon: LucideIcon; title: string; detail: string; meta: string; href: string; action: string; tone: 'amber' | 'red' }>) {
   return (

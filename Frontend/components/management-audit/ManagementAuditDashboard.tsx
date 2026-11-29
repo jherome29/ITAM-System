@@ -1,14 +1,17 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Activity, BarChart3, TrendingDown, TrendingUp } from 'lucide-react';
+import { Activity, BarChart3, ClipboardList, FileBarChart, FileClock, Layers3, TrendingDown, TrendingUp } from 'lucide-react';
 import { reportsApi, type KpiData } from '@/lib/api/reports';
 import { requisitionsApi, type RequisitionStats } from '@/lib/api/requisitions';
 import { assetsApi, type AssetStats } from '@/lib/api/assets';
 import { assetStatusRows, requisitionStatusRows, statusShare, type StatusRow } from '@/lib/reports/status-share';
-import { PageHeader } from '@/components/ui/PageHeader';
-import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
+import { MetricCard } from '@/components/ui/MetricCard';
+import { Panel } from '@/components/ui/Panel';
 import { Notice } from '@/components/ui/Notice';
+import { DashboardSkeleton } from '@/components/states/DashboardSkeleton';
+import { RoleDashboardHeader } from '@/components/dashboard/RoleDashboardShell';
+import { DASHBOARD_CARD, DASHBOARD_METRICS_GRID, DASHBOARD_PANEL_HEADER } from '@/components/dashboard/dashboard-styles';
 
 function StatusBars({ rows, total, empty }: Readonly<{ rows: StatusRow[]; total: number; empty: string }>) {
   if (total === 0) return <p className="p-4 text-sm text-slate-500">{empty}</p>;
@@ -58,59 +61,47 @@ export function ManagementAuditDashboard() {
     return () => { cancelled = true; };
   }, []);
 
-  if (loading) {
-    return <LoadingSkeleton rows={8} />;
-  }
+  if (loading) return <DashboardSkeleton />;
 
   return (
-    <div className="space-y-5">
-      <PageHeader eyebrow="Management" title="Executive Dashboard" detail="Asset and requisition status across the organization. Read-only." />
+    <div className="@container flex min-w-0 flex-col gap-4">
+      <RoleDashboardHeader
+        eyebrow="Executive Dashboard"
+        detail="Asset and requisition status across the organization. Read-only."
+        actions={[
+          { href: '/management-audit/asset-reports', label: 'Asset reports', icon: FileBarChart, primary: true },
+          { href: '/management-audit/requisition-reports', label: 'Requisition reports', icon: ClipboardList },
+          { href: '/management-audit/audit', label: 'Audit log', icon: FileClock },
+        ]}
+      />
 
       {error && (
         <Notice tone="red">{error}</Notice>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="flex items-center gap-4 rounded-lg border border-slate-200 bg-white px-4 py-4 shadow-sm">
-          <span className="grid h-12 w-12 place-items-center rounded-lg border border-blue-200 bg-blue-50 text-blue-700"><Activity className="h-5 w-5" /></span>
-          <span><span className="block text-xs font-semibold text-slate-500">Total assets</span><span className="text-2xl font-bold text-slate-950">{kpi?.totalAssets ?? '—'}</span></span>
-        </div>
-        <div className="flex items-center gap-4 rounded-lg border border-slate-200 bg-white px-4 py-4 shadow-sm">
-          <span className="grid h-12 w-12 place-items-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700"><TrendingUp className="h-5 w-5" /></span>
-          <span><span className="block text-xs font-semibold text-slate-500">SLA compliance</span><span className="text-2xl font-bold text-slate-950">{kpi ? `${kpi.slaComplianceRate}%` : '—'}</span></span>
-        </div>
-        <div className="flex items-center gap-4 rounded-lg border border-slate-200 bg-white px-4 py-4 shadow-sm">
-          <span className="grid h-12 w-12 place-items-center rounded-lg border border-purple-200 bg-purple-50 text-purple-700"><BarChart3 className="h-5 w-5" /></span>
-          <span><span className="block text-xs font-semibold text-slate-500">Record completeness</span><span className="text-2xl font-bold text-slate-950">{kpi ? `${kpi.recordCompleteness}%` : '—'}</span></span>
-        </div>
-        <div className="flex items-center gap-4 rounded-lg border border-slate-200 bg-white px-4 py-4 shadow-sm">
-          <span className="grid h-12 w-12 place-items-center rounded-lg border border-amber-200 bg-amber-50 text-amber-700"><TrendingDown className="h-5 w-5" /></span>
-          <span><span className="block text-xs font-semibold text-slate-500">Avg approval (hrs)</span><span className="text-2xl font-bold text-slate-950">{kpi?.avgApprovalHours ?? '—'}</span></span>
-        </div>
-      </div>
+      <section aria-label="Key figures" className={DASHBOARD_METRICS_GRID}>
+        <MetricCard className={DASHBOARD_CARD} icon={Activity} tone="blue" iconClassName="bg-blue-100 text-blue-700" label="Total assets" value={kpi?.totalAssets ?? '—'} />
+        <MetricCard className={DASHBOARD_CARD} icon={TrendingUp} tone="green" iconClassName="bg-emerald-100 text-emerald-800" label="SLA compliance" value={kpi ? `${kpi.slaComplianceRate}%` : '—'} />
+        <MetricCard className={DASHBOARD_CARD} icon={BarChart3} tone="blue" iconClassName="bg-indigo-100 text-indigo-700" label="Record completeness" value={kpi ? `${kpi.recordCompleteness}%` : '—'} />
+        <MetricCard className={DASHBOARD_CARD} icon={TrendingDown} tone="amber" iconClassName="bg-amber-100 text-amber-800" label="Avg approval (hrs)" value={kpi?.avgApprovalHours ?? '—'} />
+      </section>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-lg border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-200 bg-slate-50/70 px-4 py-4">
-            <h2 className="text-base font-bold text-slate-950">Requisitions by status</h2>
-          </div>
+      <div className="grid min-w-0 gap-4 @[52rem]:grid-cols-2">
+        <Panel title="Requisitions by status" icon={ClipboardList} className={DASHBOARD_CARD} headerClassName={DASHBOARD_PANEL_HEADER}>
           <StatusBars
             total={reqStats?.total ?? 0}
             empty="No requisitions yet."
             rows={reqStats ? requisitionStatusRows(reqStats) : []}
           />
-        </section>
+        </Panel>
 
-        <section className="rounded-lg border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-200 bg-slate-50/70 px-4 py-4">
-            <h2 className="text-base font-bold text-slate-950">Assets by status</h2>
-          </div>
+        <Panel title="Assets by status" icon={Layers3} className={DASHBOARD_CARD} headerClassName={DASHBOARD_PANEL_HEADER}>
           <StatusBars
             total={assetStats?.total ?? 0}
             empty="No assets yet."
             rows={assetStats ? assetStatusRows(assetStats) : []}
           />
-        </section>
+        </Panel>
       </div>
     </div>
   );

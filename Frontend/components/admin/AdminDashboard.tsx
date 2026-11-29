@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { AlertTriangle, Boxes, CheckCircle2, ClipboardCheck, Server, Users } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Boxes, CheckCircle2, ClipboardCheck, FileClock, Server, Settings, Users } from 'lucide-react';
 import { adminApi, type AdminDashboardStats } from '@/lib/api/admin';
 import { healthApi, type HealthStatus } from '@/lib/api/health';
 import { systemConfigApi, type SystemConfig } from '@/lib/api/systemConfig';
@@ -12,7 +12,9 @@ import { auditEventLabel } from '@/lib/audit-label';
 import { attentionPanelState } from '@/lib/admin-attention';
 import { auditActor, buildAttention, decisionDetail, decisionHref, decisionTotal, watcherResult, type WatcherTone } from '@/lib/admin-dashboard';
 import { schedulerApi, type WatcherName, type WatcherStatus, type WatcherSweep } from '@/lib/api/scheduler';
-import { AdminPageHeader, MetricCard, Panel, StatusChip, type AdminTone } from './AdminUi';
+import { MetricCard, Panel, StatusChip, type AdminTone } from './AdminUi';
+import { RoleHero } from '@/components/dashboard/RoleHero';
+import { DASHBOARD_ACTION, DASHBOARD_CARD } from '@/components/dashboard/dashboard-styles';
 import { formatDateTime, formatTime } from '@/lib/dates';
 import { roleLabel } from '@/lib/assets/asset-history';
 
@@ -175,11 +177,18 @@ export function AdminDashboard() {
   const roleMax = stats ? Math.max(1, ...Object.values(stats.users.byRole)) : 1;
 
   return (
-    <div className="space-y-5">
-      <AdminPageHeader
+    <div className="@container flex min-w-0 flex-col gap-5">
+      <RoleHero
+        compact
+        eyebrow="Master Administrator"
         title="Administration Overview"
         detail="Live account, requisition, asset, and platform figures — every number below is read straight from the system of record."
-        action={stats ? <span className="text-xs text-slate-500">Updated {formatTime(stats.generatedAt)}</span> : undefined}
+        actions={[
+          { href: '/master-admin/users', label: 'Users & accounts', icon: Users, primary: true },
+          { href: '/master-admin/audit', label: 'Audit log', icon: FileClock },
+          { href: '/master-admin/configuration', label: 'System settings', icon: Settings },
+        ]}
+        meta={stats ? `Updated ${formatTime(stats.generatedAt)}` : undefined}
       />
 
       {failed && (
@@ -213,6 +222,7 @@ export function AdminDashboard() {
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
+          className={DASHBOARD_CARD}
           label="Total accounts"
           value={stats ? String(stats.users.total) : '—'}
           detail={stats ? `${stats.users.active} active · ${stats.users.inactive} inactive` : 'Loading…'}
@@ -220,6 +230,7 @@ export function AdminDashboard() {
           icon={Users}
         />
         <MetricCard
+          className={DASHBOARD_CARD}
           label="Needs your decision"
           value={stats ? String(decisionTotal(stats.decisions)) : '—'}
           detail={stats ? decisionDetail(stats.decisions) : 'Loading…'}
@@ -228,6 +239,7 @@ export function AdminDashboard() {
           href={stats ? decisionHref(stats.decisions) : undefined}
         />
         <MetricCard
+          className={DASHBOARD_CARD}
           label="Assets tracked"
           value={stats ? String(stats.assets.total) : '—'}
           detail={stats ? `${stats.assets.available} available · ${stats.assets.lowStock} low stock` : 'Loading…'}
@@ -235,6 +247,7 @@ export function AdminDashboard() {
           icon={Boxes}
         />
         <MetricCard
+          className={DASHBOARD_CARD}
           label="Platform"
           value={platformValue}
           detail={health ? `Backend up ${formatUptime(health.uptime)}` : 'Health probe pending'}
@@ -244,7 +257,7 @@ export function AdminDashboard() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
-        <Panel title="Accounts by role" detail="Active and inactive accounts, grouped by assigned role">
+        <Panel className={DASHBOARD_CARD} title="Accounts by role" detail="Active and inactive accounts, grouped by assigned role">
           <div className="space-y-3 p-4">
             {stats ? (
               [...ROLE_ORDER, ...Object.keys(RETIRED_ROLE_LABELS).filter((role) => (stats.users.byRole[role] ?? 0) > 0)].map((role) => {
@@ -265,7 +278,7 @@ export function AdminDashboard() {
           </div>
         </Panel>
 
-        <Panel title="Operational pulse" detail="Cross-system KPIs (shared with Management)">
+        <Panel className={DASHBOARD_CARD} title="Operational pulse" detail="Cross-system KPIs (shared with Management)">
           <div className="divide-y divide-slate-100 px-4">
             {kpi ? (
               [
@@ -288,9 +301,10 @@ export function AdminDashboard() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <Panel
+          className={DASHBOARD_CARD}
           title="Platform health"
           detail="Probe result and the runtime configuration in effect"
-          action={<Link href="/master-admin/configuration" className="text-xs font-bold text-blue-700 hover:underline">Edit settings</Link>}
+          action={<Link href="/master-admin/configuration" className={DASHBOARD_ACTION}>Edit settings <ArrowRight className="size-4" aria-hidden="true" /></Link>}
         >
           <div className="divide-y divide-slate-100 px-4">
             {([
@@ -336,9 +350,10 @@ export function AdminDashboard() {
         </Panel>
 
         <Panel
+          className={DASHBOARD_CARD}
           title="Recent audit activity"
           detail="Latest entries from the append-only audit trail"
-          action={<Link href="/master-admin/audit" className="text-xs font-bold text-blue-700 hover:underline">Open audit log</Link>}
+          action={<Link href="/master-admin/audit" className={DASHBOARD_ACTION}>Open audit log <ArrowRight className="size-4" aria-hidden="true" /></Link>}
         >
           <div className="divide-y divide-slate-100 px-4">
             {recentLogs.length === 0 ? (

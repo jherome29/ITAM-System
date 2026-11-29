@@ -4,7 +4,7 @@
 
   position: relative;
   isolation: isolate;
-  container: employee-hero / inline-size;
+  container: role-hero / inline-size;
   display: flex;
   align-items: center;
   min-height: 224px;
@@ -169,7 +169,7 @@
   filter: drop-shadow(0 4px 12px rgb(0 0 0 / 28%));
 }
 
-@container employee-hero (max-width: 1100px) {
+@container role-hero (max-width: 1100px) {
   .artwork { width: 43%; }
   .content { width: 58%; }
   .button { padding-inline: 12px; }
@@ -177,7 +177,7 @@
   .seal { width: 150px; }
 }
 
-@container employee-hero (max-width: 780px) {
+@container role-hero (max-width: 780px) {
   .artwork {
     bottom: auto;
     width: min(36%, 190px);
@@ -191,10 +191,34 @@
   .wave { width: 82%; opacity: 0.32; }
 }
 
-@container employee-hero (max-width: 440px) {
+@container role-hero (max-width: 440px) {
   .heading h1 { font-size: 1.75rem; }
   .actions { align-items: stretch; flex-direction: column; margin-top: 18px; }
   .button { justify-content: flex-start; }
+}
+
+/* A dense workspace (Master Admin) keeps the artwork but gives the page back its height. */
+.compact {
+  min-height: 156px;
+  padding-block: 20px;
+}
+
+.compact .heading h1 {
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+}
+
+.compact .actions {
+  margin-top: 16px;
+}
+
+@container role-hero (min-width: 781px) {
+  .compact .seal { width: clamp(96px, 9vw, 132px); }
+}
+
+.meta {
+  margin-top: 12px;
+  color: #c9dcf7;
+  font-size: var(--text-xs);
 }
 
 @media (max-width: 768px) {
