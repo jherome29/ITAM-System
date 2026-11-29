@@ -553,7 +553,7 @@ describe('RequisitionsService', () => {
           mockReqRepo.manager.transaction.getMockImplementation()!;
         mockReqRepo.manager.transaction.mockImplementationOnce(
           async (write) => {
-            const requisition = await transaction(write);
+            const requisition = (await transaction(write)) as unknown;
             expect(mockReqRepo.save).toHaveBeenCalledTimes(1);
             expect(mockItemRepo.save).toHaveBeenCalledTimes(1);
             expect(mockNotifService.notify).not.toHaveBeenCalled();
