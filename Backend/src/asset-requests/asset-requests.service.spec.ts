@@ -297,6 +297,7 @@ describe('AssetRequestsService', () => {
   const txAssetRepo = { findOne: jest.fn() };
   const txReqRepo = {
     find: jest.fn(),
+    findOne: jest.fn(),
     update: jest.fn(),
     create: jest.fn((x: object) => x),
     save: jest.fn((x: object) => Promise.resolve({ id: 'ar-new', ...x })),
@@ -874,6 +875,75 @@ describe('AssetRequestsService', () => {
   });
 
   describe('complete()', () => {
+    it.each([
+      [AssetCondition.SERVICEABLE, AssetStatus.AVAILABLE],
+      [AssetCondition.FOR_REPAIR, AssetStatus.UNDER_REPAIR],
+      [AssetCondition.UNSERVICEABLE, AssetStatus.FLAGGED_FOR_DISPOSAL],
+    ] as const)(
+      'routes a received return inspected as %s to %s',
+      async (condition, target) => {
+        txReqRepo.findOne.mockResolvedValue(current);
+
+        await service.complete(
+          'ar-1',
+          {
+            returnReceived: 'true',
+            returnCondition: condition,
+            notes: 'Custodian inspection findings',
+          },
+          IT,
+          'ip',
+        );
+
+        expect(mockAssets.updateLifecycle).toHaveBeenNthCalledWith(
+          1,
+          'asset-1',
+          expect.objectContaining({ status: AssetStatus.RETURNED }),
+          IT.id,
+          UserRole.IT_PERSONNEL,
+          'ip',
+          [AssetType.ICT],
+          { returnReceipt: { manager: em, holderId: EMP.id } },
+        );
+        expect(mockAssets.updateLifecycle).toHaveBeenNthCalledWith(
+          2,
+          'asset-1',
+          expect.objectContaining({ status: target }),
+          IT.id,
+          UserRole.IT_PERSONNEL,
+          'ip',
+          [AssetType.ICT],
+          expect.objectContaining({
+            condition,
+            returnReceipt: { manager: em, holderId: EMP.id, received: true },
+          }),
+        );
+        expect(txReqRepo.update).toHaveBeenCalledWith(
+          'ar-1',
+          expect.objectContaining({ resultingStatus: target }),
+        );
+      },
+    );
+
+    it('requires an inspection condition and a reason for an unserviceable return', async () => {
+      await expect(
+        service.complete('ar-1', { returnReceived: 'true' }, IT, 'ip'),
+      ).rejects.toThrow('Choose the condition observed on receipt.');
+      await expect(
+        service.complete(
+          'ar-1',
+          {
+            returnReceived: 'true',
+            returnCondition: AssetCondition.UNSERVICEABLE,
+            notes: '  ',
+          },
+          IT,
+          'ip',
+        ),
+      ).rejects.toThrow('Record why the returned asset is unserviceable.');
+      expect(mockAssets.updateLifecycle).not.toHaveBeenCalled();
+    });
+
     it('requires approval first', async () => {
       await expect(service.complete('ar-1', {}, IT, 'ip')).rejects.toThrow(
         BadRequestException,

@@ -1,8 +1,9 @@
 'use client';
 
+import { ProposedUserRole, roleDisplayLabels } from '@/lib/roles/proposed-roles';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { AlertTriangle, Boxes, CheckCircle2, ClipboardCheck, Server, Users } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowRight, Boxes, CheckCircle2, ClipboardCheck, FileClock, Server, Settings, Users } from 'lucide-react';
 import { adminApi, type AdminDashboardStats } from '@/lib/api/admin';
 import { healthApi, type HealthStatus } from '@/lib/api/health';
 import { systemConfigApi, type SystemConfig } from '@/lib/api/systemConfig';
@@ -10,27 +11,15 @@ import { reportsApi, type KpiData } from '@/lib/api/reports';
 import { auditApi, type AuditLog } from '@/lib/api/audit';
 import { auditEventLabel } from '@/lib/audit-label';
 import { attentionPanelState } from '@/lib/admin-attention';
-import { auditActor, buildAttention, decisionDetail, decisionHref, decisionTotal, watcherResult, type WatcherTone } from '@/lib/admin-dashboard';
+import { accountsByRole, auditActor, buildAttention, decisionDetail, decisionHref, decisionTotal, watcherResult, type WatcherTone } from '@/lib/admin-dashboard';
 import { schedulerApi, type WatcherName, type WatcherStatus, type WatcherSweep } from '@/lib/api/scheduler';
-import { AdminPageHeader, MetricCard, Panel, StatusChip, type AdminTone } from './AdminUi';
+import { MetricCard, Panel, StatusChip, type AdminTone } from './AdminUi';
+import { RoleHero } from '@/components/dashboard/RoleHero';
+import { DASHBOARD_ACTION, DASHBOARD_CARD } from '@/components/dashboard/dashboard-styles';
 import { formatDateTime, formatTime } from '@/lib/dates';
+import { formatApprovalTime } from '@/lib/reports/approval-time';
 import { roleLabel } from '@/lib/assets/asset-history';
 
-// Backend UserRole enum value -> the label already used on the Users & Roles
-// screens (AdminIdentityPages USER_ROLE_OPTIONS). Kept local so the dashboard
-// has no reason to import from that screen.
-const ROLE_LABELS: Record<string, string> = {
-  employee: 'Employee',
-  supervisor: 'Supervisor',
-  it_personnel: 'IT Personnel',
-  system_admin: 'System Administrator',
-  management: 'Management',
-  property_custodian: 'Property Custodian',
-};
-const ROLE_ORDER = Object.keys(ROLE_LABELS);
-// The retired Property Officer role is listed only while an account still holds it: that is a
-// leftover for the administrator to move to Property Custodian.
-const RETIRED_ROLE_LABELS: Record<string, string> = { property_officer: 'Property Officer (retired)' };
 
 function formatUptime(seconds: number): string {
   if (seconds <= 0) return '—';
@@ -172,14 +161,22 @@ export function AdminDashboard() {
   const platformTone: AdminTone = health ? (health.db ? 'green' : 'red') : 'slate';
   const attention = stats ? buildAttention(stats, health) : [];
   const panel = attentionPanelState(loading, stats !== null, attention.length);
-  const roleMax = stats ? Math.max(1, ...Object.values(stats.users.byRole)) : 1;
+  const roleRows = stats ? accountsByRole(stats.users.byRole) : [];
+  const roleMax = Math.max(1, ...roleRows.map((row) => row.count));
 
   return (
-    <div className="space-y-5">
-      <AdminPageHeader
+    <div className="@container flex min-w-0 flex-col gap-5">
+      <RoleHero
+        compact
+        eyebrow={roleDisplayLabels[ProposedUserRole.MASTER_ADMIN]}
         title="Administration Overview"
         detail="Live account, requisition, asset, and platform figures — every number below is read straight from the system of record."
-        action={stats ? <span className="text-xs text-slate-500">Updated {formatTime(stats.generatedAt)}</span> : undefined}
+        actions={[
+          { href: '/master-admin/users', label: 'Users & accounts', icon: Users, primary: true },
+          { href: '/master-admin/audit', label: 'Audit log', icon: FileClock },
+          { href: '/master-admin/configuration', label: 'System settings', icon: Settings },
+        ]}
+        meta={stats ? `Updated ${formatTime(stats.generatedAt)}` : undefined}
       />
 
       {failed && (
@@ -213,6 +210,7 @@ export function AdminDashboard() {
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
+          className={DASHBOARD_CARD}
           label="Total accounts"
           value={stats ? String(stats.users.total) : '—'}
           detail={stats ? `${stats.users.active} active · ${stats.users.inactive} inactive` : 'Loading…'}
@@ -220,6 +218,7 @@ export function AdminDashboard() {
           icon={Users}
         />
         <MetricCard
+          className={DASHBOARD_CARD}
           label="Needs your decision"
           value={stats ? String(decisionTotal(stats.decisions)) : '—'}
           detail={stats ? decisionDetail(stats.decisions) : 'Loading…'}
@@ -228,6 +227,7 @@ export function AdminDashboard() {
           href={stats ? decisionHref(stats.decisions) : undefined}
         />
         <MetricCard
+          className={DASHBOARD_CARD}
           label="Assets tracked"
           value={stats ? String(stats.assets.total) : '—'}
           detail={stats ? `${stats.assets.available} available · ${stats.assets.lowStock} low stock` : 'Loading…'}
@@ -235,6 +235,7 @@ export function AdminDashboard() {
           icon={Boxes}
         />
         <MetricCard
+          className={DASHBOARD_CARD}
           label="Platform"
           value={platformValue}
           detail={health ? `Backend up ${formatUptime(health.uptime)}` : 'Health probe pending'}
@@ -244,14 +245,13 @@ export function AdminDashboard() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
-        <Panel title="Accounts by role" detail="Active and inactive accounts, grouped by assigned role">
+        <Panel className={DASHBOARD_CARD} icon={Users} title="Accounts by role" detail="Active and inactive accounts, grouped by assigned role">
           <div className="space-y-3 p-4">
             {stats ? (
-              [...ROLE_ORDER, ...Object.keys(RETIRED_ROLE_LABELS).filter((role) => (stats.users.byRole[role] ?? 0) > 0)].map((role) => {
-                const count = stats.users.byRole[role] ?? 0;
+              roleRows.map(({ role, label, count }) => {
                 return (
                   <div key={role} className="grid grid-cols-[10rem_1fr_2.5rem] items-center gap-3">
-                    <span className="truncate text-sm text-slate-700">{ROLE_LABELS[role] ?? RETIRED_ROLE_LABELS[role]}</span>
+                    <span className="truncate text-sm text-slate-700" title={label}>{label}</span>
                     <span className="h-2 rounded-full bg-slate-100">
                       <span className="block h-full rounded-full bg-blue-600" style={{ width: `${(count / roleMax) * 100}%` }} />
                     </span>
@@ -265,12 +265,12 @@ export function AdminDashboard() {
           </div>
         </Panel>
 
-        <Panel title="Operational pulse" detail="Cross-system KPIs (shared with Management)">
+        <Panel className={DASHBOARD_CARD} icon={Activity} title="Operational pulse" detail="Cross-system KPIs (shared with Management)">
           <div className="divide-y divide-slate-100 px-4">
             {kpi ? (
               [
                 ['Record completeness', `${kpi.recordCompleteness}%`],
-                ['Avg. approval time', `${kpi.avgApprovalHours} h`],
+                ['Avg. approval time', formatApprovalTime(kpi.avgApprovalHours)],
                 ['SLA compliance', `${kpi.slaComplianceRate}%`],
                 ['Fulfilled this month', String(kpi.fulfilledThisMonth)],
               ].map(([label, value]) => (
@@ -288,9 +288,11 @@ export function AdminDashboard() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <Panel
+          className={DASHBOARD_CARD}
+          icon={Server}
           title="Platform health"
           detail="Probe result and the runtime configuration in effect"
-          action={<Link href="/master-admin/configuration" className="text-xs font-bold text-blue-700 hover:underline">Edit settings</Link>}
+          action={<Link href="/master-admin/configuration" className={DASHBOARD_ACTION}>Edit settings <ArrowRight className="size-4" aria-hidden="true" /></Link>}
         >
           <div className="divide-y divide-slate-100 px-4">
             {([
@@ -336,9 +338,11 @@ export function AdminDashboard() {
         </Panel>
 
         <Panel
+          className={DASHBOARD_CARD}
+          icon={FileClock}
           title="Recent audit activity"
           detail="Latest entries from the append-only audit trail"
-          action={<Link href="/master-admin/audit" className="text-xs font-bold text-blue-700 hover:underline">Open audit log</Link>}
+          action={<Link href="/master-admin/audit" className={DASHBOARD_ACTION}>Open audit log <ArrowRight className="size-4" aria-hidden="true" /></Link>}
         >
           <div className="divide-y divide-slate-100 px-4">
             {recentLogs.length === 0 ? (

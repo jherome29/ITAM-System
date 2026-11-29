@@ -151,6 +151,12 @@ export function completionTargetStatus(
   }
 }
 
+const INSPECTED_RETURN_STATUS = {
+  [AssetCondition.SERVICEABLE]: AssetStatus.AVAILABLE,
+  [AssetCondition.FOR_REPAIR]: AssetStatus.UNDER_REPAIR,
+  [AssetCondition.UNSERVICEABLE]: AssetStatus.FLAGGED_FOR_DISPOSAL,
+} as const;
+
 export type RlsddpLossType = 'Lost' | 'Stolen' | 'Damaged';
 
 export interface RequiredDocument {
@@ -248,6 +254,17 @@ export function completionMessage(
 ): string {
   if (INCIDENT_TYPES.has(type)) {
     return 'The incident has been documented. The item stays on your accountability record until COA grants relief.';
+  }
+  if (
+    type === AssetRequestType.RETURN &&
+    resultingStatus !== AssetStatus.RETURNED
+  ) {
+    const destinations: Partial<Record<AssetStatus, string>> = {
+      [AssetStatus.AVAILABLE]: 'returned to available inventory',
+      [AssetStatus.UNDER_REPAIR]: 'sent to Maintenance & Repair',
+      [AssetStatus.FLAGGED_FOR_DISPOSAL]: 'flagged for disposal review',
+    };
+    return `The item was received and ${destinations[resultingStatus] ?? 'processed'}. It is no longer assigned to you. If you still need an item, submit a new requisition.`;
   }
   if (resultingStatus === AssetStatus.RETURNED) {
     return 'The item has been received and is no longer assigned to you.';
@@ -903,6 +920,16 @@ export class AssetRequestsService {
     this.assertCanAct(req, user);
     const directReceipt =
       req.type === AssetRequestType.RETURN && dto.returnReceived === 'true';
+    if (dto.returnCondition && !directReceipt) {
+      throw new BadRequestException(
+        'Confirm physical receipt before recording the return inspection.',
+      );
+    }
+    if (directReceipt && !dto.returnCondition) {
+      throw new BadRequestException(
+        'Choose the condition observed on receipt.',
+      );
+    }
     if (
       req.status !== AssetRequestStatus.APPROVED &&
       !(directReceipt && req.status === AssetRequestStatus.SUBMITTED)
@@ -913,8 +940,15 @@ export class AssetRequestsService {
           : `This request is already "${req.status}".`,
       );
     }
-    const target = completionTargetStatus(req.type, dto.outcome);
+    const target = dto.returnCondition
+      ? INSPECTED_RETURN_STATUS[dto.returnCondition]
+      : completionTargetStatus(req.type, dto.outcome);
     const notes = dto.notes?.trim() || null;
+    if (dto.returnCondition === AssetCondition.UNSERVICEABLE && !notes) {
+      throw new BadRequestException(
+        'Record why the returned asset is unserviceable.',
+      );
+    }
 
     // Pairs filed before loss/theft superseded on submission can both be open.
     // The incident decides the item's fate: a hand-over cannot complete ahead
@@ -965,6 +999,27 @@ export class AssetRequestsService {
           ipAddress,
           resolveAssetTypeScope(user.role),
           { returnReceipt: { manager, holderId: req.requestedById } },
+        );
+        await this.assetsService.updateLifecycle(
+          req.assetId,
+          {
+            status: target,
+            notes: `${req.requestNumber} (Return inspection): ${notes ?? req.details}`,
+          },
+          user.id,
+          user.role,
+          ipAddress,
+          resolveAssetTypeScope(user.role),
+          {
+            returnReceipt: {
+              manager,
+              holderId: req.requestedById,
+              received: true,
+            },
+            condition: dto.returnCondition,
+            assetRequestId: req.id,
+            problem: notes ?? req.details,
+          },
         );
         if (receiptPhotos.length) {
           const attachments = manager.getRepository(

@@ -21,9 +21,9 @@ const log = (over: Partial<AuditLog> = {}): AuditLog => ({
 
 describe('roleLabel', () => {
   it('names a role the way the screens do', () => {
-    expect(roleLabel('it_personnel')).toBe('IT Asset Custodian');
+    expect(roleLabel('asset_custodian')).toBe('Asset Custodian');
     expect(roleLabel('supervisor')).toBe('Approving Officer');
-    expect(roleLabel('system_admin')).toBe('Master Administrator');
+    expect(roleLabel('system_admin')).toBe('Master Admin');
   });
 
   it('falls back to a readable form of an unknown role', () => {
@@ -46,7 +46,7 @@ describe('describeHistory', () => {
     );
 
     expect(entry.event).toBe('Transferred');
-    expect(entry.by).toBe('IT Asset Custodian');
+    expect(entry.by).toBe('IT Personnel (legacy)');
     expect(entry.details).toEqual([
       'Available → Transferred',
       'To: Cyber Intelligence Unit, 4th Floor',

@@ -382,7 +382,7 @@ describe('ReportsService', () => {
       expect(conditions).toContain("COALESCE(TRIM(a.serialNumber), '') <> ''");
     });
 
-    it('returns 100% defaults and zero avg when no data exists', async () => {
+    it('returns 100% defaults and no avg when no data exists', async () => {
       mockAssetRepo.count.mockResolvedValue(0);
       mockReqRepo.count.mockResolvedValue(0);
       mockAssetRepo.createQueryBuilder.mockReturnValue(makeQb(0));
@@ -394,7 +394,7 @@ describe('ReportsService', () => {
 
       const result = await service.getKpi();
       expect(result.recordCompleteness).toBe(100);
-      expect(result.avgApprovalHours).toBe(0);
+      expect(result.avgApprovalHours).toBeNull();
       expect(result.slaComplianceRate).toBe(100);
     });
 

@@ -11,6 +11,7 @@ import {
   ValidateIf,
   ValidateNested,
   ArrayMinSize,
+  MaxLength,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import {
@@ -26,6 +27,11 @@ export class RequisitionItemDto {
   @IsOptional()
   @IsEnum(AssetClass)
   assetClass?: AssetClass;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  catalogueBrand?: string;
 
   @IsString()
   @IsNotEmpty()

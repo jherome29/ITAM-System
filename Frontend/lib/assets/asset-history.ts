@@ -1,28 +1,19 @@
 import type { AuditLog } from '@/lib/api/audit';
 import { auditEventLabel } from '@/lib/audit-label';
+import { backendRoleLabel } from '@/lib/roles/role-label';
 
 // What the asset page's "Transaction History" shows for one audit entry: the
 // event in plain words, who did it (by role - the audit trail keeps the user id,
 // not a name), and the details worth reading (status change, destination, notes).
-
-const ROLE_LABELS: Record<string, string> = {
-  employee: 'Employee',
-  supervisor: 'Approving Officer',
-  it_personnel: 'IT Asset Custodian',
-  property_custodian: 'Property Custodian',
-  property_officer: 'Property Officer',
-  system_admin: 'Master Administrator',
-  management: 'Management & Audit Viewer',
-};
 
 const sentence = (value: string) => {
   const text = value.replaceAll('_', ' ').trim();
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
+/** A role's one display name (kept here for the screens that already import it). */
 export function roleLabel(role: string | null | undefined): string {
-  if (!role) return 'System';
-  return ROLE_LABELS[role] ?? sentence(role);
+  return backendRoleLabel(role);
 }
 
 const EVENT_LABELS: Record<string, string> = {

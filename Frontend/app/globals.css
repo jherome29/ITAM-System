@@ -9,6 +9,9 @@
   --brand-light: #eff6ff;
   --canvas: #f4f7fb;
   --navy: #0b2038;
+  --cicc-navy: #052347;
+  --cicc-blue-deep: #063b75;
+  --cicc-blue: #005cb9;
 }
 
 /* The brand palette, as utilities: text-brand, bg-brand, hover:bg-brand-dark, bg-canvas
@@ -23,6 +26,14 @@
   --color-canvas: var(--canvas);
   --color-navy: var(--navy);
   --font-sans: "DM Sans", sans-serif;
+}
+
+.dashboard-theme {
+  --navy: var(--cicc-navy);
+  --brand-dark: var(--cicc-blue-deep);
+  --brand: var(--cicc-blue);
+  --canvas: #f0f4fa;
+  --dashboard-border: #dce5f0;
 }
 
 body {
@@ -69,7 +80,7 @@ body {
 }
 
 /*
- * Custom scrollbars — app-wide.
+ * Custom scrollbars â€” app-wide.
  * Replaces the chunky native Windows scrollbar (arrow buttons + solid grey
  * track) with a slim, floating overlay-style bar. Applied to every scroll
  * container so it's consistent across all roles and panels.

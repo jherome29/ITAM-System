@@ -12,22 +12,15 @@ import {
   requesterLabel,
   requisitionStatusLabel,
   requisitionTimeline,
-  slaBadge,
-  type SlaTone,
 } from '@/lib/requisitions/requisition-view';
 import { Chip } from '@/components/ui/Chip';
 import { RecordPrints } from '@/components/shared/RecordPrints';
-import type { Tone } from '@/components/ui/tones';
 import { humanize } from '@/lib/text';
 
 // The SLA countdown is a chip in the shared tones: red once overdue, amber when close.
-const SLA_TONE: Record<SlaTone, Tone> = { red: 'red', amber: 'amber', slate: 'slate' };
+import { SlaBadge } from './SlaBadge';
 
-export function SlaBadge({ request }: Readonly<{ request: Pick<Requisition, 'status' | 'slaDeadline'> }>) {
-  const sla = slaBadge(request);
-  if (!sla) return null;
-  return <Chip tone={SLA_TONE[sla.tone]}>{sla.label}</Chip>;
-}
+export { SlaBadge };
 
 /**
  * The unit a replacement requisition replaces — what the approver weighs and
@@ -154,7 +147,7 @@ export function RequisitionDetailView({ request, fulfillment = false }: Readonly
             <p className="font-semibold text-slate-800">{item.itemDescription}</p>
             {item.inInventory === false && <Chip tone="amber" icon={<AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />}>Not in inventory</Chip>}
           </div>
-          <p className="mt-1 text-xs text-slate-500">{[item.assetType, item.assetClass, `Qty ${item.quantity}`].filter(Boolean).join(' · ')}</p>
+          <p className="mt-1 text-xs text-slate-500">{[item.assetType, item.assetClass, item.catalogueBrand, `Qty ${item.quantity}`].filter(Boolean).join(' · ')}</p>
         </div>)}
       </div>
     </div>

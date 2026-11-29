@@ -1,0 +1,231 @@
+.banner {
+  --hero-navy: #062244;
+  --hero-electric: #008aff;
+
+  position: relative;
+  isolation: isolate;
+  container: role-hero / inline-size;
+  display: flex;
+  align-items: center;
+  min-height: 224px;
+  padding: 26px 36px;
+  overflow: hidden;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 25% -20%, rgb(83 100 255 / 45%), rgb(32 61 154 / 14%) 36%, transparent 64%),
+    linear-gradient(110deg, var(--hero-navy) 0%, #102f77 38%, #06356e 65%, #034394 100%);
+  box-shadow: 0 4px 8px rgb(6 34 68 / 8%), 0 8px 24px rgb(6 34 68 / 10%);
+}
+
+.wave {
+  position: absolute;
+  bottom: -12px;
+  left: 12%;
+  width: 63%;
+  height: 85%;
+  opacity: 0.55;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 34%, #000 86%, transparent 100%);
+}
+
+.dot {
+  fill: var(--hero-electric);
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+  width: 53%;
+  min-width: 0;
+}
+
+.heading p:first-child {
+  color: #9ed7ff;
+  letter-spacing: 0.14em;
+}
+
+.heading h1 {
+  margin-top: 4px;
+  font-size: clamp(1.75rem, 3vw, 2.375rem);
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 8%);
+}
+
+.heading h1 + p {
+  margin-top: 8px;
+  color: #e8f1ff;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.button {
+  min-height: 44px;
+  height: auto;
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-weight: 700;
+  white-space: normal;
+  transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.button svg {
+  flex-shrink: 0;
+}
+
+.button:hover {
+  transform: translateY(-1px);
+}
+
+.button:active {
+  transform: translateY(0);
+}
+
+.button:focus-visible {
+  outline: 3px solid #56c7ff;
+  outline-offset: 3px;
+}
+
+.primary {
+  color: white;
+  background: linear-gradient(180deg, #0864c9 0%, #0552d9 35%, #1434df 100%);
+  border-color: rgb(255 255 255 / 12%);
+  box-shadow: 0 4px 12px rgb(0 68 255 / 28%), inset 0 1px 0 rgb(255 255 255 / 20%);
+}
+
+.primary:hover {
+  box-shadow: 0 5px 16px rgb(0 68 255 / 46%), inset 0 1px 0 rgb(255 255 255 / 20%);
+}
+
+.secondary {
+  color: var(--hero-navy);
+  background-color: white;
+  border-color: #dfe7f3;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 10%);
+}
+
+.secondary:hover {
+  background-color: #edf4ff;
+  border-color: #b9d4ff;
+}
+
+.artwork {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: 1;
+  width: 49%;
+  pointer-events: none;
+}
+
+.separator,
+.building,
+.buildingOverlay {
+  position: absolute;
+  inset: 0;
+}
+
+.separator {
+  width: 100%;
+  height: 100%;
+}
+
+.blueStop { stop-color: var(--cicc-blue); }
+.deepBlueStop { stop-color: var(--cicc-blue-deep); }
+.navyStop { stop-color: var(--cicc-navy); }
+
+.building {
+  overflow: hidden;
+  background: #06356e;
+}
+
+.buildingPhoto {
+  object-fit: cover;
+  object-position: center 48%;
+}
+
+.buildingOverlay {
+  background:
+    linear-gradient(90deg, rgb(0 115 255 / 20%), rgb(3 36 80 / 8%) 38%, rgb(3 67 148 / 76%) 100%),
+    linear-gradient(0deg, rgb(6 34 68 / 35%), transparent 85%);
+}
+
+.seal {
+  position: absolute;
+  top: 50%;
+  right: 7%;
+  width: clamp(120px, 13vw, 190px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  transform: translateY(-50%);
+  filter: drop-shadow(0 4px 12px rgb(0 0 0 / 28%));
+}
+
+@container role-hero (max-width: 1100px) {
+  .artwork { width: 43%; }
+  .content { width: 58%; }
+  .button { padding-inline: 12px; }
+  .actions { gap: 8px; }
+  .seal { width: 150px; }
+}
+
+@container role-hero (max-width: 780px) {
+  .artwork {
+    bottom: auto;
+    width: min(36%, 190px);
+    height: 106px;
+    mask-image: linear-gradient(#000 72%, transparent);
+  }
+
+  .seal { top: 12px; right: 12px; width: 67px; transform: none; }
+  .content { width: 100%; }
+  .heading { min-height: 85px; padding-inline-end: min(37%, 182px); }
+  .wave { width: 82%; opacity: 0.32; }
+}
+
+@container role-hero (max-width: 440px) {
+  .heading h1 { font-size: 1.75rem; }
+  .actions { align-items: stretch; flex-direction: column; margin-top: 18px; }
+  .button { justify-content: flex-start; }
+}
+
+/* A dense workspace (Master Admin) keeps the artwork but gives the page back its height. */
+.compact {
+  min-height: 156px;
+  padding-block: 20px;
+}
+
+.compact .heading h1 {
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+}
+
+.compact .actions {
+  margin-top: 16px;
+}
+
+@container role-hero (min-width: 781px) {
+  .compact .seal { width: clamp(96px, 9vw, 132px); }
+}
+
+.meta {
+  margin-top: 12px;
+  color: #c9dcf7;
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 768px) {
+  .banner { padding: 24px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button { transition: none; }
+  .button:hover { transform: none; }
+}

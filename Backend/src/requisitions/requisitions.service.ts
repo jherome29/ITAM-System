@@ -44,6 +44,7 @@ import {
   AssetType,
   OfficialFormType,
 } from '../../../packages/shared/src/enums';
+import { matchesRequisitionCatalogueItem } from '../../../packages/shared/src/catalogue-match';
 import { resolveAssetTypeScope } from '../common/utils/asset-type-scope.util';
 import { SystemConfigService } from '../system-config/system-config.service';
 
@@ -878,6 +879,26 @@ export class RequisitionsService {
       submittedAt.getTime() + slaHours * 60 * 60 * 1_000,
     );
 
+    // Resolve catalogue matches server-side before acquiring the numbering lock.
+    const items = await Promise.all(
+      dto.items.map(async (item) => {
+        const assetClass =
+          item.assetType === AssetType.SUPPLIES
+            ? AssetClass.IES
+            : item.assetClass;
+        return {
+          ...item,
+          assetClass: assetClass ?? null,
+          inInventory: await this.assetsService.isInCatalogue(
+            item.itemDescription,
+            item.assetType,
+            assetClass,
+            item.catalogueBrand,
+          ),
+        };
+      }),
+    );
+
     // Request number REQ-YYYY-NNNN. It was `count()+1` over every year with no
     // lock, so simultaneous submissions drew the same number, the UNIQUE
     // constraint rejected the loser and the user got a 500 (6 of 8 simultaneous
@@ -910,7 +931,7 @@ export class RequisitionsService {
         return Number.isFinite(n) && n > max ? n : max;
       }, 0);
 
-      return repo.save(
+      const requisition = await repo.save(
         repo.create({
           requestNumber: `REQ-${year}-${String(lastNumber + 1).padStart(4, '0')}`,
           requestedById,
@@ -928,34 +949,15 @@ export class RequisitionsService {
           slaDeadline,
         }),
       );
+      const itemRepo = em.getRepository(RequisitionItemEntity);
+      requisition.items = await itemRepo.save(
+        items.map((item) =>
+          itemRepo.create({ ...item, requisitionId: requisition.id }),
+        ),
+      );
+      return requisition;
     });
     const requestNumber = saved.requestNumber;
-
-    // Save line items. inInventory is decided here against live stock, never
-    // taken from the client, so the custodian's "not in inventory" badge can't
-    // be forged.
-    const items = await Promise.all(
-      dto.items.map(async (item) =>
-        this.itemRepo.create({
-          ...item,
-          assetClass:
-            item.assetType === AssetType.SUPPLIES
-              ? AssetClass.IES
-              : (item.assetClass ?? null),
-          requisitionId: saved.id,
-          inInventory: await this.assetsService.isInCatalogue(
-            item.itemDescription,
-            item.assetType,
-            item.assetType === AssetType.SUPPLIES
-              ? AssetClass.IES
-              : item.assetClass,
-          ),
-        }),
-      ),
-    );
-    saved.items = await this.itemRepo.save(items);
-    // Return shape must match findOne/findMine (both hydrate `items`) — callers
-    // that render the freshly-created requisition rely on the relation being present.
 
     // Notify the approver. When routed to an alternate, ALTERNATE_APPROVER
     // replaces the ordinary pending-approval notice and explains the why.
@@ -1349,6 +1351,7 @@ export class RequisitionsService {
 
     const assetRepo = em.getRepository(AssetEntity);
     const resolvedClasses = new Map<string, AssetClass>();
+    const issuedAssetIds = new Set<string>();
     // Acquire asset locks in the same order across fulfillments.
     const sortedPicks = [...picks].sort((a, b) =>
       a.assetId.localeCompare(b.assetId),
@@ -1364,7 +1367,9 @@ export class RequisitionsService {
       if (
         !asset ||
         asset.assetType !== expectedType ||
-        (asset.assetClass === AssetClass.IES) !== isSupply
+        (asset.assetClass === AssetClass.IES) !== isSupply ||
+        ((line.catalogueBrand != null || line.inInventory) &&
+          !matchesRequisitionCatalogueItem(line, asset))
       ) {
         throw new BadRequestException(
           `Select a matching inventory record for ${line.itemDescription}.`,
@@ -1398,6 +1403,12 @@ export class RequisitionsService {
         await assetRepo.save(asset);
         stockDecrements.push({ assetId, from, to: asset.quantity });
       } else {
+        if (issuedAssetIds.has(assetId)) {
+          throw new BadRequestException(
+            'Select a different asset for each unit.',
+          );
+        }
+        issuedAssetIds.add(assetId);
         await this.assetsService.updateLifecycle(
           assetId,
           {
@@ -1475,7 +1486,8 @@ export class RequisitionsService {
 
     const saved = await this.reqRepo.manager.transaction(async (em) => {
       if (
-        dto.recordHandover &&
+        (dto.recordHandover ||
+          req.items.some((item) => item.catalogueBrand != null)) &&
         req.requisitionType !== RequisitionType.REPLACEMENT
       ) {
         const repo = em.getRepository(RequisitionEntity);
@@ -1547,6 +1559,17 @@ export class RequisitionsService {
             where: { id: assetId },
             lock: { mode: 'pessimistic_write' },
           });
+          if (
+            req.requisitionType !== RequisitionType.REPLACEMENT &&
+            reqItem.inInventory &&
+            (!linkedAsset ||
+              linkedAsset.assetType !== reqItem.assetType ||
+              !matchesRequisitionCatalogueItem(reqItem, linkedAsset))
+          ) {
+            throw new BadRequestException(
+              `Select a matching inventory record for ${reqItem.itemDescription}.`,
+            );
+          }
           if (
             linkedAsset &&
             ([AssetStatus.FLAGGED_FOR_DISPOSAL, AssetStatus.DISPOSED].includes(
@@ -1652,18 +1675,69 @@ export class RequisitionsService {
       );
     }
 
-    // Notify requester
+    // Describe the completed handover using the issuance and stock records.
+    const issuedCount = issuedUnits.length + Number(issued);
+    const suppliesReleased = stockDecrements.reduce(
+      (total, stock) => total + stock.from - stock.to,
+      0,
+    );
+    const requestedUnits = req.items.reduce(
+      (total, item) =>
+        item.assetType === AssetType.SUPPLIES ||
+        item.assetClass === AssetClass.IES
+          ? total
+          : total + item.quantity,
+      0,
+    );
+    let title = 'Requisition fulfillment recorded';
+    if (suppliesReleased) {
+      title = issuedCount
+        ? 'Assets issued and supplies released'
+        : 'Supplies released';
+    } else if (issuedCount) {
+      title =
+        issuedCount === 1 ? 'Asset issued to you' : 'Assets issued to you';
+    }
+    const handoverNotes = [
+      `Fulfillment was recorded for requisition ${req.requestNumber}.`,
+    ];
+    if (issued && newUnit) {
+      const propertyNumber = newUnit.propertyNumber
+        ? ` (${newUnit.propertyNumber})`
+        : '';
+      handoverNotes.push(
+        `"${newUnit.itemDescription}"${propertyNumber} is now issued to you.`,
+      );
+    } else if (issuedCount) {
+      const assets =
+        issuedCount === 1 ? 'One asset was' : `${issuedCount} assets were`;
+      handoverNotes.push(
+        `${assets} issued to you. See My Assigned Assets for details.`,
+      );
+    }
+    if (suppliesReleased) {
+      const supplies =
+        suppliesReleased === 1
+          ? 'One supply unit was'
+          : `${suppliesReleased} supply units were`;
+      handoverNotes.push(`${supplies} released to you.`);
+    }
+    if (requestedUnits > issuedCount) {
+      handoverNotes.push(
+        'Check with the custodian about the remaining asset handover.',
+      );
+    }
+    if (surrender?.outcome === 'returned') {
+      handoverNotes.push(
+        `"${surrender.itemDescription}" has been received back and is no longer assigned to you.`,
+      );
+    }
+
     await this.notificationsService.notify(
       req.requestedById,
       NotificationAlertType.REQUISITION_FULFILLED,
-      'Requisition Fulfilled',
-      `Your requisition ${req.requestNumber} has been fulfilled by the ${FULFILLER_LABEL[userRole] ?? 'custodian'}. Please collect your item(s).` +
-        (issued && newUnit
-          ? ` "${newUnit.itemDescription}"${newUnit.propertyNumber ? ` (${newUnit.propertyNumber})` : ''} is now issued to you.`
-          : '') +
-        (surrender?.outcome === 'returned'
-          ? ` "${surrender.itemDescription}" has been received back and is no longer assigned to you.`
-          : ''),
+      title,
+      handoverNotes.join(' '),
       id,
       'requisition',
     );

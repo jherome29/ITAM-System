@@ -217,14 +217,16 @@ export class ReportsService {
       .andWhere('r.submittedAt IS NOT NULL')
       .getRawMany<{ hours: string }>();
 
+    // null when nothing has been decided yet, so "no data" never reads as an instant
+    // 0-hour turnaround. Three decimals keep a sub-hour average (shown in minutes).
     const avgApprovalHours =
       decidedRows.length > 0
         ? Math.round(
             (decidedRows.reduce((s, r) => s + Number.parseFloat(r.hours), 0) /
               decidedRows.length) *
-              10,
-          ) / 10
-        : 0;
+              1000,
+          ) / 1000
+        : null;
 
     const withinSla = await this.reqRepo
       .createQueryBuilder('r')

@@ -6,11 +6,21 @@ import type { AuditLog } from '@/lib/api/audit';
  * a native enum with no value for it), so it is named for what happened — a
  * session ended — instead of looking like a wrong password.
  */
+// Session events read as what the person did, not as the stored key ("user login").
+const NAMED_EVENTS: Record<string, string> = {
+  user_login: 'Signed in',
+  user_logout: 'Signed out',
+  user_login_failed: 'Sign-in failed',
+};
+
 export function auditEventLabel(log: Pick<AuditLog, 'action' | 'metadata'>): string {
   if (log.action === 'user_login_failed' && log.metadata?.reason === 'refresh_token_reuse_detected') {
-    return 'session invalidated';
+    return 'Session invalidated';
   }
-  return log.action.replace(/_/g, ' ');
+  const named = NAMED_EVENTS[log.action];
+  if (named) return named;
+  const words = log.action.replace(/_/g, ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 const shortId = (id: string) => `${id.slice(0, 8)}…`;

@@ -110,6 +110,7 @@ export interface RequisitionItem {
   fulfilledAssetId: string | null;
   /** Server-computed at submission: matched an available inventory item. */
   inInventory?: boolean;
+  catalogueBrand?: string | null;
 }
 
 export interface RequisitionStats {
@@ -125,7 +126,7 @@ export interface CreateRequisitionDto {
   requisitionType: string;
   justification: string;
   requiredDate: string;
-  items: Array<{ itemDescription: string; quantity: number; assetType: string; assetClass?: string; justification?: string }>;
+  items: Array<{ itemDescription: string; quantity: number; assetType: string; assetClass?: string; catalogueBrand?: string; justification?: string }>;
   /** Required by the backend only when requisitionType === 'replacement'. */
   replacedAssetId?: string;
 }
