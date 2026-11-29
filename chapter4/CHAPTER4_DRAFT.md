@@ -28,7 +28,7 @@ AIMRS serves five roles. Chapter 3 described four (Employee, Supervisor, IT Pers
 | Management | Read-only dashboards, reports, audit log and forms archive | File, approve or fulfil anything |
 
 
-> [Insert screenshot: the use case diagram prepared from Table 4.1.1 (draw with the five roles and the events above)]
+![Figure 4.1.1](figures/fig-4.1.1-use-cases.png)
 
 Figure 4.1.1. AIMRS use case diagram
 
@@ -76,7 +76,7 @@ Non-functional requirements were handled as follows. Security is described in Ta
 Chapter 3 described AIMRS as microservices-oriented and independently deployable. The finished code does not support that claim literally. AIMRS is one NestJS application, built into one Docker image, with one database. The Asset, Requisition, Authentication, Audit, Notification and Report services are **modules** of that application, each with its own controller, service and entities. The boundaries are clean enough that a module could be separated later, but today they run in one process and are deployed together. The architecture is therefore a **modular monolith with service-oriented module boundaries**. The Next.js frontend calls the NestJS REST API, and the API reads and writes PostgreSQL.
 
 
-> [Insert screenshot: architecture diagram: Frontend, API with the six modules, database, CICC reverse proxy for TLS]
+![Figure 4.2.1](figures/fig-4.2.1-architecture.png)
 
 Figure 4.2.1. AIMRS system architecture (Next.js frontend, NestJS modular API, PostgreSQL)
 
@@ -100,7 +100,7 @@ Figure 4.2.1. AIMRS system architecture (Next.js frontend, NestJS modular API, P
 The main flow is the requisition cycle. The Employee submits a requisition; the system routes it to the active Approving Officer of the requester's section (or division) and stamps a 24-hour SLA deadline; the Supervisor approves or rejects with a comment; on approval the requisition goes to the Asset Custodian, who fulfils it by linking an available unit and issuing it, which updates the asset to Issued, generates the PAR or ICS, and notifies the requester. Every step writes an audit entry. A rejected requisition ends with the reason shown to the requester. An approval that exceeds 24 hours triggers an alert to the System Administrator and Management.
 
 
-> [Insert screenshot: sequence diagram: Employee, API, Supervisor, Asset Custodian, Audit; see docs/guides/SYSTEM-FLOW.md for the Mermaid source]
+![Figure 4.2.2](figures/fig-4.2.2-requisition-sequence.png)
 
 Figure 4.2.2. Sequence diagram of the requisition cycle
 
@@ -112,7 +112,7 @@ Two further sequences are documented in the repository (`docs/guides/SYSTEM-FLOW
 An asset is Registered, then Available. From Available it can be Issued to a holder, Transferred, put Under Repair, or Flagged for Disposal. An issued asset can be Returned, and a returned or repaired asset becomes Available again. A flagged asset can be restored to Available only with a written justification, and Disposed is final because the disposal itself is a manual COA procedure that AIMRS documents but does not perform. The transition table lives in the asset service, so an invalid move, such as issuing an asset that is under repair, is refused. Each transition is performed by an authorised role, updates the record at once and writes an audit entry; where a COA form applies, it is generated.
 
 
-> [Insert screenshot: state diagram: registered, available, issued, returned, transferred, under_repair, flagged_for_disposal, disposed]
+![Figure 4.2.3](figures/fig-4.2.3-asset-lifecycle.png)
 
 Figure 4.2.3. Asset lifecycle state diagram
 
@@ -157,66 +157,66 @@ Every role has one workspace and a menu that shows only what that role may use; 
 - **Management workspace**: read-only executive dashboard, asset, requisition, maintenance and physical-count reports, audit log and forms archive.
 
 
-> [Insert screenshot: login screen]
+![Figure 4.3.1](figures/web/fig-4.3.1-login.jpg)
 
 Figure 4.3.1. Login page
 
 
-> [Insert screenshot: employee dashboard]
+![Figure 4.3.2](figures/web/fig-4.3.2-employee-dashboard.jpg)
 
 Figure 4.3.2. Employee dashboard
 
 
-> [Insert screenshot: new requisition]
+![Figure 4.3.3](figures/web/fig-4.3.3-new-requisition.jpg)
 
 Figure 4.3.3. New requisition form
 
 
-> [Insert screenshot: requisition detail with timeline]
+![Figure 4.3.4](figures/web/fig-4.3.4-requisition-timeline.jpg)
 
 Figure 4.3.4. Requisition status timeline
 
 
-> [Insert screenshot: approvals queue with review drawer]
+![Figure 4.3.5](figures/web/fig-4.3.5-approvals-review.jpg)
 
 Figure 4.3.5. Approving Officer review drawer
 
 
-> [Insert screenshot: register asset form]
+![Figure 4.3.6](figures/web/fig-4.3.6-register-asset.jpg)
 
 Figure 4.3.6. Asset registration form with automatic classification
 
 
-> [Insert screenshot: asset detail page]
+![Figure 4.3.7](figures/web/fig-4.3.7-asset-details.jpg)
 
 Figure 4.3.7. Asset details with QR code and lifecycle history
 
 
-> [Insert screenshot: custodian fulfillment queue]
+![Figure 4.3.8](figures/web/fig-4.3.8-fulfillment.jpg)
 
 Figure 4.3.8. Fulfillment queue
 
 
-> [Insert screenshot: forms workspace]
+![Figure 4.3.9](figures/web/fig-4.3.9-reports-forms.jpg)
 
 Figure 4.3.9. Reports and forms catalogue and archive
 
 
-> [Insert screenshot: admin dashboard]
+![Figure 4.3.10](figures/web/fig-4.3.10-admin-overview.jpg)
 
 Figure 4.3.10. Administration overview
 
 
-> [Insert screenshot: audit log page]
+![Figure 4.3.11](figures/web/fig-4.3.11-audit-log.jpg)
 
 Figure 4.3.11. Audit log with filters
 
 
-> [Insert screenshot: management dashboard]
+![Figure 4.3.12](figures/web/fig-4.3.12-management-dashboard.jpg)
 
 Figure 4.3.12. Management executive dashboard
 
-The complete list of screens to capture, mapped to the appendix, is in `chapter4/defense/screenshot-list.md`.
+The screens in Figures 4.3.1 to 4.3.12 were captured from a test installation of AIMRS filled with clearly fictional demonstration data (the names, items and requisitions are invented); no CICC record appears in them. Further screens, such as Custody and Issuance, Maintenance and Repair, the QR scanner, the user directory and the system settings, were captured the same way and are kept with the project files.
 
 
 ## 4.4 Development, Testing, and Deployment

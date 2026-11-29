@@ -48,7 +48,27 @@ const table = (cap: string, head: string[], rows: string[][]) => {
   );
   md.push(`| ${head.join(' | ')} |\n|${head.map(() => '---').join('|')}|\n${rows.map((r) => `| ${r.map(plain).join(' | ')} |`).join('\n')}\n`);
 };
+// Figures that now have a real picture (diagrams drawn from the code, screenshots of the running system on fictional demo data).
+const FIGS: Record<string, string> = {
+  '4.1.1': 'figures/fig-4.1.1-use-cases.png',
+  '4.2.1': 'figures/fig-4.2.1-architecture.png',
+  '4.2.2': 'figures/fig-4.2.2-requisition-sequence.png',
+  '4.2.3': 'figures/fig-4.2.3-asset-lifecycle.png',
+  '4.3.1': 'figures/web/fig-4.3.1-login.jpg',
+  '4.3.2': 'figures/web/fig-4.3.2-employee-dashboard.jpg',
+  '4.3.3': 'figures/web/fig-4.3.3-new-requisition.jpg',
+  '4.3.4': 'figures/web/fig-4.3.4-requisition-timeline.jpg',
+  '4.3.5': 'figures/web/fig-4.3.5-approvals-review.jpg',
+  '4.3.6': 'figures/web/fig-4.3.6-register-asset.jpg',
+  '4.3.7': 'figures/web/fig-4.3.7-asset-details.jpg',
+  '4.3.8': 'figures/web/fig-4.3.8-fulfillment.jpg',
+  '4.3.9': 'figures/web/fig-4.3.9-reports-forms.jpg',
+  '4.3.10': 'figures/web/fig-4.3.10-admin-overview.jpg',
+  '4.3.11': 'figures/web/fig-4.3.11-audit-log.jpg',
+  '4.3.12': 'figures/web/fig-4.3.12-management-dashboard.jpg',
+};
 const figure = (n: string, t: string, note: string) => {
+  if (FIGS[n]) return figureImage(n, t, FIGS[n]);
   html.push(`<p style="${FONT}font-size:11pt;text-align:center;border:1px dashed #888;padding:8px;">[[Insert screenshot: ${esc(note)}]]</p>`.replace('[[', '[').replace(']]', ']'));
   html.push(`<p style="${FONT}font-size:12pt;text-align:center;">Figure ${n}. ${esc(t)}</p>`);
   md.push(`\n> [Insert screenshot: ${note}]\n\nFigure ${n}. ${t}\n`);
@@ -57,7 +77,9 @@ const figure = (n: string, t: string, note: string) => {
 // A real picture (the stress chart). Embedded as a data URI so it survives copy and paste into Google Docs.
 const figureImage = (n: string, t: string, file: string) => {
   const b64 = readFileSync(join(here, file)).toString('base64');
-  html.push(`<p style="text-align:center;"><img src="data:image/png;base64,${b64}" width="600" alt="${esc(t)}"></p>`);
+  const mime = file.endsWith('.jpg') ? 'image/jpeg' : 'image/png';
+  const width = file.includes('/web/') ? 560 : 600;
+  html.push(`<p style="text-align:center;"><img src="data:${mime};base64,${b64}" width="${width}" alt="${esc(t)}"></p>`);
   html.push(`<p style="${FONT}font-size:12pt;text-align:center;">Figure ${n}. ${esc(t)}</p>`);
   md.push(`\n![Figure ${n}](${file})\n\nFigure ${n}. ${t}\n`);
 };
@@ -172,7 +194,7 @@ for (const [n, t, note] of [
   ['4.3.11', 'Audit log with filters', 'audit log page'],
   ['4.3.12', 'Management executive dashboard', 'management dashboard'],
 ] as const) figure(n, t, note);
-p('The complete list of screens to capture, mapped to the appendix, is in `chapter4/defense/screenshot-list.md`.');
+p('The screens in Figures 4.3.1 to 4.3.12 were captured from a test installation of AIMRS filled with clearly fictional demonstration data (the names, items and requisitions are invented); no CICC record appears in them. Further screens, such as Custody and Issuance, Maintenance and Repair, the QR scanner, the user directory and the system settings, were captured the same way and are kept with the project files.');
 
 // -------------------------------------------------------------------------------- 4.4
 h2('4.4 Development, Testing, and Deployment');

@@ -54,4 +54,4 @@ D-1 **Medium, FIXED** token accepted after logout · D-2 Low CI gate 65% vs 70% 
 2. **Staging URL, one dummy account per role, hosting specs**, and permission to install JMeter, for Table 4.5.
 3. Approval to apply the one-line fix for D-1 (and to raise the coverage gate to 70).
 4. CICC participants for UAT and the paper-process records for the KPI baseline.
-5. Screenshots per `defense/screenshot-list.md`.
+5. ~~Screenshots and diagrams~~ done on 2026-11-29 for the 12 numbered UI figures, 13 extra screens and 4 diagrams (see `defense/screenshot-list.md`). Still by hand: the terminal/CI screenshots and the generated PDF per official form.

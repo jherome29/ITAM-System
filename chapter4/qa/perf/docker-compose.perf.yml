@@ -43,7 +43,7 @@ services:
       JWT_SECRET: perf-jwt-secret-throwaway-at-least-32-characters
       JWT_REFRESH_SECRET: perf-refresh-secret-throwaway-at-least-32-chars
       JWT_EXPIRES_IN: 8h
-      ALLOWED_ORIGIN: http://localhost:3000
+      ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-http://localhost:3000}
       TRUST_PROXY: '1'
       DB_POOL_MAX: ${DB_POOL_MAX:-20}
       THROTTLE_LIMIT: '100000000'

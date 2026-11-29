@@ -1,5 +1,7 @@
 # Screenshots the paper needs (figure → Table 4.1 row → appendix)
 
+**Status 2026-11-29:** Figures 4.3.1–4.3.12 and the extra screens 4.3.13–4.3.25 were captured from a throwaway install on fictional demo data (`figures/screens/*.png`, web copies in `figures/web/`); the four diagrams (4.1.1, 4.2.1, 4.2.2, 4.2.3) are in `figures/*.png` (regenerate with `node chapter4/figures/build-diagrams.ts`); the stress chart is `qa/perf/results/response_vs_users.png`. Not yet done: the terminal/CI screenshots (4.4.x) and one generated PDF per official form (P-1…P-18), which need a screenshot or export by hand.
+
 Take them from the UAT site with synthetic data. Name files `fig-4.3.N-<slug>.png`.
 
 | Fig | Screen / output | SVC row (Table 4.1) | Appendix |
