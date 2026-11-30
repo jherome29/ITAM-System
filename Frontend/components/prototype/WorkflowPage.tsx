@@ -115,7 +115,9 @@ function requisitionApiToRow(request: Requisition): Row {
 
 // `openId` - a requisition to open in the detail drawer on arrival (the page's
 // `?open=` param), used when a notification deep-links into a queue.
-export function WorkflowPage({ role, slug, openId }: Readonly<{ role: ProposedUserRole; slug: string; openId?: string }>) {
+export function WorkflowPage({ role, slug, openId, pendingReturnRequest }: Readonly<{
+  role: ProposedUserRole; slug: string; openId?: string; pendingReturnRequest?: string;
+}>) {
   const { user: currentUser } = useAuth();
   const normalizedSlug = normalizeWorkflowSlug(slug);
   const isAdminFulfilment = role === ProposedUserRole.MASTER_ADMIN && normalizedSlug === 'fulfillment';
@@ -126,7 +128,7 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{ role: ProposedUs
   const isApprovalsPage = role === ProposedUserRole.APPROVING_OFFICER && normalizedSlug === 'approvals';
   const isFulfillmentPage = (isCustodian || isAdminFulfilment) && normalizedSlug === 'fulfillment';
   const isCustodyPage = isCustodian && normalizedSlug === 'custody';
-  const [custodyTab, setCustodyTab] = useState<'ICT' | 'Fixed' | 'Supplies' | 'returns'>('ICT');
+  const [custodyTab, setCustodyTab] = useState<'ICT' | 'Fixed' | 'Supplies' | 'returns'>(pendingReturnRequest ? 'returns' : 'ICT');
   const isDisposalPage = isCustodian && normalizedSlug === 'disposal';
   // "My Requisitions": the header button opens the shared RequisitionForm
   // (POST /v1/requisitions).
@@ -543,7 +545,7 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{ role: ProposedUs
         </div>
       )}
       {isCustodyPage && custodyTab === 'returns' ? (
-        <AssetRequestQueue eyebrow="Asset Custodian" pendingReturns onReceived={() => {
+        <AssetRequestQueue eyebrow="Asset Custodian" pendingReturns initialSearch={pendingReturnRequest} onReceived={() => {
           void fetchLiveRows().catch(() => notify('Return saved. Refresh to see the latest custody records.'));
         }} />
       ) : isCustodyPage && custodyTab === 'Supplies' ? <IssuedSupplies /> : <>

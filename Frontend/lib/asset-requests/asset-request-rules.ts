@@ -26,6 +26,8 @@ export const REQUEST_STATUS_TONE: Record<AssetRequestStatus, 'amber' | 'blue' | 
 };
 
 export const ALL_REQUEST_TYPES: AssetRequestType[] = ['return', 'repair', 'damage', 'loss', 'theft'];
+export const NEW_REQUEST_TYPES = ['return', 'repair', 'loss', 'theft'] as const satisfies readonly AssetRequestType[];
+export type NewAssetRequestType = (typeof NEW_REQUEST_TYPES)[number];
 
 /**
  * What the request's one date field means for each type. It is stored as
@@ -43,7 +45,7 @@ export const REQUEST_DATE_COPY: Record<AssetRequestType, { label: string; hint: 
   },
   repair: {
     label: 'When did the problem start?',
-    hint: 'The date you first noticed it was not working properly — an estimate is fine.',
+    hint: 'The date you first noticed the damage or problem. An estimate is fine.',
     missing: 'Enter the date the problem started.',
     detailLabel: 'Problem started',
     future: false,
@@ -73,7 +75,7 @@ export const REQUEST_DATE_COPY: Record<AssetRequestType, { label: string; hint: 
 
 export const REQUEST_DETAILS_PLACEHOLDER: Record<AssetRequestType, string> = {
   return: 'Why you are returning it, and its current condition.',
-  repair: 'What is wrong — e.g. "Does not charge; battery light blinks orange." Include any error messages.',
+  repair: 'Describe the damage or problem, what still works, and any error messages.',
   damage: 'How it was damaged and what is affected — e.g. "Dropped it; screen cracked, still powers on."',
   loss: 'Where and when you last had it, and where you have already searched.',
   theft: 'What happened and where, and whether it was reported to the police (attach the report if you have it).',
@@ -113,7 +115,7 @@ export function filingConsequences(
   return [
     `The ${custodian} reviews it and tells you when to bring the item in.`,
     outcome[type],
-    'While it is open, you cannot file another return, repair or damage request for this item.',
+    'While it is open, you cannot file another return or repair request for this item.',
     'If the item is lost or stolen in the meantime, you can still report it — that closes this request.',
     'You can cancel it until the custodian marks the item received.',
   ];
@@ -151,8 +153,8 @@ export function supersededRequests<T extends Pick<AssetRequest, 'type' | 'status
   return INCIDENT_TYPES.has(type) ? requestsForAsset.filter((r) => isOpen(r) && !INCIDENT_TYPES.has(r.type)) : [];
 }
 
-export function allowedTypes(requestsForAsset: Pick<AssetRequest, 'type' | 'status'>[]): AssetRequestType[] {
-  return ALL_REQUEST_TYPES.filter((type) => !blockingRequest(type, requestsForAsset));
+export function allowedTypes(requestsForAsset: Pick<AssetRequest, 'type' | 'status'>[]): NewAssetRequestType[] {
+  return NEW_REQUEST_TYPES.filter((type) => !blockingRequest(type, requestsForAsset));
 }
 
 /**
