@@ -46,8 +46,8 @@ describe('PrintList', () => {
     expect(html).not.toContain('Code');
   });
 
-  it('draws nothing when there are no copies yet', () => {
-    expect(renderToStaticMarkup(<PrintList prints={[]} onOpen={() => undefined} />)).toBe('');
+  it('shows a zero count when there are no copies yet', () => {
+    expect(renderToStaticMarkup(<PrintList prints={[]} onOpen={() => undefined} />)).toContain('Printed 0 times');
   });
 });
 

@@ -40,6 +40,7 @@ import {
 } from './asset-repairs.service';
 import { CompleteRepairDto, IssueLoanerDto } from './dto/repair.dto';
 import { UserEntity } from '../users/entities/user.entity';
+import { formatPrintDate, type PrintableRecord } from '../reports/record-print';
 import { resolveAssetTypeScope } from '../common/utils/asset-type-scope.util';
 
 /**
@@ -924,6 +925,77 @@ export class AssetsService {
     return asset;
   }
 
+  async custodyPrintRecord(
+    id: string,
+    assetTypeScope?: AssetType[],
+  ): Promise<PrintableRecord> {
+    const asset = await this.findOne(id, assetTypeScope);
+    if (
+      asset.assetType === AssetType.SUPPLIES ||
+      asset.assetClass === AssetClass.IES
+    ) {
+      throw new BadRequestException(
+        'Custody records apply to ICT and fixed assets.',
+      );
+    }
+
+    const [[{ custodian }], [issue]] = await Promise.all([
+      this.withHolders([asset]),
+      this.findLatestIssuances([id]),
+    ]);
+    const holder = custodian
+      ? `${custodian.name} (${custodian.employeeId})`
+      : 'Not issued';
+    const location = [asset.officeOrSection, asset.officeLocation]
+      .filter(Boolean)
+      .join(' / ');
+    return {
+      kind: 'custody',
+      recordId: id,
+      title: 'ASSET CUSTODY RECORD',
+      reference: asset.propertyNumber || asset.id,
+      status: asset.status.replaceAll('_', ' '),
+      facts: [
+        { label: 'Asset', value: asset.itemDescription },
+        {
+          label: 'Property number',
+          value: asset.propertyNumber || 'Not recorded',
+        },
+        { label: 'Serial number', value: asset.serialNumber || 'Not recorded' },
+        { label: 'Asset type', value: asset.assetType },
+        { label: 'Location', value: location || 'Not recorded' },
+        { label: 'Condition', value: asset.condition.replaceAll('_', ' ') },
+        { label: 'Held by', value: holder },
+        {
+          label: 'Last issued',
+          value: issue?.issuedAt
+            ? formatPrintDate(issue.issuedAt)
+            : 'Not recorded',
+        },
+        {
+          label: 'Requisition no.',
+          value: issue?.requestNumber ?? 'Not recorded',
+        },
+        {
+          label: 'Expected return',
+          value: asset.expectedReturnDate
+            ? formatPrintDate(new Date(asset.expectedReturnDate))
+            : 'Not recorded',
+        },
+      ],
+      notes: [],
+      events: [],
+      signatories: [
+        {
+          label: 'Asset holder',
+          name: custodian?.name ?? '',
+          role: 'Asset holder',
+        },
+        { label: 'Asset custodian', name: '', role: 'Asset custodian' },
+      ],
+    };
+  }
+
   // ── Register new asset (IT Personnel only) ────────────────────────────────
   // SVC: Obtain/Build — asset registration with all CICC-required fields
   async create(
@@ -1363,6 +1435,16 @@ export class AssetsService {
           ...(dto.fromLocation ? { fromLocation: dto.fromLocation } : {}),
           ...arrival,
           ...(disposal ? { disposal } : {}),
+          ...(targetStatus === AssetStatus.RETURNED
+            ? {
+                assetTransactionId: savedTx.id,
+                assetRequestId: context.assetRequestId,
+                returnedById: previousHolder,
+                returnCondition: asset.condition,
+                itemDescription: asset.itemDescription,
+                propertyNumber: asset.propertyNumber,
+              }
+            : {}),
           ...(context.issuance
             ? {
                 requisitionId: context.issuance.requisitionId,

@@ -65,7 +65,7 @@ export function formByType(type: string): FormDef | undefined {
 
 /** A stored form's type as people say it; an unknown type is shown as it is. */
 export function formTypeLabel(type: string): string {
-  return formByType(type)?.name ?? type;
+  return type === 'RECORD_PRINT' ? 'Paper copy' : formByType(type)?.name ?? type;
 }
 
 export interface FormInputs {

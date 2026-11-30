@@ -5,7 +5,14 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Between, ILike, In, Not, Repository } from 'typeorm';
+import {
+  Between,
+  ILike,
+  In,
+  Not,
+  Repository,
+  type FindOptionsWhere,
+} from 'typeorm';
 import ExcelJS from 'exceljs';
 import { GeneratedReportEntity } from './entities/generated-report.entity';
 import { GeneratedFormEntity } from './entities/generated-form.entity';
@@ -26,7 +33,12 @@ import {
 import { DOCUMENT_SERIES, allocateDocumentNumber } from './document-numbers';
 import { randomInt } from 'node:crypto';
 import { generateRecordPrint } from './forms/record-print.generator';
-import type { PrintableRecord, RecordKind } from './record-print';
+import {
+  formatPrintDateTime,
+  type PrintableRecord,
+  type RecordKind,
+} from './record-print';
+import { loadAssetReturnHistory } from './asset-return-history';
 import {
   OfficialFormType,
   AuditAction,
@@ -125,22 +137,40 @@ export class ReportsService {
   async findAllForms(
     page = 1,
     limit = 50,
-    filter: { formType?: OfficialFormType; search?: string } = {},
+    filter: {
+      formType?: OfficialFormType;
+      search?: string;
+      viewerId?: string;
+    } = {},
   ) {
-    // Record printouts are not archive documents: the archive is not scoped by
-    // asset type, and a printout may only be read through its own record.
-    if (filter.formType === OfficialFormType.RECORD_PRINT) {
+    // The archive includes a viewer's own paper copies alongside the shared official forms.
+    // Other copies are only accessible through the original record's permissions.
+    if (filter.formType === OfficialFormType.RECORD_PRINT && !filter.viewerId) {
       return { data: [], total: 0, page, limit };
     }
     const search = filter.search?.trim();
+    const where: FindOptionsWhere<GeneratedFormEntity> = {
+      formType: filter.formType ?? Not(OfficialFormType.RECORD_PRINT),
+      ...(search
+        ? {
+            documentNumber: ILike(
+              '%' + search.replace(/[\\%_]/g, '\\$&') + '%',
+            ),
+          }
+        : {}),
+    };
+    const ownCopies: FindOptionsWhere<GeneratedFormEntity> = {
+      ...where,
+      formType: OfficialFormType.RECORD_PRINT,
+      generatedById: filter.viewerId,
+    };
     const [forms, total] = await this.formRepo.findAndCount({
-      where: {
-        formType: filter.formType ?? Not(OfficialFormType.RECORD_PRINT),
-        // % and _ are typed as text, not wildcards.
-        ...(search
-          ? { documentNumber: ILike(`%${search.replace(/[\\%_]/g, '\\$&')}%`) }
-          : {}),
-      },
+      where:
+        filter.formType === OfficialFormType.RECORD_PRINT
+          ? ownCopies
+          : !filter.formType && filter.viewerId
+            ? [where, ownCopies]
+            : where,
       order: { generatedAt: 'DESC' },
       skip: (page - 1) * limit,
       take: limit,
@@ -149,9 +179,39 @@ export class ReportsService {
     // Names for the ids, so the archive can say which laptop and whose slip
     // instead of "asset 3fa85f64…". One lookup per kind for the whole page.
     const ids = (pick: (f: GeneratedFormEntity) => string | null) => [
-      ...new Set(forms.map(pick).filter((id): id is string => id !== null)),
+      ...new Set(
+        forms.map(pick).filter((id): id is string => typeof id === 'string'),
+      ),
     ];
-    const assetIds = ids((f) => f.relatedAssetId);
+    const requestIds = ids((f) =>
+      f.formType === OfficialFormType.RECORD_PRINT
+        ? f.relatedAssetRequestId
+        : null,
+    );
+    const repairIds = ids((f) => f.relatedAssetRepairId);
+    const [requests, repairs] = await Promise.all([
+      requestIds.length
+        ? this.assetRequestRepo.find({
+            where: { id: In(requestIds) },
+            select: { id: true, requestNumber: true, assetId: true },
+          })
+        : [],
+      repairIds.length
+        ? this.repairRepo.find({
+            where: { id: In(repairIds) },
+            select: { id: true, assetId: true },
+          })
+        : [],
+    ]);
+    const requestById = new Map(requests.map((r) => [r.id, r]));
+    const repairById = new Map(repairs.map((r) => [r.id, r]));
+    const assetIds = [
+      ...new Set([
+        ...ids((f) => f.relatedAssetId),
+        ...requests.map((r) => r.assetId),
+        ...repairs.map((r) => r.assetId),
+      ]),
+    ];
     const requisitionIds = ids((f) => f.relatedRequisitionId);
     const userIds = ids((f) => f.generatedById);
     const [assets, requisitions, users] = await Promise.all([
@@ -168,7 +228,14 @@ export class ReportsService {
     const userById = new Map(users.map((u) => [u.id, u]));
 
     const data = forms.map((f) => {
-      const asset = f.relatedAssetId ? assetById.get(f.relatedAssetId) : null;
+      const request = f.relatedAssetRequestId
+        ? requestById.get(f.relatedAssetRequestId)
+        : undefined;
+      const repair = f.relatedAssetRepairId
+        ? repairById.get(f.relatedAssetRepairId)
+        : undefined;
+      const assetId = f.relatedAssetId ?? request?.assetId ?? repair?.assetId;
+      const asset = assetId ? assetById.get(assetId) : undefined;
       const author = userById.get(f.generatedById);
       return {
         ...f,
@@ -178,6 +245,7 @@ export class ReportsService {
         requisitionNumber: f.relatedRequisitionId
           ? (requisitionById.get(f.relatedRequisitionId)?.requestNumber ?? null)
           : null,
+        requestNumber: request?.requestNumber ?? null,
         generatedByName: author
           ? `${author.firstName} ${author.lastName}`
           : null,
@@ -561,27 +629,29 @@ export class ReportsService {
       }
 
       case 'ASSET_RETURN': {
-        const returned = await this.assetRepo.find({
-          where: { status: AssetStatus.RETURNED },
-          order: { updatedAt: 'DESC' },
-        });
+        const returns = await loadAssetReturnHistory(this.assetRepo.manager);
+        const missing = 'Not recorded';
         return {
           title: 'Asset Return Record',
           headers: [
+            'Received (Manila)',
+            'Request no.',
+            'Asset',
             'Property #',
-            'Description',
-            'Brand',
-            'Serial #',
-            'Condition',
-            'Division / Section',
+            'Returned by',
+            'Received by',
+            'Condition on receipt',
+            'Source',
           ],
-          rows: returned.map((a) => [
-            a.propertyNumber ?? '—',
-            a.itemDescription,
-            a.brand ?? '—',
-            a.serialNumber ?? '—',
-            (a.condition ?? '—').replaceAll('_', ' '),
-            `${a.division ?? '—'} / ${a.officeOrSection ?? '—'}`,
+          rows: returns.map((entry) => [
+            formatPrintDateTime(entry.received_at),
+            entry.request_number ?? missing,
+            entry.item_description ?? missing,
+            entry.property_number ?? missing,
+            entry.returned_by ?? missing,
+            entry.received_by ?? missing,
+            entry.condition?.replaceAll('_', ' ') ?? missing,
+            entry.source,
           ]),
         };
       }
@@ -1239,6 +1309,7 @@ export class ReportsService {
     requisition: 'relatedRequisitionId',
     asset_request: 'relatedAssetRequestId',
     repair: 'relatedAssetRepairId',
+    custody: 'relatedAssetId',
   } as const;
 
   /** Eight characters without the look-alikes (0 O 1 I), as K7Q2-9DXM: easy to read aloud and to type. */
@@ -1420,16 +1491,27 @@ export class ReportsService {
    */
   async downloadForm(
     id: string,
+    viewerId?: string,
   ): Promise<{ form: GeneratedFormEntity; buffer: Buffer }> {
     const form = await this.formRepo
       .createQueryBuilder('f')
-      .select(['f.id', 'f.formType', 'f.generatedAt', 'f.pdfContent'])
+      .select([
+        'f.id',
+        'f.formType',
+        'f.generatedAt',
+        'f.generatedById',
+        'f.documentNumber',
+        'f.pdfContent',
+      ])
       .where('f.id = :id', { id })
       .getOne();
 
-    // A printout is served by its record's own route, which checks access to
-    // that record; this route only checks the caller's role.
-    if (!form || form.formType === OfficialFormType.RECORD_PRINT)
+    // This archive provides personal paper copies. Shared access goes through the original record.
+    if (
+      !form ||
+      (form.formType === OfficialFormType.RECORD_PRINT &&
+        (!viewerId || form.generatedById !== viewerId))
+    )
       throw new NotFoundException(`Form record ${id} not found`);
     if (!form.pdfContent)
       throw new NotFoundException(
