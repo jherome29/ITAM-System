@@ -38,7 +38,7 @@ function repairNote(asset: MyAsset): string | null {
   if (asset.status !== 'under_repair' || !asset.repair) return null;
   const where = asset.repair.serviceType === 'external'
     ? `at ${asset.repair.serviceProvider || 'an external service center'}`
-    : `with the ${asset.assetType === 'ICT' ? 'IT Asset Custodian' : 'Property Custodian'}`;
+    : 'with the Asset Custodian';
   return `Under repair ${where} since ${formatDate(asset.repair.openedAt)} — expected back ${formatDate(asset.repair.dueDate)}. It stays under your accountability; you are notified when it is ready.`;
 }
 

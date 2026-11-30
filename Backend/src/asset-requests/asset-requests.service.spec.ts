@@ -782,7 +782,7 @@ describe('AssetRequestsService', () => {
         EMP.id,
         NotificationAlertType.ASSET_REQUEST_UPDATE,
         'Return Request Approved',
-        expect.stringContaining('IT Asset Custodian'),
+        expect.stringContaining('Asset Custodian'),
         'ar-1',
         'asset_request',
       );

@@ -56,7 +56,7 @@ export function QrLookup({ detailBasePath, eyebrow }: Readonly<{ detailBasePath:
             <ScanBarcode className="h-8 w-8 text-brand" aria-hidden="true" />
           </div>
           <p className="text-center text-sm text-slate-600">
-            Point your camera at a printed inventory barcode or QR tag.
+            Point your camera at a printed inventory barcode.
           </p>
           <InventoryTagCamera disabled={loading} onScan={(tag) => void lookup(tag)} />
         </div>
@@ -65,8 +65,8 @@ export function QrLookup({ detailBasePath, eyebrow }: Readonly<{ detailBasePath:
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Barcode, QR value, or property number"
-            aria-label="Barcode, QR value, or property number"
+            placeholder="Barcode or property number"
+            aria-label="Barcode or property number"
             className={`${controlClass} flex-1`}
           />
           <PrimaryButton type="submit" icon={Search} disabled={loading || !query.trim()}>

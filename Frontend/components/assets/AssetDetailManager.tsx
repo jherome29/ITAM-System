@@ -3,7 +3,7 @@
 import { useCallback, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, QrCode, Pencil, Save, X, ImagePlus, Printer } from 'lucide-react';
+import { ArrowLeft, ScanBarcode, Pencil, Save, X, ImagePlus, Printer } from 'lucide-react';
 import { assetsApi, type Asset, type UpdateAssetDto } from '@/lib/api/assets';
 import { auditApi, type AuditLog } from '@/lib/api/audit';
 import { OUTCOME_LABEL, SERVICE_TYPE_LABEL, repairsApi, type Repair } from '@/lib/api/repairs';
@@ -137,7 +137,7 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
   const [disposal, setDisposal] = useState({ date: '', method: '', reference: '', confirmed: false });
   const [photoSaving, setPhotoSaving] = useState(false);
   const [photoVersion, setPhotoVersion] = useState(0);
-  const [tagAction, setTagAction] = useState<'qr' | 'barcode' | null>(null);
+  const [tagAction, setTagAction] = useState<'generate' | 'barcode' | null>(null);
 
   const [edit, setEdit] = useState(false);
   const [editForm, setEditForm] = useState<UpdateAssetDto>({});
@@ -171,14 +171,14 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
     return barcodeValue;
   };
 
-  const handleGenerateQr = async () => {
+  const handleGenerateBarcode = async () => {
     if (!asset) return;
-    setTagAction('qr');
+    setTagAction('generate');
     setSaveError('');
     try {
       await generateTags(asset.id);
     } catch {
-      setSaveError('Could not generate QR code. Please try again.');
+      setSaveError('Could not generate the barcode. Please try again.');
     } finally {
       setTagAction(null);
     }
@@ -392,13 +392,13 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
               >
                 <Pencil className="h-5 w-5" /> Edit
               </button>
-              {!asset.qrCode && (
+              {!asset.barcodeValue && (
                 <button type="button"
-                  onClick={handleGenerateQr}
+                  onClick={handleGenerateBarcode}
                   disabled={tagAction !== null}
                   className={buttonClass({ variant: 'secondary' })}
                 >
-                  <QrCode className="h-5 w-5" /> Generate QR
+                  <ScanBarcode className="h-5 w-5" /> {tagAction === 'generate' ? 'Generating…' : 'Generate Barcode'}
                 </button>
               )}
               <button type="button" onClick={handlePrintBarcode} disabled={tagAction !== null} className={buttonClass({ variant: 'secondary' })}>
@@ -424,12 +424,12 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
           This asset was flagged earlier. It enters Disposal Recommendations only after an assessment confirms it is unserviceable.
         </p>
       )}
-      {asset.qrCode && (
+      {asset.barcodeValue && (
         <div className="flex items-center gap-3 bg-green-50 border border-green-200 rounded-lg px-4 py-3">
-          <QrCode className="w-5 h-5 text-green-600" />
+          <ScanBarcode className="w-5 h-5 text-green-600" />
           <div>
-            <p className="text-sm font-medium text-green-800">QR Code Generated</p>
-            <code className="text-sm font-mono text-green-700">{asset.qrCode}</code>
+            <p className="text-sm font-medium text-green-800">Barcode Generated</p>
+            <code className="text-sm font-mono text-green-700">{asset.barcodeValue}</code>
           </div>
         </div>
       )}
