@@ -240,7 +240,7 @@ Read-only oversight role. Management accesses dashboards and reports for monitor
 | Run maintenance & repair (incl. loaner) | — | — | ✓ ¹ | ✓ ² | — |
 | Register assets, edit non-status fields, add/remove a device photo | — | — | ✓ ³ | — | — |
 | Update asset lifecycle (issue / return / transfer / repair / flag for disposal) | — | — | ✓ ³ | — | — |
-| Generate / scan QR and barcodes | — | — | ✓ ³ | — | — |
+| Generate / scan barcodes | — | — | ✓ ³ | — | — |
 | View the asset registry and inventory dashboard | — | — | ✓ ³ | ✓ | ✓ |
 | View an asset's transaction history | — | — | ✓ ³ | ✓ | ✓ |
 | See the replacement-validation list and assets flagged for disposal (read-only) | — | — | ✓ ³ ⁵ | ✓ ⁵ | ✓ ⁵ |

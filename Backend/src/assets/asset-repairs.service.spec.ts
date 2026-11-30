@@ -219,7 +219,7 @@ describe('AssetRepairsService', () => {
 
     it('explains a refusal', () => {
       expect(() => service.assertCanAct(repair(), PC)).toThrow(
-        /IT Asset Custodian/,
+        /Asset Custodian/,
       );
       expect(() =>
         service.assertCanAct(repair({ holderId: IT.id, holder: IT }), IT),

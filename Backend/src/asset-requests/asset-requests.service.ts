@@ -241,11 +241,8 @@ function custodianRoleFor(assetType: AssetType): UserRole {
     : UserRole.PROPERTY_CUSTODIAN;
 }
 
-function custodianLabelFor(assetType: AssetType): string {
-  return assetType === AssetType.ICT
-    ? 'IT Asset Custodian'
-    : 'Property Custodian';
-}
+// One Asset Custodian role covers every asset type since the 2026-11-25 merge.
+const CUSTODIAN_LABEL = 'Asset Custodian';
 
 /** What completion means for the holder, in the requester's notification. */
 export function completionMessage(
@@ -387,7 +384,7 @@ export class AssetRequestsService {
         mimeType: a.mimeType,
         sizeBytes: a.sizeBytes,
       })),
-      custodianLabel: asset ? custodianLabelFor(asset.assetType) : null,
+      custodianLabel: asset ? CUSTODIAN_LABEL : null,
       // Official COA documents generated on completion (proof of return /
       // incident report), downloadable by the requester and the custodian.
       documents,
@@ -498,7 +495,7 @@ export class AssetRequestsService {
     throw new ForbiddenException(
       req.requestedById === user.id
         ? 'You cannot act on a request you filed yourself.'
-        : `This request is handled by the ${custodianLabelFor(req.asset.assetType)}.`,
+        : `This request is handled by the ${CUSTODIAN_LABEL}.`,
     );
   }
 
@@ -848,7 +845,7 @@ export class AssetRequestsService {
       decisionNotes: dto.notes?.trim() || null,
     });
 
-    const label = custodianLabelFor(req.asset.assetType);
+    const label = CUSTODIAN_LABEL;
     const when = req.handoverDate ? ` on ${formatDate(req.handoverDate)}` : '';
     const withParts = req.asset.components
       ? ` together with its components (${req.asset.components})`

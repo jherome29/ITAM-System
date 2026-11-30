@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bySlaDeadline, formatDate, formatDateTime, isPastSla, slaBadge } from './requisition-view';
+import { bySlaDeadline, formatDate, formatDateTime, isPastSla, requisitionStatusLabel, requisitionTypeLabel, slaBadge } from './requisition-view';
 
 // CICC works in Manila time (UTC+8), so an event logged at 00:45 local on the
 // 16th is stored as 16:45 UTC on the 15th. formatDate() was written for
@@ -73,5 +73,20 @@ describe('slaBadge', () => {
   // A request seven weeks past its deadline read "Overdue by 1241h".
   it('counts days after that', () => {
     expect(slaBadge(pending('2026-10-08T23:00:00Z'), now)?.label).toBe('Overdue by 51d');
+  });
+});
+
+// Found in the dry-run UAT (D-12): filters and the Type column showed the raw API values.
+describe('plain-language status and type', () => {
+  it('never shows an API code to a user', () => {
+    expect(requisitionStatusLabel('pending_supervisor')).toBe('Awaiting approval');
+    expect(requisitionStatusLabel('pending_fulfillment')).toBe('Approved — awaiting fulfillment');
+    expect(requisitionTypeLabel('new')).toBe('New item');
+    expect(requisitionTypeLabel('supply')).toBe('Supply');
+    expect(requisitionTypeLabel('replacement')).toBe('Replacement');
+  });
+
+  it('makes a readable label out of a value it does not know', () => {
+    expect(requisitionTypeLabel('some_new_kind')).toBe('Some new kind');
   });
 });

@@ -49,7 +49,7 @@ describe('custodianActions', () => {
 describe('requester guidance', () => {
   const base = {
     handoverDate: '2026-10-18',
-    custodianLabel: 'IT Asset Custodian',
+    custodianLabel: 'Asset Custodian',
     asset: { id: 'a', itemDescription: 'HP EliteBook', components: 'Charger; Laptop bag', propertyNumber: null, serialNumber: null, assetType: 'ICT', assetClass: 'PPE', status: 'issued' },
     resultingStatus: null,
     accountabilityCleared: false,
@@ -97,7 +97,7 @@ describe('fileProblem', () => {
 describe('filing confirmation (what the holder agrees to)', () => {
   it('a repair goes to the custodian for that asset type and blocks other hand-overs, not loss/theft', () => {
     const lines = filingConsequences('repair', 'ICT');
-    expect(lines[0]).toContain('IT Asset Custodian');
+    expect(lines[0]).toContain('Asset Custodian');
     expect(lines.join(' ')).toContain('cannot file another return, repair or damage request');
     expect(lines.join(' ')).toContain('you can still report it');
     expect(lines.join(' ')).toContain('comes back to you');
@@ -105,7 +105,7 @@ describe('filing confirmation (what the holder agrees to)', () => {
 
   it('a theft report names what it closes and that it blocks everything', () => {
     const lines = filingConsequences('theft', 'Fixed', [{ type: 'return', requestNumber: 'AR-2026-0009' }]);
-    expect(lines[0]).toContain('Property Custodian');
+    expect(lines[0]).toContain('Asset Custodian');
     expect(lines[0]).toContain('police report');
     expect(lines).toContain('It closes AR-2026-0009 (return request) — the item can no longer be handed over.');
     expect(lines).toContain('While it is open, no other request can be filed for this item.');

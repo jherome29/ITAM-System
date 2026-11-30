@@ -65,7 +65,7 @@ export function ItAssetCustodianDashboard() {
         detail="Fulfill approved requests, track custody, and keep the inventory accurate."
         actions={[
           { href: queuePath, label: 'Open fulfillment', icon: ListChecks, primary: true },
-          { href: `${basePath}/qr-scanner`, label: 'Scan asset tag', icon: ScanLine },
+          { href: `${basePath}/qr-scanner`, label: 'Scan barcode', icon: ScanLine },
           { href: `${basePath}/maintenance`, label: 'Maintenance & repair', icon: Wrench },
         ]}
       />
