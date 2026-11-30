@@ -14,7 +14,7 @@ export function shouldRedirectToLogin(user: AuthUser | null, isLoading: boolean)
 
 /**
  * Where to send a signed-in user who opened a workspace that is not theirs
- * (e.g. an employee typing /master-admin/dashboard), or null when they belong
+ * (e.g. an employee typing /system-admin/dashboard), or null when they belong
  * on it, are still loading, or are signed out (shouldRedirectToLogin owns that).
  *
  * UX only — the API refuses every data call for the wrong role regardless —

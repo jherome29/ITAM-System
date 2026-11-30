@@ -18,7 +18,7 @@ import { BCRYPT_ROUNDS } from '../../packages/shared/src/constants';
 
 // The Administration Overview's "Needs your decision": the System Administrator decides exactly what a
 // custodian filed for themselves (a custodian may never decide their own), so the dashboard counts those
-// and nothing else. The three counts are read from the same services the three Master Admin screens use,
+// and nothing else. The three counts are read from the same services the three System Admin screens use,
 // and this proves it on a real database with the real module wiring: a custodian's own return request,
 // repair and requisition raise the count, an employee's do not, and only the administrator may ask.
 describe('Administration Overview: needs your decision (e2e)', () => {

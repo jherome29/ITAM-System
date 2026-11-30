@@ -68,7 +68,7 @@ created there:
 
 | Role | Email | Password | Lands on |
 |---|---|---|---|
-| System Administrator | `admin@cicc.gov.ph` | `Admin@CICC2026!` | `/master-admin/dashboard` |
+| System Administrator | `admin@cicc.gov.ph` | `Admin@CICC2026!` | `/system-admin/dashboard` |
 | **Asset Custodian** (the live, unified custodian account — role changed from `property_custodian` on 2026-11-25, same login) | `property.custodian@cicc.gov.ph` | `PropertyCustodian@2026!` | `/asset-custodian/dashboard` |
 | Employee | `employee@cicc.gov.ph` | `Employee@CICC2026!` | `/employee/dashboard` |
 | Supervisor | `supervisor@cicc.gov.ph` | `Supervisor@CICC2026!` | `/approving-officer/dashboard` |

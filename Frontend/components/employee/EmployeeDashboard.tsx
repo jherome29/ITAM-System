@@ -109,7 +109,6 @@ export function EmployeeDashboard() {
       <RoleHero
         eyebrow={roleDisplayLabels[ProposedUserRole.EMPLOYEE]}
         title={`Good day, ${user?.firstName || 'there'}`}
-        detail="Manage assets, requisitions, and returns all in one place."
         actions={[
           { href: '/employee/requisitions/new', label: 'New requisition', icon: Plus, primary: true },
           { href: '/employee/catalogue', label: 'Browse catalogue', icon: Search },

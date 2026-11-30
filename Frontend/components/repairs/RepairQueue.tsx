@@ -293,9 +293,6 @@ export function RepairQueue({
       <AdminPageHeader
         eyebrow={eyebrow}
         title={adminFallback ? 'Repairs (escalations)' : 'Maintenance & Repair'}
-        detail={adminFallback
-          ? "Repairs of a custodian's own item escalate here — they cannot close their own. Everything else is read-only."
-          : 'Every asset under repair. Record where it is and when it is due back, the diagnosis and the work done, then close it as repaired or not repairable — the holder is told either way.'}
       />
       {loadError && <Notice tone="red">{loadError}</Notice>}
       <div className="grid gap-3 sm:grid-cols-3">

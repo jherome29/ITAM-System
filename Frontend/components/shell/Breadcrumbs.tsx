@@ -9,7 +9,7 @@ export function Breadcrumbs() {
   const pathname = usePathname();
   const parts = pathname.split('/').filter(Boolean);
 
-  // The first segment is the role area (e.g. "Master Admin") and stays a link to
+  // The first segment is the role area (e.g. "System Admin") and stays a link to
   // the role home. There is deliberately no crumb for "/" — it only ever bounces
   // through /login back to the role home (see proxy.ts), which reads as a bug.
   return (

@@ -52,7 +52,6 @@ export function NotificationsContent() {
       <PageHeader
         eyebrow={workspaceLabels[mapBackendRoleToProposedRole(user?.role)]}
         title="Notifications"
-        detail="Alerts that need your attention, newest first."
         action={<SecondaryButton onClick={markAllRead}>Mark all as read</SecondaryButton>}
       />
       {error && (

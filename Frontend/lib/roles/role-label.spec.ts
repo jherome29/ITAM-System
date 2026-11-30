@@ -13,7 +13,7 @@ describe('backendRoleLabel', () => {
     expect(backendRoleLabel('supervisor')).toBe('Approving Officer');
     expect(backendRoleLabel('asset_custodian')).toBe('Asset Custodian');
     expect(backendRoleLabel('management')).toBe('Management');
-    expect(backendRoleLabel('system_admin')).toBe('Master Admin');
+    expect(backendRoleLabel('system_admin')).toBe('System Admin');
   });
 
   it('names a legacy value as what it was', () => {

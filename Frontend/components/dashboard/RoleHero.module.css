@@ -197,7 +197,7 @@
   .button { justify-content: flex-start; }
 }
 
-/* A dense workspace (Master Admin) keeps the artwork but gives the page back its height. */
+/* A dense workspace (System Admin) keeps the artwork but gives the page back its height. */
 .compact {
   min-height: 156px;
   padding-block: 20px;

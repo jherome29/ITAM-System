@@ -10,11 +10,11 @@ type Decisions = AdminDashboardStats['decisions'];
 
 const plural = (n: number) => (n === 1 ? '' : 's');
 
-// The three Master Admin screens where the administrator decides what a custodian filed for themselves.
+// The three System Admin screens where the administrator decides what a custodian filed for themselves.
 const QUEUES: Array<{ key: keyof Decisions; href: string }> = [
-  { key: 'returnsIncidents', href: '/master-admin/returns-incidents' },
-  { key: 'repairs', href: '/master-admin/repairs' },
-  { key: 'requisitions', href: '/master-admin/fulfillment' },
+  { key: 'returnsIncidents', href: '/system-admin/returns-incidents' },
+  { key: 'repairs', href: '/system-admin/repairs' },
+  { key: 'requisitions', href: '/system-admin/fulfillment' },
 ];
 
 export function decisionTotal(d: Decisions): number {
@@ -76,7 +76,7 @@ export function buildAttention(stats: AdminDashboardStats, health: HealthStatus 
     });
   }
   if (stats.users.locked > 0) {
-    items.push({ tone: 'amber', text: `${stats.users.locked} account${plural(stats.users.locked)} locked out of sign-in.`, href: '/master-admin/users' });
+    items.push({ tone: 'amber', text: `${stats.users.locked} account${plural(stats.users.locked)} locked out of sign-in.`, href: '/system-admin/users' });
   }
   // Information only: approving is the Approving Officer's job, so the administrator has no screen for it.
   if (stats.requisitions.slaBreached > 0) {
@@ -86,7 +86,7 @@ export function buildAttention(stats: AdminDashboardStats, health: HealthStatus 
     items.push({ tone: 'amber', text: `${stats.assets.lowStock} supply line${plural(stats.assets.lowStock)} at or below reorder level.` });
   }
   if (stats.audit.failedLoginsToday >= 10) {
-    items.push({ tone: 'amber', text: `${stats.audit.failedLoginsToday} failed login attempts recorded today.`, href: '/master-admin/audit' });
+    items.push({ tone: 'amber', text: `${stats.audit.failedLoginsToday} failed login attempts recorded today.`, href: '/system-admin/audit' });
   }
   return items;
 }

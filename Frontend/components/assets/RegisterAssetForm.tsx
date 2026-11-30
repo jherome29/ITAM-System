@@ -238,7 +238,6 @@ export function RegisterAssetForm({
           </button>
           <PageHeader
             title={isSupplies ? "Record New Stock" : isFixed ? "Register Fixed Asset" : isIT ? "Register IT Asset" : "Register New Asset"}
-            detail={isSupplies ? "Enter the supply details and opening stock quantity." : "Complete the required fields to register the asset."}
           />
         </>
       )}

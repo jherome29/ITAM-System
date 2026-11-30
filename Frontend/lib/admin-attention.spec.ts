@@ -3,7 +3,7 @@ import { attentionPanelState } from './admin-attention';
 
 // The admin dashboard's "Items needing attention" panel built its list from the
 // statistics, and an empty list meant "all clear". When the statistics call
-// failed (an employee opening /master-admin, an unreachable API) the list was
+// failed (an employee opening /system-admin, an unreachable API) the list was
 // empty for the wrong reason, and the page showed a red "could not load" error
 // directly above a green "No administrative items need attention right now."
 describe('attentionPanelState', () => {

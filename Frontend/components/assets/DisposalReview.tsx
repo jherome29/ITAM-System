@@ -47,7 +47,6 @@ export function DisposalReview({ eyebrow, assetBasePath }: Readonly<{ eyebrow: s
       <AdminPageHeader
         eyebrow={eyebrow}
         title="Disposal Review"
-        detail="Assets flagged for disposal. A lost or stolen item stays on its holder's accountability record until COA grants relief; open an asset to read its history and the justification."
       />
       {loadError && <Notice tone="red">{loadError}</Notice>}
       <div className="grid gap-3 sm:grid-cols-3">

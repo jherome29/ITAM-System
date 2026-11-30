@@ -1,11 +1,10 @@
-import { AdminWorkspace } from '@/components/admin/AdminWorkspace';
-
-export default async function MasterAdminPage({
-  params,
-  searchParams,
-}: Readonly<{ params: Promise<{ slug?: string[] }>; searchParams: Promise<{ open?: string | string[] }> }>) {
+import { redirect } from 'next/navigation';
+export default async function LegacyMasterAdminPage({ params, searchParams }: Readonly<{
+  params: Promise<{ slug?: string[] }>;
+  searchParams: Promise<{ open?: string | string[] }>;
+}>) {
   const { slug } = await params;
+  const segments = slug?.length ? [...slug] : ['dashboard'];
   const { open } = await searchParams;
-  const segment = slug?.[0] ?? 'dashboard';
-  return <AdminWorkspace slug={segment} openId={typeof open === 'string' ? open : undefined} />;
+  redirect('/system-admin/' + segments.map(encodeURIComponent).join('/') + (typeof open === 'string' ? `?open=${encodeURIComponent(open)}` : ''));
 }

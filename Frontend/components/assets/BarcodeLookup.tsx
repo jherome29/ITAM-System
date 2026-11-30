@@ -80,7 +80,7 @@ export function BarcodeLookup({ detailBasePath, eyebrow }: Readonly<{ detailBase
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={eyebrow} title="Barcode Scanner" detail="Scan a barcode or type its number to open the asset record." />
+      <PageHeader eyebrow={eyebrow} title="Barcode Scanner" />
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         <section aria-label="Scan" className={`${surfaceClass} space-y-5 p-5 sm:p-6`}>

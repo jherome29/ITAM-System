@@ -26,14 +26,12 @@ export interface RoleHeroAction {
 export function RoleHero({
   eyebrow,
   title,
-  detail,
   actions = [],
   meta,
   compact = false,
 }: Readonly<{
   eyebrow: string;
   title: string;
-  detail?: string;
   actions?: RoleHeroAction[];
   meta?: ReactNode;
   compact?: boolean;
@@ -91,7 +89,7 @@ export function RoleHero({
 
       <div className={hero.content}>
         <div className={hero.heading}>
-          <PageHeader inverse eyebrow={eyebrow} title={title} detail={detail} />
+          <PageHeader inverse eyebrow={eyebrow} title={title} />
         </div>
         {actions.length > 0 && (
           <nav aria-label="Quick actions" className={hero.actions}>

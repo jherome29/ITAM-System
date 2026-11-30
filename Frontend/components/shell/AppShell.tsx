@@ -29,7 +29,7 @@ export function AppShell({ role, children }: Readonly<{ role: ProposedUserRole; 
   // (SECURITY.md Â§10.3), not the real security boundary.
   //
   // Two checks: signed out â†’ /login; signed in but on another role's workspace
-  // (an employee typing /master-admin/...) â†’ their own home, rendering nothing
+  // (an employee typing /system-admin/...) â†’ their own home, rendering nothing
   // meanwhile so the foreign sidebar and buttons never flash.
   const { isLoading, user } = useAuth();
   const router = useRouter();

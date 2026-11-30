@@ -2,7 +2,7 @@ export enum ProposedUserRole {
   EMPLOYEE = 'employee',
   APPROVING_OFFICER = 'approving_officer',
   ASSET_CUSTODIAN = 'asset_custodian',
-  MASTER_ADMIN = 'master_admin',
+  SYSTEM_ADMIN = 'system_admin',
   MANAGEMENT_AUDIT_VIEWER = 'management_audit_viewer',
 }
 
@@ -10,7 +10,7 @@ export const proposedRoleLabels: Record<ProposedUserRole, string> = {
   [ProposedUserRole.EMPLOYEE]: 'Employee',
   [ProposedUserRole.APPROVING_OFFICER]: 'Approving Officer',
   [ProposedUserRole.ASSET_CUSTODIAN]: 'Asset Custodian',
-  [ProposedUserRole.MASTER_ADMIN]: 'Master Administrator',
+  [ProposedUserRole.SYSTEM_ADMIN]: 'System Administrator',
   [ProposedUserRole.MANAGEMENT_AUDIT_VIEWER]: 'Management & Audit Viewer',
 };
 
@@ -27,14 +27,14 @@ export const workspaceLabels: Record<ProposedUserRole, string> = {
  */
 export const roleDisplayLabels: Record<ProposedUserRole, string> = {
   ...workspaceLabels,
-  [ProposedUserRole.MASTER_ADMIN]: 'Master Admin',
+  [ProposedUserRole.SYSTEM_ADMIN]: 'System Admin',
 };
 
 export const roleHomePaths: Record<ProposedUserRole, string> = {
   [ProposedUserRole.EMPLOYEE]: '/employee/dashboard',
   [ProposedUserRole.APPROVING_OFFICER]: '/approving-officer/dashboard',
   [ProposedUserRole.ASSET_CUSTODIAN]: '/asset-custodian/dashboard',
-  [ProposedUserRole.MASTER_ADMIN]: '/master-admin/dashboard',
+  [ProposedUserRole.SYSTEM_ADMIN]: '/system-admin/dashboard',
   [ProposedUserRole.MANAGEMENT_AUDIT_VIEWER]: '/management-audit/dashboard',
 };
 
@@ -42,7 +42,6 @@ export const roleRouteSegments: Record<ProposedUserRole, string> = {
   [ProposedUserRole.EMPLOYEE]: 'employee',
   [ProposedUserRole.APPROVING_OFFICER]: 'approving-officer',
   [ProposedUserRole.ASSET_CUSTODIAN]: 'asset-custodian',
-  [ProposedUserRole.MASTER_ADMIN]: 'master-admin',
+  [ProposedUserRole.SYSTEM_ADMIN]: 'system-admin',
   [ProposedUserRole.MANAGEMENT_AUDIT_VIEWER]: 'management-audit',
 };
-

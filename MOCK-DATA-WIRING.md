@@ -26,14 +26,14 @@ behind it can never show a made-up one.
 | Approval Queue | Approving Officer | `GET /v1/requisitions`, `…/approve`, `…/reject` |
 | My Requisitions | Approving Officer, **Asset Custodian** (the Employee has its own pages) | `GET /v1/requisitions/mine`, `POST /v1/requisitions` |
 | Requisition Fulfillment | Asset Custodian | `GET /v1/requisitions` (their own requisitions are excluded), `…/fulfill`, `…/hold` |
-| Requisition Fulfilment (fallback) | **Master Admin** | `GET /v1/requisitions/fulfilment-fallback` (only requisitions a custodian filed themselves), `…/fulfill`, `…/hold` |
+| Requisition Fulfilment (fallback) | **System Admin** | `GET /v1/requisitions/fulfilment-fallback` (only requisitions a custodian filed themselves), `…/fulfill`, `…/hold` |
 | Custody & Issuance | Asset Custodian | `GET /v1/assets` (carries who holds each asset), `PATCH …/lifecycle` |
 | Disposal Recommendations | Asset Custodian | `GET /v1/assets?status=available`, `PATCH …/lifecycle` |
 
 Everything else is its own component calling the API directly (dashboards, asset registry,
 returns & incidents, maintenance & repair, replacement validation, disposal review,
-physical-inventory count sheet, reports, forms archive, notifications, Master Admin,
-and Management's Audit Log — the same append-only viewer the Master Admin uses).
+physical-inventory count sheet, reports, forms archive, notifications, System Admin,
+and Management's Audit Log — the same append-only viewer the System Admin uses).
 
 ## Not built (so not offered)
 

@@ -2,8 +2,8 @@
 
 import { ProposedUserRole, roleDisplayLabels } from '@/lib/roles/proposed-roles';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { Activity, AlertTriangle, ArrowRight, Boxes, CheckCircle2, ClipboardCheck, FileClock, Server, Settings, Users } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Activity, AlertTriangle, ArrowRight, Boxes, CheckCircle2, ChevronRight, ClipboardCheck, FileClock, Server, Settings, Users } from 'lucide-react';
 import { adminApi, type AdminDashboardStats } from '@/lib/api/admin';
 import { healthApi, type HealthStatus } from '@/lib/api/health';
 import { systemConfigApi, type SystemConfig } from '@/lib/api/systemConfig';
@@ -32,9 +32,9 @@ function formatUptime(seconds: number): string {
 }
 
 const SWEEP_TRIGGER_LABEL: Record<WatcherSweep['trigger'], string> = {
-  'hourly-cron': 'hourly cron',
-  'daily-cron': 'daily cron',
-  manual: 'manual run',
+  'hourly-cron': 'automatic hourly check',
+  'daily-cron': 'automatic daily check',
+  manual: 'run by you just now',
 };
 
 // The scheduler holds this in memory per instance, so "no sweep recorded yet"
@@ -82,6 +82,28 @@ function WatcherRows({ status, stats }: Readonly<{ status: WatcherStatus | null;
         );
       })}
     </ul>
+  );
+}
+
+// A named, closed-by-default sub-section of a panel: a chevron-and-title summary line
+// that expands to its content. Native <details>/<summary> - no JS state, keyboard and
+// screen-reader operable for free. `trailing` is a short glance value shown even while
+// closed (so collapsing a section never hides whether it needs attention).
+function CollapsibleSection({ title, trailing, action, children }: Readonly<{ title: string; trailing?: ReactNode; action?: ReactNode; children: ReactNode }>) {
+  return (
+    <details className="group py-3">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+        <span className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+          <ChevronRight className="size-4 flex-none text-slate-500 transition-transform group-open:rotate-90" aria-hidden="true" />
+          {title}
+        </span>
+        <span className="flex items-center gap-3">
+          {trailing && <span className="text-xs text-slate-500">{trailing}</span>}
+          {action && <span onClick={(e) => e.stopPropagation()}>{action}</span>}
+        </span>
+      </summary>
+      <div className="mt-3 pl-6">{children}</div>
+    </details>
   );
 }
 
@@ -157,7 +179,7 @@ export function AdminDashboard() {
     return () => { cancelled = true; };
   }, []);
 
-  const platformValue = health ? (health.db ? 'Operational' : 'Degraded') : 'Unknown';
+  const platformValue = health ? (health.db ? 'Running normally' : 'Problem detected') : 'Checking…';
   const platformTone: AdminTone = health ? (health.db ? 'green' : 'red') : 'slate';
   const attention = stats ? buildAttention(stats, health) : [];
   const panel = attentionPanelState(loading, stats !== null, attention.length);
@@ -168,13 +190,12 @@ export function AdminDashboard() {
     <div className="@container flex min-w-0 flex-col gap-5">
       <RoleHero
         compact
-        eyebrow={roleDisplayLabels[ProposedUserRole.MASTER_ADMIN]}
+        eyebrow={roleDisplayLabels[ProposedUserRole.SYSTEM_ADMIN]}
         title="Administration Overview"
-        detail="Live account, requisition, asset, and platform figures — every number below is read straight from the system of record."
         actions={[
-          { href: '/master-admin/users', label: 'Users & accounts', icon: Users, primary: true },
-          { href: '/master-admin/audit', label: 'Audit log', icon: FileClock },
-          { href: '/master-admin/configuration', label: 'System settings', icon: Settings },
+          { href: '/system-admin/users', label: 'Users & accounts', icon: Users, primary: true },
+          { href: '/system-admin/audit', label: 'Audit log', icon: FileClock },
+          { href: '/system-admin/configuration', label: 'System settings', icon: Settings },
         ]}
         meta={stats ? `Updated ${formatTime(stats.generatedAt)}` : undefined}
       />
@@ -236,9 +257,9 @@ export function AdminDashboard() {
         />
         <MetricCard
           className={DASHBOARD_CARD}
-          label="Platform"
+          label="System status"
           value={platformValue}
-          detail={health ? `Backend up ${formatUptime(health.uptime)}` : 'Health probe pending'}
+          detail={health ? `Running for ${formatUptime(health.uptime)}` : 'Checking system health…'}
           tone={platformTone}
           icon={Server}
         />
@@ -265,14 +286,14 @@ export function AdminDashboard() {
           </div>
         </Panel>
 
-        <Panel className={DASHBOARD_CARD} icon={Activity} title="Operational pulse" detail="Cross-system KPIs (shared with Management)">
+        <Panel className={DASHBOARD_CARD} icon={Activity} title="Performance Summary" detail="System-wide performance numbers (shared with Management)">
           <div className="divide-y divide-slate-100 px-4">
             {kpi ? (
               [
                 ['Record completeness', `${kpi.recordCompleteness}%`],
-                ['Avg. approval time', formatApprovalTime(kpi.avgApprovalHours)],
-                ['SLA compliance', `${kpi.slaComplianceRate}%`],
-                ['Fulfilled this month', String(kpi.fulfilledThisMonth)],
+                ['Average time to approve', formatApprovalTime(kpi.avgApprovalHours)],
+                ['Approvals within 24-hour target', `${kpi.slaComplianceRate}%`],
+                ['Requisitions fulfilled this month', String(kpi.fulfilledThisMonth)],
               ].map(([label, value]) => (
                 <div key={label} className="flex items-center justify-between py-3">
                   <span className="text-sm text-slate-600">{label}</span>
@@ -290,50 +311,61 @@ export function AdminDashboard() {
         <Panel
           className={DASHBOARD_CARD}
           icon={Server}
-          title="Platform health"
-          detail="Probe result and the runtime configuration in effect"
-          action={<Link href="/master-admin/configuration" className={DASHBOARD_ACTION}>Edit settings <ArrowRight className="size-4" aria-hidden="true" /></Link>}
+          title="System Health"
+          detail="Server status, automatic checks and configuration"
         >
           <div className="divide-y divide-slate-100 px-4">
-            {([
-              { label: 'Backend API', value: health?.reachable ? 'Responding' : 'Unreachable', tone: health?.reachable ? 'green' : 'red' },
-              { label: 'Database', value: health?.db ? 'Connected' : 'Unreachable', tone: health?.db ? 'green' : 'red' },
-            ] as Array<{ label: string; value: string; tone: AdminTone }>).map((row) => (
-              <div key={row.label} className="flex items-center justify-between py-3">
-                <span className="text-sm font-semibold text-slate-900">{row.label}</span>
-                <StatusChip status={row.value} tone={row.tone} />
-              </div>
-            ))}
-            <div className="flex items-center justify-between py-3">
-              <span className="text-sm text-slate-600">Backend uptime</span>
-              <span className="text-sm font-bold text-slate-900">{health ? formatUptime(health.uptime) : '—'}</span>
-            </div>
-            <div className="space-y-2 py-3">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-sm text-slate-600">Background watchers</span>
-                <span className="text-right text-sm font-semibold text-slate-900">{formatSweep(sweep)}</span>
-              </div>
-              <WatcherRows status={watcherStatus} stats={stats} />
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-xs text-slate-500">Each row is that watcher&apos;s last run since the backend started.</span>
-                <button type="button" onClick={() => void runChecks()} disabled={runningChecks} className="shrink-0 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-bold text-blue-700 hover:bg-blue-50 disabled:opacity-50">
-                  {runningChecks ? 'Running…' : 'Run checks now'}
-                </button>
-              </div>
-              {checksError && <p className="text-xs font-semibold text-red-700">{checksError}</p>}
-            </div>
-            {config && (
-              <>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-2 py-3 text-xs text-slate-600">
-                  <div className="flex justify-between gap-2"><span>Approval SLA</span><span className="font-semibold text-slate-800">{config.slaApprovalHours} h</span></div>
-                  <div className="flex justify-between gap-2"><span>Default reorder level</span><span className="font-semibold text-slate-800">{config.defaultReorderLevel}</span></div>
-                  <div className="flex justify-between gap-2"><span>Max login attempts</span><span className="font-semibold text-slate-800">{config.maxLoginAttempts}</span></div>
-                  <div className="flex justify-between gap-2"><span>Useful life P/S/I</span><span className="font-semibold text-slate-800">{config.usefulLifeYears.PPE}/{config.usefulLifeYears.SEP}/{config.usefulLifeYears.IES} yr</span></div>
-                  <div className="flex justify-between gap-2"><span>Repeat-repair limit</span><span className="font-semibold text-slate-800">{config.repeatRepairLimit} / 12 mo</span></div>
+            <div className="py-3">
+              <p className="mb-2 text-sm font-semibold text-slate-900">Server Status</p>
+              <div className="space-y-2">
+                {([
+                  { label: 'Application server', value: health?.reachable ? 'Working' : 'Not responding', tone: health?.reachable ? 'green' : 'red' },
+                  { label: 'Database', value: health?.db ? 'Connected' : 'Not responding', tone: health?.db ? 'green' : 'red' },
+                ] as Array<{ label: string; value: string; tone: AdminTone }>).map((row) => (
+                  <div key={row.label} className="flex items-center justify-between">
+                    <span className="text-sm text-slate-700">{row.label}</span>
+                    <StatusChip status={row.value} tone={row.tone} />
+                  </div>
+                ))}
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-slate-700">Running for</span>
+                  <span className="text-sm font-bold text-slate-900">{health ? formatUptime(health.uptime) : '—'}</span>
                 </div>
-                <p className="pb-3 text-xs text-slate-500">Runtime config last changed {latestConfigChange(config.meta)}</p>
-              </>
-            )}
+              </div>
+            </div>
+
+            <CollapsibleSection title="Automatic Checks" trailing={formatSweep(sweep)}>
+              <div className="space-y-2">
+                <WatcherRows status={watcherStatus} stats={stats} />
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-xs text-slate-500">Each row is that check&apos;s last run since the system last restarted.</span>
+                  <button type="button" onClick={() => void runChecks()} disabled={runningChecks} className="shrink-0 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-bold text-blue-700 hover:bg-blue-50 disabled:opacity-50">
+                    {runningChecks ? 'Running…' : 'Run checks now'}
+                  </button>
+                </div>
+                {checksError && <p className="text-xs font-semibold text-red-700">{checksError}</p>}
+              </div>
+            </CollapsibleSection>
+
+            <CollapsibleSection
+              title="System Configuration"
+              action={<Link href="/system-admin/configuration" className={DASHBOARD_ACTION}>Edit settings <ArrowRight className="size-4" aria-hidden="true" /></Link>}
+            >
+              {config ? (
+                <>
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-slate-600">
+                    <div className="flex justify-between gap-2"><span>Approval SLA</span><span className="font-semibold text-slate-800">{config.slaApprovalHours} h</span></div>
+                    <div className="flex justify-between gap-2"><span>Default reorder level</span><span className="font-semibold text-slate-800">{config.defaultReorderLevel}</span></div>
+                    <div className="flex justify-between gap-2"><span>Max login attempts</span><span className="font-semibold text-slate-800">{config.maxLoginAttempts}</span></div>
+                    <div className="flex justify-between gap-2"><span>Useful life PPE/SEP/IES</span><span className="font-semibold text-slate-800">{config.usefulLifeYears.PPE}/{config.usefulLifeYears.SEP}/{config.usefulLifeYears.IES} yr</span></div>
+                    <div className="flex justify-between gap-2"><span>Repeat-repair limit</span><span className="font-semibold text-slate-800">{config.repeatRepairLimit} / 12 mo</span></div>
+                  </div>
+                  <p className="mt-2 text-xs text-slate-500">Runtime config last changed {latestConfigChange(config.meta)}</p>
+                </>
+              ) : (
+                <p className="text-xs text-slate-500">Loading configuration…</p>
+              )}
+            </CollapsibleSection>
           </div>
         </Panel>
 
@@ -342,7 +374,7 @@ export function AdminDashboard() {
           icon={FileClock}
           title="Recent audit activity"
           detail="Latest entries from the append-only audit trail"
-          action={<Link href="/master-admin/audit" className={DASHBOARD_ACTION}>Open audit log <ArrowRight className="size-4" aria-hidden="true" /></Link>}
+          action={<Link href="/system-admin/audit" className={DASHBOARD_ACTION}>Open audit log <ArrowRight className="size-4" aria-hidden="true" /></Link>}
         >
           <div className="divide-y divide-slate-100 px-4">
             {recentLogs.length === 0 ? (

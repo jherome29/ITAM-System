@@ -37,7 +37,7 @@ frontend contains no sample data, see below.)
 - **Segregation of duties** — a requisition is never routed to or decided by its
   own requester, and a custodian (IT or Property) **never fulfils or holds their
   own**: it is hidden from their queue and refused with a 403. Another custodian
-  does, or, for exactly those, the System Administrator (Master Admin →
+  does, or, for exactly those, the System Administrator (System Admin →
   Requisition Fulfilment).
 - **Request type is derived, never picked** — `supply` for an IES item, `new`
   otherwise, `replacement` only from My Assigned Assets; a `repair` requisition is
@@ -96,7 +96,7 @@ frontend contains no sample data, see below.)
 
 **Maintenance & Repair** (schemas 013–014)
 - One repair record per stay `under_repair`, whichever screen sent it. Queue for
-  the Asset Custodian (and Master Admin → Escalations →
+  the Asset Custodian (and System Admin → Escalations →
   Repairs). Outcome repaired (back to holder or stock) / not repairable (flagged
   for disposal). A **loaner unit** can be lent while it is away. Condition follows
   the lifecycle. Repair History on the asset page and as a PDF/Excel report.
@@ -203,7 +203,7 @@ editable at runtime (System Admin only, audited, with "last changed … by …")
 Procurement / supplier management · financial accounting / payroll / depreciation ·
 external gov integrations (PhilGEPS, COA eNGAS) · HR management · native mobile app ·
 actual disposal execution (manual COA process) · alternate-of-the-alternate chains ·
-Master Admin governance tooling — access reviews, org-unit registry, approval-route
+System Admin governance tooling — access reviews, org-unit registry, approval-route
 config UI, custodian-coverage report, reference/master-data CRUD, system health & jobs
 console, security-policy toggles (cut 2026-09-09; roles are code-defined, config lives
 in System Settings, audit lives in the Audit Log).

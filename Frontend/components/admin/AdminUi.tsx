@@ -14,17 +14,15 @@ import { Chip } from '@/components/ui/Chip';
 export type AdminTone = Exclude<Tone, 'orange'>;
 
 export function AdminPageHeader({
-  eyebrow = 'Master Administrator',
+  eyebrow = 'System Administrator',
   title,
-  detail,
   action,
 }: Readonly<{
   eyebrow?: string;
   title: string;
-  detail: string;
   action?: ReactNode;
 }>) {
-  return <PageHeader eyebrow={eyebrow} title={title} detail={detail} action={action} />;
+  return <PageHeader eyebrow={eyebrow} title={title} action={action} />;
 }
 
 interface ButtonProps {

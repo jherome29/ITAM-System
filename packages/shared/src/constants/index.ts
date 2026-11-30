@@ -35,7 +35,7 @@ export const SLA_APPROVAL_HOURS = 24;
  * Default for the `entity_name` system-config value: the agency name printed in
  * the header of every official form. The Fund Cluster has no default on purpose -
  * it is CICC's own accounting code, so a form prints a fill-in line until the
- * Master Administrator sets it.
+ * System Administrator sets it.
  */
 export const FORM_ENTITY_NAME = 'CYBERCRIME INVESTIGATION AND COORDINATING CENTER';
 

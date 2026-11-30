@@ -62,7 +62,7 @@ properly, see `RUN-LOCAL.md` §11. Update this file at the end of every session.
       these docs: both screens now redirect into Fulfillment / Disposal (2026-11-26, "retire
       redundant navigation"), which don't show held items that qualify for replacement with no
       open request yet. The backend endpoint and `ReplacementReview.tsx` both still exist, just
-      unreachable. Restore a screen (maybe on Master Admin or Management, who never had one
+      unreachable. Restore a screen (maybe on System Admin or Management, who never had one
       either), or confirm the loss is acceptable.
 - [x] **Tighten `ASSIGNABLE_USER_ROLES`**: done 2026-11-29. `it_personnel` and `property_custodian`
       can no longer be assigned through the API (`RETIRED_USER_ROLES`), same as `property_officer`.
