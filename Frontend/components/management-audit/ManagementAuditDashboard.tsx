@@ -69,7 +69,6 @@ export function ManagementAuditDashboard() {
     <div className="@container flex min-w-0 flex-col gap-4">
       <RoleDashboardHeader
         eyebrow={roleDisplayLabels[ProposedUserRole.MANAGEMENT_AUDIT_VIEWER]}
-        detail="Asset and requisition status across the organization. Read-only."
         actions={[
           { href: '/management-audit/asset-reports', label: 'Asset reports', icon: FileBarChart, primary: true },
           { href: '/management-audit/requisition-reports', label: 'Requisition reports', icon: ClipboardList },

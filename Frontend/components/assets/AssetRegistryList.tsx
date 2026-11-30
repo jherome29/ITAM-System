@@ -258,7 +258,6 @@ export function AssetRegistryList({
       <PageHeader
         eyebrow="Asset Custodian"
         title={title}
-        detail={archived ? 'Browse records with a completed disposal.' : registryDescription(assetType)}
         action={!archived &&
           <div className="flex flex-wrap gap-2">
             <Link href={scanPath(basePath)} className={buttonClass({ variant: "secondary" })}>

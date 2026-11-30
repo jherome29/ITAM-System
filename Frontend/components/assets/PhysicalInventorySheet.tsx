@@ -43,7 +43,6 @@ export function PhysicalInventorySheet({ eyebrow, formsPath }: Readonly<{ eyebro
       <AdminPageHeader
         eyebrow={eyebrow}
         title="Physical Inventory"
-        detail="What the system expects to find at each location. Count against this sheet, then generate the official count report from Reports & Forms."
         action={<Link href={formsPath} className={buttonClass()}>Open Reports &amp; Forms</Link>}
       />
       {loadError && <Notice tone="red">{loadError}</Notice>}

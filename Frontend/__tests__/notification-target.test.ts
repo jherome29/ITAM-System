@@ -24,7 +24,7 @@ describe('notificationTarget', () => {
   it('links asset alerts to the asset page for custodians only', () => {
     const lowStock = { alertType: 'low_stock', relatedRecordId: REQ, relatedRecordType: 'asset' };
     expect(notificationTarget('/property-custodian', lowStock)).toBe(`/property-custodian/assets/${REQ}`);
-    expect(notificationTarget('/master-admin', lowStock)).toBeNull();
+    expect(notificationTarget('/system-admin', lowStock)).toBeNull();
   });
 
   it('routes Returns & Incidents alerts to the holder list or the custodian queue', () => {
@@ -33,7 +33,7 @@ describe('notificationTarget', () => {
     expect(notificationTarget('/employee', ar('asset_request_update'))).toBe(`/employee/returns-incidents?open=${REQ}`);
     expect(notificationTarget('/it-asset-custodian', ar('asset_request'))).toBe(`/it-asset-custodian/returns-incidents?open=${REQ}`);
     expect(notificationTarget('/property-custodian', ar('asset_request'))).toBe(`/property-custodian/returns-incidents?open=${REQ}`);
-    expect(notificationTarget('/master-admin', ar('asset_request'))).toBe(`/master-admin/returns-incidents?open=${REQ}`);
+    expect(notificationTarget('/system-admin', ar('asset_request'))).toBe(`/system-admin/returns-incidents?open=${REQ}`);
     expect(notificationTarget('/approving-officer', ar('asset_request'))).toBeNull();
   });
 
@@ -41,7 +41,7 @@ describe('notificationTarget', () => {
     const ar = (alertType: string) => ({ alertType, relatedRecordId: REQ, relatedRecordType: 'asset_request' });
     expect(notificationTarget('/approving-officer', ar('asset_request_update'))).toBe(`/approving-officer/assigned-assets?open=${REQ}`);
     expect(notificationTarget('/it-asset-custodian', ar('asset_request_update'))).toBe(`/it-asset-custodian/assigned-assets?open=${REQ}`);
-    expect(notificationTarget('/master-admin', ar('asset_request_update'))).toBe(`/master-admin/assigned-assets?open=${REQ}`);
+    expect(notificationTarget('/system-admin', ar('asset_request_update'))).toBe(`/system-admin/assigned-assets?open=${REQ}`);
     expect(notificationTarget('/supervisor', ar('asset_request_update'))).toBeNull();
   });
 

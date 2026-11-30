@@ -168,16 +168,12 @@ export function AssetRequestQueue({ eyebrow, openId, adminFallback = false, pend
   if (loading) return <LoadingSkeleton rows={8} />;
 
   const actions = selected?.canAct ? (pendingReturns && isOpen(selected) ? ['complete'] : custodianActions(selected.status)) : [];
-  const awaitingCount = rows.filter((r) => isOpen(r) && r.canAct).length;
 
   return (
     <div className="space-y-5">
       <AdminPageHeader
         eyebrow={eyebrow}
         title={pendingReturns ? 'Pending Returns' : 'Returns & Incidents'}
-        detail={pendingReturns ? 'Inspect the asset when the holder hands it back, then confirm receipt.' : adminFallback
-          ? `Custodians cannot decide their own return, repair or incident requests, so those escalate here. ${awaitingCount} awaiting your decision; the rest are read-only.`
-          : 'Return, repair, damage, loss and theft requests from asset holders. Approve to schedule the hand-over, then mark the item received.'}
       />
       {loadError && <Notice tone="red">{loadError}</Notice>}
       <SearchToolbar value={search} onChange={setSearch} filters={pendingReturns ? [] : undefined} filterValue={filter} filterOptions={FILTERS} onFilterChange={setFilter} />

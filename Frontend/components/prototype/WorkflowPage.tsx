@@ -61,13 +61,12 @@ function compareIssuedDates(a: Row, b: Row, sort: string) {
   return sort === 'issuedNewest' ? bDate - aDate : aDate - bDate;
 }
 
-type PageCopy = { title: string; detail: string; action?: string };
+type PageCopy = { title: string; action?: string };
 
 // The System Administrator's version of Requisition Fulfillment: only what a
 // custodian filed themselves, which segregation of duties keeps out of their queue.
 const ADMIN_FULFILMENT_COPY: PageCopy = {
   title: 'Requisition Fulfillment (fallback)',
-  detail: 'Requisitions filed by the custodian who would fulfill them. They cannot fulfill their own, so you do - fulfill it, or put it on hold when the item is unavailable. Each action is saved and recorded in the audit trail.',
 };
 
 // The pages this component serves - exactly the ones lib/workflow/live-pages.ts lets
@@ -75,24 +74,19 @@ const ADMIN_FULFILMENT_COPY: PageCopy = {
 const pageCopy: Record<string, PageCopy> = {
   requisitions: {
     title: 'My Requisitions',
-    detail: 'Track the status, timeline and documents of the requisitions you have submitted.',
     action: 'Create Requisition',
   },
   approvals: {
     title: 'Approval Queue',
-    detail: 'Review the requests routed to you and approve or reject them. Each decision is saved and recorded in the audit trail.',
   },
   fulfillment: {
     title: 'Requisition Fulfillment',
-    detail: 'Fulfill approved requests, or put them on hold when the item is unavailable. Each action is saved and recorded in the audit trail.',
   },
   custody: {
     title: 'Custody & Issuance',
-    detail: 'See who holds each asset, then issue it, transfer it or take it back. Every change is saved and recorded in the audit trail. Supplies are not listed here — they are issued from stock through Requisition Fulfillment.',
   },
   disposal: {
     title: 'Disposal Recommendations',
-    detail: 'Review unserviceable assets flagged for disposal. Record completion after the approved disposal takes place.',
   },
 };
 
@@ -118,10 +112,10 @@ function requisitionApiToRow(request: Requisition): Row {
 export function WorkflowPage({ role, slug, openId }: Readonly<{ role: ProposedUserRole; slug: string; openId?: string }>) {
   const { user: currentUser } = useAuth();
   const normalizedSlug = normalizeWorkflowSlug(slug);
-  const isAdminFulfilment = role === ProposedUserRole.MASTER_ADMIN && normalizedSlug === 'fulfillment';
+  const isAdminFulfilment = role === ProposedUserRole.SYSTEM_ADMIN && normalizedSlug === 'fulfillment';
   const content = isAdminFulfilment
     ? ADMIN_FULFILMENT_COPY
-    : (pageCopy[normalizedSlug] ?? { title: 'Workspace', detail: '' });
+    : (pageCopy[normalizedSlug] ?? { title: 'Workspace' });
   const isCustodian = role === ProposedUserRole.ASSET_CUSTODIAN;
   const isApprovalsPage = role === ProposedUserRole.APPROVING_OFFICER && normalizedSlug === 'approvals';
   const isFulfillmentPage = (isCustodian || isAdminFulfilment) && normalizedSlug === 'fulfillment';
@@ -517,7 +511,6 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{ role: ProposedUs
       <PageHeader
         eyebrow={proposedRoleLabels[role]}
         title={content.title}
-        detail={content.detail}
         action={isMyRequisitions && content.action ? <PrimaryButton onClick={() => setCreatingRequisition(true)}>{content.action}</PrimaryButton> : undefined}
       />
 

@@ -62,7 +62,6 @@ export function ItAssetCustodianDashboard() {
     <div className="@container flex min-w-0 flex-col gap-4">
       <RoleDashboardHeader
         eyebrow={roleDisplayLabels[ProposedUserRole.ASSET_CUSTODIAN]}
-        detail="Fulfill approved requests, track custody, and keep the inventory accurate."
         actions={[
           { href: queuePath, label: 'Open fulfillment', icon: ListChecks, primary: true },
           { href: `${basePath}/qr-scanner`, label: 'Scan barcode', icon: ScanLine },

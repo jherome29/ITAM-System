@@ -24,15 +24,15 @@ cicc/
 │   │   ├── notifications/  ← In-system alerts
 │   │   ├── scheduler/      ← Cron watchers (SLA, nudges, overdue return / repair, low stock)
 │   │   ├── system-config/  ← Runtime-tunable settings
-│   │   ├── admin/          ← Master Admin dashboard statistics
+│   │   ├── admin/          ← System Admin dashboard statistics
 │   │   ├── audit/          ← Append-only audit trail (COA compliance)
 │   │   ├── reports/        ← PDF/Excel reports & the 18 COA forms
 │   │   └── health/         ← GET /api/health
 │   └── Dockerfile
 ├── Frontend/           ← Next.js 16 (React 19, TypeScript, App Router, Tailwind 4)
 │   ├── app/            ← One workspace per role: employee, approving-officer, asset-custodian,
-│   │                      master-admin, management-audit (it-asset-custodian/ and
-│   │                      property-custodian/ are just redirect shims into asset-custodian/ now)
+│   │                      system-admin, management-audit (it-asset-custodian/,
+│   │                      property-custodian/ and master-admin/ are just redirect shims now)
 │   └── Dockerfile
 ├── Database/           ← PostgreSQL schemas 001…018 and the dev seed
 ├── packages/

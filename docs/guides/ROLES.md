@@ -31,7 +31,7 @@
 | Employee (UAT demo account 4) | uat.employee4@cicc.gov.ph | Employee4@CICC2026! |
 | Employee (UAT demo account 5) | uat.employee5@cicc.gov.ph | Employee5@CICC2026! |
 
-> **UAT demo accounts (2026-10-17):** the five `uat.employee1`-`5` rows are Employee accounts created for the officers' testing on the Railway site (employee IDs `UAT-EMP-001` to `005`, Operations / Field Operations). Simple passwords in the same style as the others (`EmployeeN@CICC2026!`), demo accounts only: reset or delete them before any real deployment (Master Admin > Users).
+> **UAT demo accounts (2026-10-17):** the five `uat.employee1`-`5` rows are Employee accounts created for the officers' testing on the Railway site (employee IDs `UAT-EMP-001` to `005`, Operations / Field Operations). Simple passwords in the same style as the others (`EmployeeN@CICC2026!`), demo accounts only: reset or delete them before any real deployment (System Admin > Users).
 
 > **The last row is the approver for the Asset Custodian.** The account sits in the *Property and Supply Management* division (section *Property Custody Unit*; the retired Property Officer's section was *Property Governance*); requisitions route to the active Approving Officer of the requester's section, then their division, so this account (employee ID `CICC-SUP-002`, section *Property and Supply Approving Office*) receives theirs. Its own requisitions go to its alternate approver, `alt.supervisor@cicc.gov.ph` (`CICC-ALT01`). Created 2026-10-16 through `POST /api/v1/users` and verified with a live login. The `supervisor@cicc.gov.ph` account (Maria Santos, *Operations / Field Operations*) is unchanged and approves for that section only.
 
@@ -79,7 +79,7 @@ The first-level approver. Supervisors review and act on requisitions submitted b
 - Approve or reject requisitions (with comments)
 - View the approval history log
 - Submit their own requisitions (as a requester); these go to their designated alternate approver
-- Mark themselves unavailable (with an optional end date) and designate an alternate approver
+- Mark themselves unavailable (with an optional end date) and designate an alternate approver — its own **Settings** page (`/approving-officer/settings`), not the dashboard
 - Track the status of their own requests, and see/file requests for assets they hold
 - Browse the asset catalogue
 - Receive notifications (pending approvals, SLA breach alerts)
@@ -152,7 +152,7 @@ The custodian of **every asset type** — ICT, Fixed assets and Supplies (furnit
 ---
 
 ### System Administrator
-**Dashboard:** `/master-admin/dashboard`
+**Dashboard:** `/system-admin/dashboard` (`/master-admin/dashboard` redirects here — kept for old links/bookmarks)
 
 Full system access. Manages user accounts, roles, and system configuration. Also has access to the audit trail and can generate reports.
 
@@ -168,7 +168,7 @@ Full system access. Manages user accounts, roles, and system configuration. Also
 - Filter the user directory by role; open an account to see its recent activity (`GET /api/v1/audit/user/:userId`)
 - View the full immutable audit trail (all system actions; filter by action type and by date range; exportable)
 - Approve or reject requisitions
-- Fulfil or hold a requisition **filed by a custodian** (Master Admin → Requisition Fulfilment, `GET /api/v1/requisitions/fulfilment-fallback`) — a custodian may not fulfil their own, and this is the fallback when no other custodian can
+- Fulfil or hold a requisition **filed by a custodian** (System Admin → Requisition Fulfilment, `GET /api/v1/requisitions/fulfilment-fallback`) — a custodian may not fulfil their own, and this is the fallback when no other custodian can
 - View all inventory dashboards
 - Generate reports and official COA forms
 - Configure system settings (thresholds, SLA targets, approval routes)
@@ -260,9 +260,9 @@ Read-only oversight role. Management accesses dashboards and reports for monitor
 | Role | Pages |
 |---|---|
 | **Employee** | `/login`, `/employee/{dashboard, catalogue, requisitions, requisitions/new, requisitions/[id], assigned-assets, returns-incidents, notifications}` |
-| **Supervisor** (Approving Officer) | `/login`, `/approving-officer/{dashboard, approvals, approval-history, requisitions, assigned-assets, notifications}` |
+| **Supervisor** (Approving Officer) | `/login`, `/approving-officer/{dashboard, approvals, approval-history, requisitions, assigned-assets, notifications, settings}` |
 | **Asset Custodian** | `/login`, `/asset-custodian/{dashboard, it-inventory, fixed-assets, supplies, disposed-assets, assets/new, assets/[id], fulfillment, custody, qr-scanner, maintenance, physical-inventory, disposal, reports, management-reports, requisitions, assigned-assets, notifications}`, plus `returns-incidents` (reachable, not in the menu) |
-| **System Admin** (Master Administrator) | `/login`, `/master-admin/{dashboard, users, roles, configuration, audit, returns-incidents, repairs, fulfillment, assigned-assets, notifications}` |
+| **System Admin** (System Administrator) | `/login`, `/system-admin/{dashboard, users, roles, configuration, audit, returns-incidents, repairs, fulfillment, assigned-assets, notifications}` |
 | **Management** (Management & Audit Viewer) | `/login`, `/management-audit/{dashboard, asset-reports, requisition-reports, maintenance-disposal, physical-count, audit, forms, assigned-assets, notifications}` |
 
 Every role also has **My Assigned Assets** and **Notifications**. The menu for each role is `Frontend/lib/roles/role-navigation.ts`; an address with no screen behind it is a 404. `/it-asset-custodian/*` and `/property-custodian/*` still resolve (every address under either redirects into the matching `/asset-custodian/*` one), so an old bookmark keeps working.

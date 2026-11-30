@@ -53,13 +53,13 @@ describe('who can file a requisition, by menu', () => {
     expect(hrefsOf(ProposedUserRole.ASSET_CUSTODIAN)).toContain('/asset-custodian/requisitions');
   });
 
-  it('keeps Management and the Master Admin from filing', () => {
+  it('keeps Management and the System Admin from filing', () => {
     expect(hrefsOf(ProposedUserRole.MANAGEMENT_AUDIT_VIEWER)).not.toContain('/management-audit/requisitions');
-    expect(hrefsOf(ProposedUserRole.MASTER_ADMIN)).not.toContain('/master-admin/requisitions');
+    expect(hrefsOf(ProposedUserRole.SYSTEM_ADMIN)).not.toContain('/system-admin/requisitions');
   });
 
-  it('gives the Master Admin the fallback fulfilment screen', () => {
-    expect(hrefsOf(ProposedUserRole.MASTER_ADMIN)).toContain('/master-admin/fulfillment');
+  it('gives the System Admin the fallback fulfilment screen', () => {
+    expect(hrefsOf(ProposedUserRole.SYSTEM_ADMIN)).toContain('/system-admin/fulfillment');
   });
 });
 

@@ -4,7 +4,9 @@ import { AdminPageHeader } from '@/components/admin/AdminUi';
 import { PageHeader } from './PageHeader';
 
 // There were six page-title styles: brand-blue or near-black, 24 to 32px, with or
-// without an eyebrow and a line of help. One header now serves every page.
+// without an eyebrow. One header now serves every page. The help line under the
+// title was removed system-wide (2026-12-01) — explanatory prose read as too
+// informal for a government system; the record/record-list body carries the detail.
 
 describe('PageHeader', () => {
   it('is the page\'s one level-one heading', () => {
@@ -33,21 +35,26 @@ describe('PageHeader', () => {
     expect(html).not.toContain('[#');
   });
 
-  it('shows the workspace eyebrow and a line of help when given them', () => {
+  it('shows the workspace eyebrow when given one', () => {
     const html = renderToStaticMarkup(
-      <PageHeader eyebrow="IT Asset Custodian" title="Maintenance & Repair" detail="Track every repair from start to finish." />,
+      <PageHeader eyebrow="IT Asset Custodian" title="Maintenance & Repair" />,
     );
 
     expect(html).toContain('IT Asset Custodian');
     expect(html).toContain('uppercase');
-    expect(html).toContain('Track every repair from start to finish.');
   });
 
-  it('leaves out an eyebrow or help line that is not given, rather than an empty tag', () => {
+  it('leaves out an eyebrow that is not given, rather than an empty tag', () => {
     const html = renderToStaticMarkup(<PageHeader title="QR Lookup" />);
 
     expect(html).not.toContain('uppercase');
     expect(html).not.toContain('<p');
+  });
+
+  it('never renders a help line under the title — removed system-wide', () => {
+    const html = renderToStaticMarkup(<PageHeader title="Maintenance & Repair" eyebrow="Asset Custodian" />);
+
+    expect(html).not.toContain('max-w-3xl');
   });
 
   it('can carry a status badge beside the title, as on an asset\'s page', () => {
@@ -71,10 +78,9 @@ describe('PageHeader', () => {
 
 describe('AdminPageHeader', () => {
   it('is the same header, defaulting the eyebrow to the administrator', () => {
-    const html = renderToStaticMarkup(<AdminPageHeader title="Users" detail="Manage accounts." />);
+    const html = renderToStaticMarkup(<AdminPageHeader title="Users" />);
 
-    expect(html).toContain('Master Administrator');
+    expect(html).toContain('System Administrator');
     expect(html).toContain('text-2xl');
-    expect(html).toContain('Manage accounts.');
   });
 });

@@ -26,7 +26,7 @@ Run `npm run seed:demo` (no flags) for the exact plan and a per-role summary.
 
 The first round fills the requisition and incident queues, but leaves pages bare:
 Maintenance & Repair, My Assigned Assets for anyone but the demo employee, My
-Requisitions for the Approving Officer and IT, the Master Admin's escalation
+Requisitions for the Approving Officer and IT, the System Admin's escalation
 queues, transferred and disposed assets. `scenario-pages.ts` goes on top of the
 first round and fills those, with the same rules: it replays the flows through
 the API as the real roles.
@@ -34,11 +34,11 @@ the API as the real roles.
 | | |
 |---|---|
 | Assets | 33 — 20 ICT, 13 Fixed (`DEMO-P-…`), spread over 8 offices for the physical count |
-| Held by | every role: the Approving Officer, IT, Property Custodian, Management and the Master Admin each hold items; the demo employee holds 12 |
+| Held by | every role: the Approving Officer, IT, Property Custodian, Management and the System Admin each hold items; the demo employee holds 12 |
 | Maintenance & Repair | 5 ICT + 1 Fixed repairs open — in-house, external, one **overdue** with a loaner lent out — and a history of 5 repaired and 1 written off, plus one item repaired three times (the "repeated repairs" replacement reason) |
 | My Requisitions | the Approving Officer files 2 and IT files 1 of their own |
 | Replacement Validation | one completed replacement per custodian domain (the old unit is taken back and its receipt generated) |
-| Master Admin escalations | return and repair requests on a custodian's *own* item, which only the System Administrator can decide: one waiting, three decided |
+| System Admin escalations | return and repair requests on a custodian's *own* item, which only the System Administrator can decide: one waiting, three decided |
 | Custody / dashboards | 1 transferred and 2 disposed assets |
 
 ```bash
@@ -49,7 +49,7 @@ npm run seed:demo -- --scenario pages --apply         # writes it
 Run the first round first. Two things differ from it:
 
 * **It modifies one account.** The Approving Officer's own requisitions need a
-  backup approver, so the Master Admin sets one (`alternateApproverId`). It uses
+  backup approver, so the System Admin sets one (`alternateApproverId`). It uses
   the only other active supervisor, or the one you name with
   `--backup-approver <employee ID>`; if there are several and you named none, it
   stops before writing. Unless someone signs in as that backup account, the

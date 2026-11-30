@@ -32,15 +32,15 @@ describe('role-based sidebar navigation', () => {
     expect(Object.values(ProposedUserRole)).toHaveLength(5);
   });
 
-  it('keeps master administrator out of ordinary approval actions', () => {
-    const labels = roleNavigation[ProposedUserRole.MASTER_ADMIN].map((item) => item.label).join(' ');
+  it('keeps the system administrator out of ordinary approval actions', () => {
+    const labels = roleNavigation[ProposedUserRole.SYSTEM_ADMIN].map((item) => item.label).join(' ');
     expect(labels).toContain('Users & Accounts');
     // The governance/platform mock pages (incl. "Security Policies") were cut as
     // out of scope on 2026-09-09 — System Settings is the surviving platform nav.
     expect(labels).toContain('System Settings');
     expect(labels).toContain('Audit Log');
     expect(labels).not.toContain('Approval Queue');
-    expect(hasUiPermission(ProposedUserRole.MASTER_ADMIN, 'approve_requisition')).toBe(false);
+    expect(hasUiPermission(ProposedUserRole.SYSTEM_ADMIN, 'approve_requisition')).toBe(false);
   });
 
   it('marks management and audit viewer controls as read-only', () => {
@@ -57,6 +57,6 @@ describe('navigation coverage', () => {
   it('has enough nav items for responsive sidebar coverage', () => {
     // Dashboard / Users / Roles / System Settings / Audit / Notifications — the
     // six that survived the 2026-09-09 governance cut.
-    expect(roleNavigation[ProposedUserRole.MASTER_ADMIN].length).toBeGreaterThanOrEqual(6);
+    expect(roleNavigation[ProposedUserRole.SYSTEM_ADMIN].length).toBeGreaterThanOrEqual(6);
   });
 });

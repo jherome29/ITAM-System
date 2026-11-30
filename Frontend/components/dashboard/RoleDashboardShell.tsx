@@ -58,11 +58,10 @@ export function useRoleDashboardData<T>(load: () => Promise<T>) {
 
 export function RoleDashboardHeader({
   eyebrow,
-  detail,
   actions,
-}: Readonly<{ eyebrow: string; detail?: string; actions?: RoleHeroAction[] }>) {
+}: Readonly<{ eyebrow: string; actions?: RoleHeroAction[] }>) {
   const { user } = useAuth();
-  return <RoleHero eyebrow={eyebrow} title={`Good day, ${user?.firstName || 'there'}`} detail={detail} actions={actions} />;
+  return <RoleHero eyebrow={eyebrow} title={`Good day, ${user?.firstName || 'there'}`} actions={actions} />;
 }
 
 export function DashboardError({ message }: Readonly<{ message: string }>) {

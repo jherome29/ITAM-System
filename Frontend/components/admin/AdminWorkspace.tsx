@@ -15,13 +15,13 @@ const platformSlugs = ['configuration', 'audit'] as const;
 export function AdminWorkspace({ slug, openId }: Readonly<{ slug: string; openId?: string }>) {
   if (slug === 'dashboard') return <AdminDashboard />;
   if (slug === 'notifications') return <NotificationsContent />;
-  if (slug === 'assigned-assets') return <MyAssignedAssets eyebrow="Master Administrator" showRequestHistory openId={openId} />;
+  if (slug === 'assigned-assets') return <MyAssignedAssets eyebrow="System Administrator" showRequestHistory openId={openId} />;
   // Fallback decider for custodians' own returns / incidents (segregation of
   // duties): every request is visible, only those are actionable.
-  if (slug === 'returns-incidents') return <AssetRequestQueue eyebrow="Master Administrator" adminFallback openId={openId} />;
-  if (slug === 'repairs') return <RepairQueue eyebrow="Master Administrator" adminFallback openId={openId} />;
+  if (slug === 'returns-incidents') return <AssetRequestQueue eyebrow="System Administrator" adminFallback openId={openId} />;
+  if (slug === 'repairs') return <RepairQueue eyebrow="System Administrator" adminFallback openId={openId} />;
   // A custodian's own requisition (they cannot fulfil it): the administrator does.
-  if (slug === 'fulfillment') return <WorkflowPage role={ProposedUserRole.MASTER_ADMIN} slug="fulfillment" openId={openId} />;
+  if (slug === 'fulfillment') return <WorkflowPage role={ProposedUserRole.SYSTEM_ADMIN} slug="fulfillment" openId={openId} />;
   if (identitySlugs.includes(slug as (typeof identitySlugs)[number])) {
     return <AdminIdentityPages slug={slug as (typeof identitySlugs)[number]} />;
   }

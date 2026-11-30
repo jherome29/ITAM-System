@@ -11,7 +11,6 @@ import { notificationTarget, workspaceBasePath } from '@/lib/notifications/notif
 import { formatDate, formatMonthDay } from '@/lib/dates';
 import { Chip } from '@/components/ui/Chip';
 import { EmptyMessage } from '@/components/ui/EmptyRow';
-import { useAuth } from '@/lib/auth/use-auth';
 import { EmployeeDashboardSearch } from '@/components/employee/EmployeeDashboardSearch';
 
 // Turns a backend notification into the "ASSETS - TODAY" caption the dropdown shows.
@@ -36,7 +35,6 @@ export function TopBar({ role, onMenuClick, dashboardSearch = false, onUnreadCou
   dashboardSearch?: boolean;
   onUnreadCountChange?: (count: number) => void;
 }>) {
-  const { user } = useAuth();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -166,11 +164,6 @@ export function TopBar({ role, onMenuClick, dashboardSearch = false, onUnreadCou
             </div>
           )}
         </div>
-        {user && (
-          <span aria-label={`Signed in as ${user.firstName} ${user.lastName}`} className="hidden size-10 shrink-0 place-items-center rounded-full bg-blue-50 text-xs font-bold text-blue-700 sm:grid">
-            {user.firstName.charAt(0)}{user.lastName.charAt(0)}
-          </span>
-        )}
       </div>
     </header>
   );

@@ -1,5 +1,6 @@
 import { MyAssignedAssets } from '@/components/assets/MyAssignedAssets';
 import { ApprovingOfficerDashboard } from '@/components/approving-officer/ApprovingOfficerDashboard';
+import { ApprovingOfficerSettings } from '@/components/approving-officer/ApprovingOfficerSettings';
 import { ApprovalHistory } from '@/components/requisitions/ApprovalHistory';
 import { notFound } from 'next/navigation';
 import { WorkflowPage } from '@/components/prototype/WorkflowPage';
@@ -18,6 +19,7 @@ export default async function ApprovingOfficerPage({
   if (segment === 'notifications') return <NotificationsContent />;
   if (segment === 'assigned-assets') return <MyAssignedAssets eyebrow="Approving Officer" showRequestHistory openId={typeof open === 'string' ? open : undefined} />;
   if (segment === 'approval-history') return <ApprovalHistory eyebrow="Approving Officer" />;
+  if (segment === 'settings') return <ApprovingOfficerSettings />;
   // Only pages wired to real records may reach WorkflowPage; anything else is sample
   // data, so it is not found (see lib/workflow/live-pages.ts).
   if (!isLiveWorkflowPage(ProposedUserRole.APPROVING_OFFICER, segment)) notFound();

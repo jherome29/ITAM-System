@@ -387,7 +387,7 @@ export interface ServiceDetails {
 }
 
 export type Step =
-  /** The Master Admin sets the officer's backup approver, so their own requests can be routed. */
+  /** The System Admin sets the officer's backup approver, so their own requests can be routed. */
   | { do: 'backupApprover'; officer: Holder }
   | { do: 'issue'; asset: string; to: Holder; dueInDays?: number }
   | {

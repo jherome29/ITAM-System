@@ -47,12 +47,12 @@ const HOLDER_BASES = new Set([
   '/asset-custodian',
   '/it-asset-custodian',
   '/property-custodian',
-  '/master-admin',
+  '/system-admin',
   '/management-audit',
 ]);
 // Who decides requests: the custodians, plus the System Administrator as the
 // fallback for a custodian's own request.
-const DECIDER_BASES = new Set([...CUSTODIAN_BASES, '/master-admin']);
+const DECIDER_BASES = new Set([...CUSTODIAN_BASES, '/system-admin']);
 
 // Returns & Incidents: the holder's alerts (approved / rejected / completed)
 // open their own list; deciders' alerts (new / cancelled) open the queue.
@@ -69,7 +69,7 @@ const assetRequestTarget: Target = (basePath, id, alertType) => {
 const repairTarget: Target = (basePath, id, alertType) => {
   if (alertType === 'repair_overdue') {
     if (CUSTODIAN_BASES.has(basePath)) return `${basePath}/maintenance${openParam(id)}`;
-    return basePath === '/master-admin' ? `/master-admin/repairs${openParam(id)}` : null;
+    return basePath === '/system-admin' ? `/system-admin/repairs${openParam(id)}` : null;
   }
   if (basePath === '/employee') return '/employee/assigned-assets';
   return HOLDER_BASES.has(basePath) ? `${basePath}/assigned-assets` : null;

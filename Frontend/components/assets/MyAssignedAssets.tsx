@@ -112,7 +112,7 @@ export function MyAssignedAssets({
   const pagedRequests = usePaged(requests);
 
   return <div className="space-y-5">
-    <AdminPageHeader eyebrow={eyebrow} title="My Assigned Assets" detail="Request a return or repair, or report damage, loss or theft. If you still need an item after your return is confirmed, submit a new requisition." />
+    <AdminPageHeader eyebrow={eyebrow} title="My Assigned Assets" />
     {error && <Notice tone="red">{error}</Notice>}
     <div className="grid gap-3 sm:grid-cols-3">
       <MetricCard label="Assigned to me" value={String(assets.length)} detail="Current accountability" tone="blue" icon={PackageCheck} />

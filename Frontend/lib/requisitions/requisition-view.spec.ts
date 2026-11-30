@@ -40,7 +40,7 @@ describe('formatDate', () => {
 });
 
 // The Approving Officer owns the 24-hour SLA but their dashboard never said a request was
-// past it; only the Master Admin saw that.
+// past it; only the System Admin saw that.
 describe('the approval SLA on the dashboard', () => {
   const now = new Date('2026-11-29T08:00:00Z');
   const req = (slaDeadline: string | null, status = 'pending_supervisor') => ({ status, slaDeadline });

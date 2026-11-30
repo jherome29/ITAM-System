@@ -75,7 +75,6 @@ export function ReplacementReview({ eyebrow, assetBasePath }: Readonly<{ eyebrow
       <AdminPageHeader
         eyebrow={eyebrow}
         title="Replacement Validation"
-        detail="Replacement requests with the criterion each was justified on, and held items that already qualify for one. The rules — condition, useful life, repeated repairs, loss or damage — are checked by the system when the holder submits."
       />
       {loadError && <Notice tone="red">{loadError}</Notice>}
       <div className="grid gap-3 sm:grid-cols-3">

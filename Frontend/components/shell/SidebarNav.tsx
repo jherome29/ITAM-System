@@ -44,9 +44,6 @@ export function SidebarNav({
     return () => window.removeEventListener('resize', checkMoreBelow);
   }, [checkMoreBelow, items, collapsed]);
   const displayName = user ? `${user.firstName} ${user.lastName}` : proposedRoleLabels[role];
-  const initials = user
-    ? `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase()
-    : proposedRoleLabels[role].slice(0, 2).toUpperCase();
 
   return (
     <aside
@@ -127,18 +124,13 @@ export function SidebarNav({
       )}
       </div>
 
-      <div className="border-t border-white/10 bg-(--cicc-navy) px-4 py-3">
-        <div className={`flex min-h-12 items-center ${compact ? 'justify-center' : 'gap-2'}`}>
-          <span className="grid h-9 w-9 flex-none place-items-center rounded-full border border-blue-300/30 bg-blue-950 text-xs font-bold leading-none text-blue-100">
-            {initials}
-          </span>
-          {(!collapsed || mobile) && (
+      {(!collapsed || mobile) && (
+        <div className="border-t border-white/10 bg-(--cicc-navy) px-4 py-3">
+          <div className="flex min-h-12 items-center gap-2">
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold leading-5 text-white">{displayName}</p>
-              <p className="text-xs leading-5 text-blue-200" title={proposedRoleLabels[role]}>{roleDisplayLabels[role]}</p>
+              <p className="text-sm leading-5 text-blue-200" title={proposedRoleLabels[role]}>{roleDisplayLabels[role]}</p>
             </div>
-          )}
-          {(!collapsed || mobile) && (
             <button
               type="button"
               onClick={() => logout()}
@@ -148,9 +140,9 @@ export function SidebarNav({
             >
               <LogOut className="h-4 w-4" />
             </button>
-          )}
+          </div>
         </div>
-      </div>
+      )}
     </aside>
   );
 }

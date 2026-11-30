@@ -23,7 +23,7 @@ export default async function ManagementAuditPage({
   if (segment === 'maintenance-disposal') return <ReportsContent eyebrow="Management" reportTypes={['REPAIR_HISTORY', 'DISPOSAL']} pageTitle="Maintenance & Disposal Reports" panelTitle="Repair & Disposal Reports" />;
   if (segment === 'physical-count') return <ReportsContent eyebrow="Management" reportTypes={['PHYSICAL_COUNT']} pageTitle="Physical Count Reports" panelTitle="Physical Count Summary" />;
   if (segment === 'forms') return <FormsWorkspaceContent eyebrow="Management" canGenerate={false} />;
-  // Read-only evidence: the same append-only audit viewer the Master Admin uses.
+  // Read-only evidence: the same append-only audit viewer the System Admin uses.
   if (normalizeWorkflowSlug(segment) === 'audit') return <AuditLogPage eyebrow={workspaceLabels[ProposedUserRole.MANAGEMENT_AUDIT_VIEWER]} />;
   notFound();
 }

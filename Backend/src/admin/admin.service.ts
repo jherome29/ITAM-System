@@ -128,7 +128,7 @@ export class AdminService {
     };
   }
 
-  // The three Master Admin escalation screens (Returns & Incidents, Repairs, Requisition Fulfillment) list
+  // The three System Admin escalation screens (Returns & Incidents, Repairs, Requisition Fulfillment) list
   // everything, but only a custodian's own item is the administrator's to decide. Each service already knows
   // that rule (`canAct`, `fulfilmentFallback`), so ask them instead of copying it: the dashboard number is then
   // exactly the number of items with decision buttons on those screens.
