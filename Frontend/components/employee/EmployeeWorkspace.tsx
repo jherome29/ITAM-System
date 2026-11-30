@@ -225,7 +225,7 @@ function EmployeeIncidents({ openId, returnAssetId }: Readonly<{ openId?: string
     if (returnAssetId) router.replace('/employee/returns-incidents', { scroll: false });
   };
 
-  return <div className="space-y-5"><EmployeeHeader title="Returns & Incidents" detail="Return an asset or report a repair, damage, loss or theft involving property assigned to you." action={<PrimaryButton icon={Plus} disabled={!hasIssued} onClick={() => setCreating(true)}>File report</PrimaryButton>} />
+  return <div className="space-y-5"><EmployeeHeader title="Returns & Incidents" detail="Request a return or repair, or report loss or theft for an assigned asset." action={<PrimaryButton icon={Plus} disabled={!hasIssued} onClick={() => setCreating(true)}>File report</PrimaryButton>} />
     <div className="border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">For loss or theft, notify your supervisor and the responsible custodian immediately in addition to filing this report.</div>
     {error && <Notice tone="red">{error}</Notice>}
     {returnAssetId && !loading && !error && !returnAsset && (

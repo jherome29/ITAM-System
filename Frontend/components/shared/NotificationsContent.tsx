@@ -68,7 +68,7 @@ export function NotificationsContent() {
       ) : (
         <div className="space-y-2">
           {notifications.map((n) => {
-            const target = notificationTarget(basePath, n);
+            const target = notificationTarget(basePath, n, { openDetails: false });
             const body = (
               <div className="flex gap-4">
                 <div className="mt-0.5 shrink-0"><NotifIcon type={n.alertType} /></div>

@@ -14,13 +14,14 @@ import type { AssetRequestStatus, AssetRequestType } from '@/lib/api/asset-reque
 const req = (type: AssetRequestType, status: AssetRequestStatus = 'submitted') => ({ type, status });
 
 describe('asset request button rules (mirror the backend)', () => {
-  it('everything is allowed when nothing is open', () => {
-    expect(allowedTypes([])).toEqual(['return', 'repair', 'damage', 'loss', 'theft']);
+  it('offers return, repair, loss and theft when nothing is open', () => {
+    expect(allowedTypes([])).toEqual(['return', 'repair', 'loss', 'theft']);
   });
 
-  it('an open return blocks repair/damage/another return but not loss/theft', () => {
+  it('an open return or damage report leaves only loss and theft available', () => {
     expect(allowedTypes([req('return')])).toEqual(['loss', 'theft']);
     expect(blockingRequest('repair', [req('return', 'approved')])).toBeDefined();
+    expect(allowedTypes([req('damage')])).toEqual(['loss', 'theft']);
   });
 
   it('an open loss/theft report blocks everything', () => {
@@ -34,7 +35,7 @@ describe('asset request button rules (mirror the backend)', () => {
   });
 
   it('closed requests never block', () => {
-    expect(allowedTypes([req('return', 'completed'), req('repair', 'rejected'), req('theft', 'cancelled')])).toHaveLength(5);
+    expect(allowedTypes([req('return', 'completed'), req('repair', 'rejected'), req('theft', 'cancelled')])).toHaveLength(4);
   });
 });
 
@@ -98,7 +99,7 @@ describe('filing confirmation (what the holder agrees to)', () => {
   it('a repair goes to the custodian for that asset type and blocks other hand-overs, not loss/theft', () => {
     const lines = filingConsequences('repair', 'ICT');
     expect(lines[0]).toContain('Asset Custodian');
-    expect(lines.join(' ')).toContain('cannot file another return, repair or damage request');
+    expect(lines.join(' ')).toContain('cannot file another return or repair request');
     expect(lines.join(' ')).toContain('you can still report it');
     expect(lines.join(' ')).toContain('comes back to you');
   });

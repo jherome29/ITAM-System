@@ -55,12 +55,12 @@ describe('Property Custodian workspace', () => {
     expect(await routeDigest(ItAssetCustodianPage, [slug])).toContain(destination);
   });
 
-  it('opens an incident from a custodian notification', async () => {
+  it('routes a legacy custodian notification to the incident list', async () => {
     const element = await ItAssetCustodianPage({
       params: Promise.resolve({ slug: ['returns-incidents'] }),
       searchParams: Promise.resolve({ open: 'incident-id' }),
     });
-    expect(element.props).toMatchObject({ openId: 'incident-id' });
+    expect(element.props).toMatchObject({ focusId: 'incident-id' });
   });
 
   it('still answers an address with no screen with not-found', async () => {

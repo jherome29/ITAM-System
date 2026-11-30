@@ -12,8 +12,8 @@ import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { Toast } from '@/components/ui/Toast';
 import { usePrintPrompt } from '@/components/shared/RecordPrints';
 import { assetsApi, type MyAsset } from '@/lib/api/assets';
-import { assetRequestsApi, type AssetRequest, type AssetRequestType } from '@/lib/api/asset-requests';
-import { REQUEST_STATUS_LABEL, REQUEST_STATUS_TONE, REQUEST_TYPE_LABEL, blockingRequest, isOpen } from '@/lib/asset-requests/asset-request-rules';
+import { assetRequestsApi, type AssetRequest } from '@/lib/api/asset-requests';
+import { REQUEST_STATUS_LABEL, REQUEST_STATUS_TONE, REQUEST_TYPE_LABEL, blockingRequest, isOpen, type NewAssetRequestType } from '@/lib/asset-requests/asset-request-rules';
 import { locationLabel } from '@/lib/assets/asset-location';
 import { formatDate, formatDateTime } from '@/lib/requisitions/requisition-view';
 import { humanize } from '@/lib/text';
@@ -42,16 +42,15 @@ function repairNote(asset: MyAsset): string | null {
   return `Under repair ${where} since ${formatDate(asset.repair.openedAt)} — expected back ${formatDate(asset.repair.dueDate)}. It stays under your accountability; you are notified when it is ready.`;
 }
 
-const REQUEST_BUTTONS: Array<{ type: AssetRequestType; label: string }> = [
+const REQUEST_BUTTONS: Array<{ type: NewAssetRequestType; label: string }> = [
   { type: 'return', label: 'Request return' },
   { type: 'repair', label: 'Request repair' },
-  { type: 'damage', label: 'Report damage' },
   { type: 'loss', label: 'Report loss / theft' },
 ];
 
 /**
  * "My Assigned Assets" for any role — every CICC user can hold property.
- * Lists GET /assets/mine with each asset's return / repair / damage / loss
+ * Lists GET /assets/mine with each asset's return / repair / loss / theft
  * actions. Request buttons follow the one-open-request rule the backend enforces.
  *
  * `showRequestHistory` adds the holder's own request list, for workspaces with
@@ -70,7 +69,7 @@ export function MyAssignedAssets({
   const [requests, setRequests] = useState<AssetRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [filing, setFiling] = useState<{ asset: MyAsset; type: AssetRequestType } | null>(null);
+  const [filing, setFiling] = useState<{ asset: MyAsset; type: NewAssetRequestType } | null>(null);
   const [viewing, setViewing] = useState<AssetRequest | null>(null);
   const [cancelling, setCancelling] = useState<AssetRequest | null>(null);
   const [toast, setToast] = useState('');
@@ -113,7 +112,7 @@ export function MyAssignedAssets({
   const pagedRequests = usePaged(requests);
 
   return <div className="space-y-5">
-    <AdminPageHeader eyebrow={eyebrow} title="My Assigned Assets" detail={canSubmitRequisition ? 'Request a return or repair, or report damage, loss or theft. If you still need an item after your return is confirmed, submit a new requisition.' : 'Request a return or repair, or report damage, loss or theft.'} />
+    <AdminPageHeader eyebrow={eyebrow} title="My Assigned Assets" detail={canSubmitRequisition ? 'Request a return or repair, or report loss or theft. If you still need an item after your return is confirmed, submit a new requisition.' : 'Request a return or repair, or report loss or theft.'} />
     {error && <Notice tone="red">{error}</Notice>}
     <div className="grid gap-3 sm:grid-cols-3">
       <MetricCard label="Assigned to me" value={String(assets.length)} detail="Current accountability" tone="blue" icon={PackageCheck} />
@@ -179,7 +178,7 @@ function AssetCard({
 }: Readonly<{
   asset: MyAsset;
   requests: AssetRequest[];
-  onFile: (type: AssetRequestType) => void;
+  onFile: (type: NewAssetRequestType) => void;
   onView: (r: AssetRequest) => void;
   onCancel: (r: AssetRequest) => void;
 }>) {

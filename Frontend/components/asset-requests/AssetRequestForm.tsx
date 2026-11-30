@@ -8,9 +8,10 @@ import { localToday } from '@/lib/dates';
 import { formatDate } from '@/lib/requisitions/requisition-view';
 import { AttachmentPicker } from './AttachmentPicker';
 import type { Asset } from '@/lib/api/assets';
-import { assetRequestsApi, type AssetRequest, type AssetRequestType } from '@/lib/api/asset-requests';
+import { assetRequestsApi, type AssetRequest } from '@/lib/api/asset-requests';
 import {
-  ALL_REQUEST_TYPES,
+  NEW_REQUEST_TYPES,
+  type NewAssetRequestType,
   REQUEST_DATE_COPY,
   REQUEST_DETAILS_PLACEHOLDER,
   REQUEST_TYPE_LABEL,
@@ -23,7 +24,7 @@ import {
 import { Notice } from '@/components/ui/Notice';
 
 /**
- * Files a return / repair / damage / loss / theft request on an asset the user
+ * Files a return / repair / loss / theft request on an asset the user
  * holds. `fixedAssetId` / `fixedType` lock those fields when opened from an
  * asset card; otherwise the user picks both. Type options already blocked by
  * an open request on that asset are disabled (the server enforces the same).
@@ -39,15 +40,15 @@ export function AssetRequestForm({
   assets: Asset[];
   myRequests: AssetRequest[];
   fixedAssetId?: string;
-  fixedType?: AssetRequestType;
-  initialType?: AssetRequestType;
+  fixedType?: NewAssetRequestType;
+  initialType?: NewAssetRequestType;
   onSubmitted: (request: AssetRequest) => void;
 }>) {
   const issued = assets.filter((a) => a.status === 'issued');
   const [assetId, setAssetId] = useState(fixedAssetId ?? issued[0]?.id ?? '');
   const forAsset = useMemo(() => myRequests.filter((r) => r.asset?.id === assetId), [myRequests, assetId]);
   const allowed = allowedTypes(forAsset);
-  const [type, setType] = useState<AssetRequestType>(fixedType ?? initialType ?? allowed[0] ?? 'return');
+  const [type, setType] = useState<NewAssetRequestType>(fixedType ?? initialType ?? allowed[0] ?? 'return');
   const [date, setDate] = useState('');
   const [details, setDetails] = useState('');
   const [files, setFiles] = useState<File[]>([]);
@@ -114,8 +115,8 @@ export function AssetRequestForm({
 
       {!fixedType && (
         <Field label="Request type">
-          <select className={inputClass} value={type} onChange={(e) => edit(setType)(e.target.value as AssetRequestType)}>
-            {ALL_REQUEST_TYPES.map((t) => (
+          <select className={inputClass} value={type} onChange={(e) => edit(setType)(e.target.value as NewAssetRequestType)}>
+            {NEW_REQUEST_TYPES.map((t) => (
               <option key={t} value={t} disabled={!allowed.includes(t)}>
                 {REQUEST_TYPE_LABEL[t]}{allowed.includes(t) ? '' : ' — another request is open'}
               </option>
