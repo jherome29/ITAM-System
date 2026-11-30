@@ -15,7 +15,7 @@ const platformSlugs = ['configuration', 'audit'] as const;
 export function AdminWorkspace({ slug, openId }: Readonly<{ slug: string; openId?: string }>) {
   if (slug === 'dashboard') return <AdminDashboard />;
   if (slug === 'notifications') return <NotificationsContent />;
-  if (slug === 'assigned-assets') return <MyAssignedAssets eyebrow="Master Administrator" showRequestHistory openId={openId} />;
+  if (slug === 'assigned-assets') return <MyAssignedAssets eyebrow="Master Administrator" showRequestHistory openId={openId} canSubmitRequisition={false} />;
   // Fallback decider for custodians' own returns / incidents (segregation of
   // duties): every request is visible, only those are actionable.
   if (slug === 'returns-incidents') return <AssetRequestQueue eyebrow="Master Administrator" adminFallback openId={openId} />;

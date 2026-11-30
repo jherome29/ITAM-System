@@ -63,7 +63,8 @@ export function MyAssignedAssets({
   centeredDialogs = false,
   showRequestHistory = false,
   openId,
-}: Readonly<{ eyebrow: string; centeredDialogs?: boolean; showRequestHistory?: boolean; openId?: string }>) {
+  canSubmitRequisition = true,
+}: Readonly<{ eyebrow: string; centeredDialogs?: boolean; showRequestHistory?: boolean; openId?: string; canSubmitRequisition?: boolean }>) {
   const RequestDialog = centeredDialogs ? CenteredModal : DetailDrawer;
   const [assets, setAssets] = useState<MyAsset[]>([]);
   const [requests, setRequests] = useState<AssetRequest[]>([]);
@@ -112,7 +113,7 @@ export function MyAssignedAssets({
   const pagedRequests = usePaged(requests);
 
   return <div className="space-y-5">
-    <AdminPageHeader eyebrow={eyebrow} title="My Assigned Assets" detail="Request a return or repair, or report damage, loss or theft. If you still need an item after your return is confirmed, submit a new requisition." />
+    <AdminPageHeader eyebrow={eyebrow} title="My Assigned Assets" detail={canSubmitRequisition ? 'Request a return or repair, or report damage, loss or theft. If you still need an item after your return is confirmed, submit a new requisition.' : 'Request a return or repair, or report damage, loss or theft.'} />
     {error && <Notice tone="red">{error}</Notice>}
     <div className="grid gap-3 sm:grid-cols-3">
       <MetricCard label="Assigned to me" value={String(assets.length)} detail="Current accountability" tone="blue" icon={PackageCheck} />
