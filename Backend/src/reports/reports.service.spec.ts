@@ -81,6 +81,7 @@ describe('ReportsService', () => {
     findOne: jest.fn(),
     count: jest.fn(),
     createQueryBuilder: jest.fn(),
+    manager: { query: jest.fn() },
   };
 
   const mockReqRepo = {
@@ -170,6 +171,22 @@ describe('ReportsService', () => {
       mockFormRepo.findAndCount.mockResolvedValue([[], 0]);
       const result = await service.findAllForms();
       expect(result).toMatchObject({ data: [], total: 0, page: 1, limit: 50 });
+    });
+
+    it('counts personal paper copies together with official forms', async () => {
+      mockFormRepo.findAndCount.mockResolvedValue([[], 24]);
+      const result = await service.findAllForms(1, 1, { viewerId: 'u-1' });
+
+      expect(result.total).toBe(24);
+      expect(mockFormRepo.findAndCount).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: [
+            { formType: Not(OfficialFormType.RECORD_PRINT) },
+            { formType: OfficialFormType.RECORD_PRINT, generatedById: 'u-1' },
+          ],
+          take: 1,
+        }),
+      );
     });
 
     // The archive used to show "asset 3fa85f64…" and no author: a custodian
@@ -718,18 +735,50 @@ describe('ReportsService', () => {
       expect(r.rows).toHaveLength(1);
     });
 
-    it('ASSET_RETURN returns returned asset rows with formatted condition', async () => {
-      mockAssetRepo.find.mockResolvedValue([
-        makeAsset({
-          status: AssetStatus.RETURNED,
-          condition: AssetCondition.SERVICEABLE,
-        }),
+    it('ASSET_RETURN shows receipt-time details and labels audit-only gaps', async () => {
+      mockAssetRepo.manager.query.mockResolvedValue([
+        {
+          received_at: new Date('2026-11-27T05:03:00Z'),
+          request_number: 'AR-2026-0015',
+          item_description: 'Test laptop',
+          property_number: 'P-001',
+          returned_by: 'Test Holder',
+          received_by: 'Test Custodian',
+          condition: AssetCondition.FOR_REPAIR,
+          source: 'Return request',
+        },
+        {
+          received_at: new Date('2026-11-27T05:00:00Z'),
+          request_number: 'AR-2026-0009',
+          source: 'Audit only',
+        },
       ]);
 
       const r = await fetch('ASSET_RETURN');
 
       expect(r.title).toBe('Asset Return Record');
-      expect(r.rows[0][4]).toBe('serviceable');
+      expect(r.rows).toEqual([
+        [
+          '11/27/2026 1:03 PM',
+          'AR-2026-0015',
+          'Test laptop',
+          'P-001',
+          'Test Holder',
+          'Test Custodian',
+          'for repair',
+          'Return request',
+        ],
+        [
+          '11/27/2026 1:00 PM',
+          'AR-2026-0009',
+          'Not recorded',
+          'Not recorded',
+          'Not recorded',
+          'Not recorded',
+          'Not recorded',
+          'Audit only',
+        ],
+      ]);
     });
 
     it('PHYSICAL_COUNT counts what is still on the books, not disposed assets', async () => {
@@ -1720,6 +1769,25 @@ describe('ReportsService', () => {
       select: jest.fn().mockReturnThis(),
       where: jest.fn().mockReturnThis(),
       getOne: jest.fn().mockResolvedValue(returnValue),
+    });
+
+    it('allows only the author to download a paper copy from the archive', async () => {
+      const pdfContent = Buffer.from('pdf-data');
+      mockFormRepo.createQueryBuilder.mockReturnValue(
+        makeFormQb({
+          id: 'f-1',
+          formType: OfficialFormType.RECORD_PRINT,
+          generatedById: 'u-1',
+          pdfContent,
+        }),
+      );
+
+      await expect(service.downloadForm('f-1', 'u-1')).resolves.toMatchObject({
+        buffer: pdfContent,
+      });
+      await expect(service.downloadForm('f-1', 'u-2')).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
     it('returns form and buffer when found with pdfContent', async () => {

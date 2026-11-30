@@ -3,7 +3,7 @@
 // draws it. Keeping the two apart means ReportsService never imports those services (they already
 // import it), and each record's wording can be tested without a PDF.
 
-export type RecordKind = 'requisition' | 'asset_request' | 'repair';
+export type RecordKind = 'requisition' | 'asset_request' | 'repair' | 'custody';
 
 export interface PrintableRecord {
   kind: RecordKind;

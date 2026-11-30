@@ -69,6 +69,15 @@ export default async function AssetCustodianPage({ params, searchParams }: Reado
       </div>
     );
   }
+  if (segment === 'custody' && view === 'returns') {
+    const query = new URLSearchParams();
+    if (requestNumber) query.set('request', requestNumber);
+    if (openId) query.set('open', openId);
+    redirect('/asset-custodian/pending-returns' + (query.size ? `?${query}` : ''));
+  }
+  if (segment === 'pending-returns') {
+    return <AssetRequestQueue key={openId ?? requestNumber} eyebrow={eyebrow} openId={openId} pendingReturns initialSearch={requestNumber} />;
+  }
   if (segment === 'loss-theft') {
     return <AssetRequestQueue key={requestNumber} eyebrow={eyebrow} openId={openId} lossAndTheft initialSearch={requestNumber} />;
   }
@@ -97,7 +106,5 @@ export default async function AssetCustodianPage({ params, searchParams }: Reado
   if (segment === 'qr-scanner') return <BarcodeLookup detailBasePath={assetBasePath} eyebrow={eyebrow} />;
   if (segment === 'reports') return <FormsWorkspaceContent eyebrow={eyebrow} />;
   if (!isLiveWorkflowPage(ProposedUserRole.ASSET_CUSTODIAN, segment)) notFound();
-  const pendingReturnRequest = segment === 'custody' && view === 'returns' ? requestNumber : undefined;
-  return <WorkflowPage key={pendingReturnRequest ? `custody-${pendingReturnRequest}` : segment} role={ProposedUserRole.ASSET_CUSTODIAN}
-    slug={segment} openId={openId} pendingReturnRequest={pendingReturnRequest} />;
+  return <WorkflowPage key={segment} role={ProposedUserRole.ASSET_CUSTODIAN} slug={segment} openId={openId} />;
 }

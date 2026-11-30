@@ -10,6 +10,7 @@ import { Toast } from '@/components/ui/Toast';
 import { reportsApi, type FormMeta } from '@/lib/api/reports';
 import { FORM_CATALOG, formTypeLabel, type FormDef } from '@/lib/forms/form-catalog';
 import { formatDate } from '@/lib/dates';
+import { FORMS_CHANGED_EVENT } from '@/lib/print-record';
 
 type Tab = 'generate' | 'archive';
 
@@ -36,6 +37,16 @@ export function FormsWorkspaceContent({ eyebrow, canGenerate = true }: Readonly<
     setRefreshKey((key) => key + 1);
     setToast(documentNumber ? `${def.abbr} ${documentNumber} generated and filed.` : `${def.abbr} generated and filed.`);
   };
+
+  useEffect(() => {
+    const refresh = () => setRefreshKey((key) => key + 1);
+    window.addEventListener(FORMS_CHANGED_EVENT, refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      window.removeEventListener(FORMS_CHANGED_EVENT, refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, []);
 
   // The summary cards are about the whole archive, whichever tab is showing.
   useEffect(() => {
@@ -66,7 +77,7 @@ export function FormsWorkspaceContent({ eyebrow, canGenerate = true }: Readonly<
       />
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <MetricCard label="Forms on file" value={summary ? summary.total.toLocaleString('en-PH') : '—'} detail="Stored with their PDF for audit" tone="blue" icon={Archive} />
+        <MetricCard label="Forms on file" value={summary ? summary.total.toLocaleString('en-PH') : '—'} detail="Official forms and your paper copies" tone="blue" icon={Archive} />
         <MetricCard
           label="Last generated"
           value={latest ? formatDate(latest.generatedAt) : '—'}

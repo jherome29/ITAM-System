@@ -3,7 +3,7 @@ import client, { type ApiResponse } from './client';
 // A numbered paper copy of one record (backend: ReportsService.createRecordPrint). CICC asked for a printout
 // after every step, as proof beyond the digital record.
 
-export type PrintKind = 'requisition' | 'asset_request' | 'repair';
+export type PrintKind = 'requisition' | 'asset_request' | 'repair' | 'custody';
 
 export interface RecordPrint {
   id: string;
@@ -19,6 +19,7 @@ const BASE: Record<PrintKind, string> = {
   requisition: '/v1/requisitions',
   asset_request: '/v1/asset-requests',
   repair: '/v1/repairs',
+  custody: '/v1/assets',
 };
 
 export const printPath = (kind: PrintKind, id: string) => `${BASE[kind]}/${id}/print`;
@@ -26,10 +27,10 @@ export const printListPath = (kind: PrintKind, id: string) => `${BASE[kind]}/${i
 
 /** Requisitions and requests already serve a record's stored documents under /documents; repairs under /prints. */
 export const printFilePath = (kind: PrintKind, id: string, formId: string) =>
-  kind === 'repair' ? `${BASE[kind]}/${id}/prints/${formId}` : `${BASE[kind]}/${id}/documents/${formId}`;
+  (kind === 'repair' || kind === 'custody') ? `${BASE[kind]}/${id}/prints/${formId}` : `${BASE[kind]}/${id}/documents/${formId}`;
 
 export const printKindWords = (kind: PrintKind): string =>
-  kind === 'asset_request' ? 'request' : kind;
+  kind === 'asset_request' ? 'request' : kind === 'custody' ? 'custody record' : kind;
 
 export const recordPrintsApi = {
   /** Makes the next numbered copy and returns it. */
