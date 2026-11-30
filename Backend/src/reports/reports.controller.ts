@@ -125,6 +125,7 @@ export class ReportsController {
     UserRole.PROPERTY_CUSTODIAN,
   )
   async findAllForms(
+    @Req() req: AuthReq,
     @Query('page') page = 1,
     @Query('limit') limit = 50,
     @Query('formType') formType?: string,
@@ -138,6 +139,7 @@ export class ReportsController {
     const result = await this.svc.findAllForms(+page, +limit, {
       formType: formType as OfficialFormType | undefined,
       search,
+      viewerId: req.user.id,
     });
     return { message: 'Forms retrieved', data: result };
   }
@@ -210,11 +212,12 @@ export class ReportsController {
   )
   async downloadForm(
     @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: AuthReq,
     @Res() res: Response,
   ) {
-    const { form, buffer } = await this.svc.downloadForm(id);
+    const { form, buffer } = await this.svc.downloadForm(id, req.user.id);
     const date = form.generatedAt.toISOString().slice(0, 10);
-    const filename = `${form.formType}-${date}.pdf`;
+    const filename = `${form.documentNumber ?? `${form.formType}-${date}`}.pdf`;
     res.set({
       'Content-Type': 'application/pdf',
       'Content-Disposition': `attachment; filename="${filename}"`,

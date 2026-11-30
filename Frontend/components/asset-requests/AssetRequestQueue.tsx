@@ -67,8 +67,8 @@ function attachmentCount(n: number): string {
  * listed, and only custodians' own requests (which no custodian may decide)
  * are actionable.
  */
-export function AssetRequestQueue({ eyebrow, openId, focusId, adminFallback = false, pendingReturns = false, pendingRepairs = false, lossAndTheft = false, initialSearch = '', onReceived }: Readonly<{
-  eyebrow: string; openId?: string; focusId?: string; adminFallback?: boolean; pendingReturns?: boolean; pendingRepairs?: boolean; lossAndTheft?: boolean; initialSearch?: string; onReceived?: () => void;
+export function AssetRequestQueue({ eyebrow, openId, focusId, adminFallback = false, pendingReturns = false, pendingRepairs = false, lossAndTheft = false, initialSearch = '' }: Readonly<{
+  eyebrow: string; openId?: string; focusId?: string; adminFallback?: boolean; pendingReturns?: boolean; pendingRepairs?: boolean; lossAndTheft?: boolean; initialSearch?: string;
 }>) {
   const router = useRouter();
   const [routingNotification, setRoutingNotification] = useState(Boolean(focusId));
@@ -130,7 +130,7 @@ export function AssetRequestQueue({ eyebrow, openId, focusId, adminFallback = fa
           } else if (record.type === 'repair' && isOpen(record)) {
             router.replace('/asset-custodian/maintenance?view=repair-requests&request=' + request);
           } else if (record.type === 'return' && isOpen(record)) {
-            router.replace('/asset-custodian/custody?view=returns&request=' + request);
+            router.replace('/asset-custodian/pending-returns?request=' + request);
           } else {
             router.replace('/asset-custodian/returns-incidents?request=' + request);
           }
@@ -166,7 +166,6 @@ export function AssetRequestQueue({ eyebrow, openId, focusId, adminFallback = fa
     try {
       const res = await action();
       setSelected(res.data);
-      if (pendingReturns && res.data.status === 'completed') onReceived?.();
       setNotes('');
       setReason('');
       setReceiptFiles([]);

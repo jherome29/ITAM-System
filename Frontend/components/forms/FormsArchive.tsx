@@ -15,13 +15,13 @@ import { EmptyRow } from '@/components/ui/EmptyRow';
 import { Pager } from '@/components/ui/Pager';
 
 const PAGE_SIZE = 15;
-const TYPE_OPTIONS = [{ value: 'All', label: 'All form types' }, ...FORM_CATALOG.map((f) => ({ value: f.type, label: `${f.abbr} — ${f.name}` }))];
+const TYPE_OPTIONS = [{ value: 'All', label: 'All form types' }, { value: 'RECORD_PRINT', label: 'Paper copies' }, ...FORM_CATALOG.map((f) => ({ value: f.type, label: `${f.abbr} — ${f.name}` }))];
 
 
 /** What a stored form is about, in words: the asset, the requisition, or the period it reports on. */
 function subjectOf(form: FormMeta): string {
-  if (form.assetLabel) return form.assetLabel;
-  if (form.requisitionNumber) return `Requisition ${form.requisitionNumber}`;
+  const reference = form.requisitionNumber ? `Requisition ${form.requisitionNumber}` : form.requestNumber;
+  if (reference || form.assetLabel) return [reference, form.assetLabel].filter(Boolean).join(' \u00b7 ');
   return formByType(form.formType)?.group === 'period' ? 'Period report' : '—';
 }
 
@@ -122,8 +122,8 @@ export function FormsArchive({ refreshKey }: Readonly<{ refreshKey: number }>) {
                 {forms.map((form) => (
                   <tr key={form.id} className="hover:bg-blue-50/40">
                     <td className={tdClass}>
-                      <p className="font-bold text-slate-950">{formByType(form.formType)?.abbr ?? form.formType}</p>
-                      <p className="max-w-56 text-xs text-slate-500" title={formTypeLabel(form.formType)}>{formTypeLabel(form.formType)}</p>
+                      <p className="font-bold text-slate-950">{formByType(form.formType)?.abbr ?? formTypeLabel(form.formType)}</p>
+                      {formByType(form.formType) && <p className="max-w-56 text-xs text-slate-500" title={formTypeLabel(form.formType)}>{formTypeLabel(form.formType)}</p>}
                     </td>
                     <td className={tdClass}>{form.documentNumber ? <StatusChip status={form.documentNumber} tone="blue" /> : <span className="text-slate-500">—</span>}</td>
                     <td className={`${tdClass} max-w-56`} title={subjectOf(form)}>{subjectOf(form)}</td>

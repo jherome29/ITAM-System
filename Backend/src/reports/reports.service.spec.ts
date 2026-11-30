@@ -172,6 +172,20 @@ describe('ReportsService', () => {
       expect(result).toMatchObject({ data: [], total: 0, page: 1, limit: 50 });
     });
 
+    it('counts personal paper copies together with official forms', async () => {
+      mockFormRepo.findAndCount.mockResolvedValue([[], 24]);
+      const result = await service.findAllForms(1, 1, { viewerId: 'u-1' });
+
+      expect(result.total).toBe(24);
+      expect(mockFormRepo.findAndCount).toHaveBeenCalledWith(expect.objectContaining({
+        where: [
+          { formType: Not(OfficialFormType.RECORD_PRINT) },
+          { formType: OfficialFormType.RECORD_PRINT, generatedById: 'u-1' },
+        ],
+        take: 1,
+      }));
+    });
+
     // The archive used to show "asset 3fa85f64…" and no author: a custodian
     // could not tell which of fifty PARs was for which laptop.
     it('labels each form with its asset, requisition and author', async () => {
@@ -1720,6 +1734,21 @@ describe('ReportsService', () => {
       select: jest.fn().mockReturnThis(),
       where: jest.fn().mockReturnThis(),
       getOne: jest.fn().mockResolvedValue(returnValue),
+    });
+
+    it('allows only the author to download a paper copy from the archive', async () => {
+      const pdfContent = Buffer.from('pdf-data');
+      mockFormRepo.createQueryBuilder.mockReturnValue(
+        makeFormQb({
+          id: 'f-1',
+          formType: OfficialFormType.RECORD_PRINT,
+          generatedById: 'u-1',
+          pdfContent,
+        }),
+      );
+
+      await expect(service.downloadForm('f-1', 'u-1')).resolves.toMatchObject({ buffer: pdfContent });
+      await expect(service.downloadForm('f-1', 'u-2')).rejects.toThrow(NotFoundException);
     });
 
     it('returns form and buffer when found with pdfContent', async () => {

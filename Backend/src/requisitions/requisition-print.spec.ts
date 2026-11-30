@@ -91,6 +91,7 @@ describe('buildRequisitionPrint', () => {
     expect(facts['Needed by']).toBe('10/28/2026');
     expect(facts['Approving officer']).toBe('Maria Santos');
     expect(facts['Type']).toBe('New item');
+    expect(facts['Total quantity']).toBe('1');
   });
 
   it('says so when no approving officer is assigned yet', () => {

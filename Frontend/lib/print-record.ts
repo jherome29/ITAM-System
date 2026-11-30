@@ -5,6 +5,8 @@ import { recordPrintsApi, type PrintKind } from './api/record-prints';
 // asked for it is still running (browsers block a tab opened after an await), then pointed at the PDF once it
 // arrives. If the browser still refuses the tab, the PDF is downloaded instead, so the click never does nothing.
 
+export const FORMS_CHANGED_EVENT = 'aimrs:forms-changed';
+
 const REVOKE_AFTER_MS = 5 * 60 * 1000;
 
 function show(blob: Blob, tab: Window | null, documentNumber: string | null): void {
@@ -24,6 +26,7 @@ export function printRecord(kind: PrintKind, id: string): Promise<string | null>
   const tab = typeof window === 'undefined' ? null : window.open('', '_blank');
   return recordPrintsApi.print(kind, id).then(
     ({ blob, documentNumber }) => {
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event(FORMS_CHANGED_EVENT));
       show(blob, tab, documentNumber);
       return documentNumber;
     },
