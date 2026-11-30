@@ -1,7 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
 import { AssetDetailManager } from '@/components/assets/AssetDetailManager';
 import { AssetRegistryList } from '@/components/assets/AssetRegistryList';
-import { QrLookup } from '@/components/assets/QrLookup';
+import { BarcodeLookup } from '@/components/assets/BarcodeLookup';
 import { RegisterAssetForm } from '@/components/assets/RegisterAssetForm';
 import { ItAssetCustodianDashboard } from '@/components/it-asset-custodian/ItAssetCustodianDashboard';
 import { WorkflowPage } from '@/components/prototype/WorkflowPage';
@@ -60,7 +60,7 @@ export default async function AssetCustodianPage({ params, searchParams }: Reado
     if (child) return <AssetDetailManager assetId={child} basePath={basePath} formsPath="/asset-custodian/reports" />;
     return <AssetRegistryList key={segment} basePath={basePath} assetType={inventory.type} title={inventory.title} />;
   }
-  if (segment === 'qr-scanner') return <QrLookup detailBasePath={assetBasePath} eyebrow={eyebrow} />;
+  if (segment === 'qr-scanner') return <BarcodeLookup detailBasePath={assetBasePath} eyebrow={eyebrow} />;
   if (segment === 'reports') return <FormsWorkspaceContent eyebrow={eyebrow} />;
   if (!isLiveWorkflowPage(ProposedUserRole.ASSET_CUSTODIAN, segment)) notFound();
   return <WorkflowPage key={segment} role={ProposedUserRole.ASSET_CUSTODIAN} slug={segment} openId={openId} />;

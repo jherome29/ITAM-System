@@ -6,9 +6,11 @@ import { ScanBarcode } from 'lucide-react';
 import { buttonClass } from '@/components/ui/buttons';
 import { Notice } from '@/components/ui/Notice';
 
-export function InventoryTagCamera({ onScan, disabled = false }: Readonly<{
+export function InventoryTagCamera({ onScan, disabled = false, large = false }: Readonly<{
   onScan: (tag: string) => void;
   disabled?: boolean;
+  /** Full-width, full-size button: the main action of the Barcode Scanner page. */
+  large?: boolean;
 }>) {
   const [cameraOn, setCameraOn] = useState(false);
   const [ready, setReady] = useState(false);
@@ -75,13 +77,13 @@ export function InventoryTagCamera({ onScan, disabled = false }: Readonly<{
 
   return (
     <div className="space-y-2">
-      <button type="button" disabled={disabled} onClick={toggle} className={buttonClass({ variant: 'secondary', size: 'sm' })}>
-        <ScanBarcode size={16} aria-hidden="true" />
+      <button type="button" disabled={disabled} onClick={toggle} className={large ? `${buttonClass({ variant: 'primary' })} w-full` : buttonClass({ variant: 'secondary', size: 'sm' })}>
+        <ScanBarcode size={large ? 20 : 16} aria-hidden="true" />
         {cameraOn ? 'Stop camera' : 'Scan with camera'}
       </button>
       {cameraOn && !disabled && (
         <>
-          <video ref={video} autoPlay muted playsInline aria-label="Inventory tag camera preview" className="aspect-video w-full rounded-lg bg-slate-950 object-contain" />
+          <video ref={video} autoPlay muted playsInline aria-label="Inventory tag camera preview" className="aspect-[4/3] w-full rounded-lg bg-slate-950 object-contain sm:aspect-video" />
           <p role="status" className="text-sm text-slate-600">{ready ? 'Center the tag in the camera view.' : 'Starting camera…'}</p>
         </>
       )}
