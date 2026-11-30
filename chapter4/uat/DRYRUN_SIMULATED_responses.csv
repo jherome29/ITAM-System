@@ -1,0 +1,5 @@
+respondent_id,role,functionality_1,functionality_2,functionality_3,functionality_4,functionality_5,usability_1,usability_2,usability_3,usability_4,usability_5,svc_alignment_1,svc_alignment_2,svc_alignment_3,svc_alignment_4,svc_alignment_5,security_1,security_2,security_3,security_4,security_5,service_improvement_1,service_improvement_2,service_improvement_3,service_improvement_4,service_improvement_5
+SIM-E,Employee,5,5,4,4,5,4,4,3,5,5,5,5,4,4,4,5,5,4,5,4,4,4,5,4,4
+SIM-S,Supervisor,5,5,4,4,4,4,4,3,5,5,5,5,4,4,4,5,5,4,5,4,4,4,4,4,4
+SIM-C,Asset Custodian,5,5,5,4,5,4,3,3,4,4,5,4,4,5,4,5,5,4,4,4,4,4,4,4,4
+SIM-A,System Administrator,4,4,4,4,4,4,4,4,4,4,4,4,4,5,4,5,5,4,5,4,4,4,4,5,4

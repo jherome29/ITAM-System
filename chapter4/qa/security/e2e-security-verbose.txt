@@ -1,0 +1,31 @@
+▶ starting throwaway Postgres (docker-compose.e2e.yml)…
+ Network aimrs-e2e_default Creating 
+ Network aimrs-e2e_default Created 
+ Container aimrs_e2e_postgres Creating 
+ Container aimrs_e2e_postgres Created 
+ Container aimrs_e2e_postgres Starting 
+ Container aimrs_e2e_postgres Started 
+ Container aimrs_e2e_postgres Waiting 
+ Container aimrs_e2e_postgres Healthy 
+
+> backend@0.0.1 test:e2e
+> jest --config ./test/jest-e2e.json security.e2e-spec requisition-workflow property-roles audit-record-scope alternate-approver --verbose
+
+(node:25208) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:25208) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(node:25208) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(node:25208) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+Test Suites: 5 passed, 5 total
+Tests:       36 passed, 36 total
+Snapshots:   0 total
+Time:        27.317 s
+Ran all test suites matching security.e2e-spec|requisition-workflow|property-roles|audit-record-scope|alternate-approver.
+▶ tearing down the e2e Postgres…
+ Container aimrs_e2e_postgres Stopping 
+ Container aimrs_e2e_postgres Stopped 
+ Container aimrs_e2e_postgres Removing 
+ Container aimrs_e2e_postgres Removed 
+ Network aimrs-e2e_default Removing 
+ Network aimrs-e2e_default Removed 
+EXIT 0

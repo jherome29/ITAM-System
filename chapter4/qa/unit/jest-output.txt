@@ -1,0 +1,162 @@
+[31m[Nest] 20948  - [39m11/29/2026, 6:37:18 PM [31m  ERROR[39m [38;5;3m[GlobalExceptionFilter] [39m[31mPOST /api/v1/assets → 500[39m
+[31m[Nest] 20948  - [39m11/29/2026, 6:37:18 PM [31m  ERROR[39m [38;5;3m[GlobalExceptionFilter] [39m[31mError: relation "assets" does not exist
+    at Object.<anonymous> (D:\Documents(D)\CAPSTONE\Backend\src\common\filters\http-exception.filter.spec.ts:45:34)
+    at Promise.finally.completed (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1834:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1774:10)
+    at _callCircusTest (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1167:40)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at _runTestInContext (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1103:3)
+    at runTestWithContext (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:996:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1008:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1003:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at run (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:789:3)
+    at runAndTransformResultsToJestFormat (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:2300:21)
+    at jestAdapter (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\runner.js:111:19)
+    at runTestInternal (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:247:16)
+    at runTest (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:315:7)
+    at Object.worker (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:479:12)[39m
+[31m[Nest] 20948  - [39m11/29/2026, 6:37:18 PM [31m  ERROR[39m [38;5;3m[GlobalExceptionFilter] [39mObject(1) {
+  headers: {}
+}
+[31m[Nest] 20948  - [39m11/29/2026, 6:37:18 PM [31m  ERROR[39m [38;5;3m[GlobalExceptionFilter] [39m[31mPOST /api/v1/assets → 500[39m
+[31m[Nest] 20948  - [39m11/29/2026, 6:37:18 PM [31m  ERROR[39m [38;5;3m[GlobalExceptionFilter] [39m[31mError: upstream
+    at Object.<anonymous> (D:\Documents(D)\CAPSTONE\Backend\src\common\filters\http-exception.filter.spec.ts:88:21)
+    at Promise.finally.completed (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1834:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1774:10)
+    at _callCircusTest (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1167:40)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at _runTestInContext (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1103:3)
+    at runTestWithContext (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:996:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1008:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1003:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at run (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:789:3)
+    at runAndTransformResultsToJestFormat (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:2300:21)
+    at jestAdapter (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\runner.js:111:19)
+    at runTestInternal (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:247:16)
+    at runTest (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:315:7)
+    at Object.worker (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:479:12)[39m
+[31m[Nest] 20948  - [39m11/29/2026, 6:37:18 PM [31m  ERROR[39m [38;5;3m[GlobalExceptionFilter] [39mObject(1) {
+  headers: {}
+}
+[31m[Nest] 8164  - [39m11/29/2026, 6:37:59 PM [31m  ERROR[39m [38;5;3m[AssetRequestsService] [39m[31mAR-2026-0001: could not generate RECEIPT_RETURNED_PROPERTY[39m
+Error: pdf boom
+    at Object.<anonymous> (D:\Documents(D)\CAPSTONE\Backend\src\asset-requests\asset-requests.service.spec.ts:1127:9)
+    at Promise.finally.completed (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1834:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1774:10)
+    at _callCircusTest (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1167:40)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at _runTestInContext (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1103:3)
+    at runTestWithContext (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:996:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1008:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1003:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1003:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at run (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:789:3)
+    at runAndTransformResultsToJestFormat (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:2300:21)
+    at jestAdapter (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\runner.js:111:19)
+    at runTestInternal (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:247:16)
+    at runTest (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:315:7)
+    at Object.worker (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:479:12)
+[31m[Nest] 20392  - [39m11/29/2026, 6:38:24 PM [31m  ERROR[39m [38;5;3m[RequisitionsService] [39m[31mREQ-2026-0001: could not generate the return receipt for asset-uuid-1[39m
+Error: pdf down
+    at Object.<anonymous> (D:\Documents(D)\CAPSTONE\Backend\src\requisitions\requisitions.service.spec.ts:1505:9)
+    at Promise.finally.completed (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1834:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1774:10)
+    at _callCircusTest (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1167:40)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at _runTestInContext (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1103:3)
+    at runTestWithContext (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:996:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1008:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1003:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1003:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at run (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:789:3)
+    at runAndTransformResultsToJestFormat (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:2300:21)
+    at jestAdapter (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\runner.js:111:19)
+    at runTestInternal (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:247:16)
+    at runTest (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:315:7)
+    at Object.worker (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:479:12)
+[31m[Nest] 20392  - [39m11/29/2026, 6:38:25 PM [31m  ERROR[39m [38;5;3m[RequisitionsService] [39m[31mREQ-2026-0001: could not issue replacement unit asset-new[39m
+Error: db hiccup
+    at Object.<anonymous> (D:\Documents(D)\CAPSTONE\Backend\src\requisitions\requisitions.service.spec.ts:1662:34)
+    at Promise.finally.completed (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1834:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1774:10)
+    at _callCircusTest (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1167:40)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at _runTestInContext (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1103:3)
+    at runTestWithContext (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:996:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1008:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1003:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1003:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1003:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at run (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:789:3)
+    at runAndTransformResultsToJestFormat (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:2300:21)
+    at jestAdapter (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\runner.js:111:19)
+    at runTestInternal (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:247:16)
+    at runTest (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:315:7)
+    at Object.worker (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:479:12)
+-------------------------------|---------|----------|---------|---------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+File                           | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s                                                                                                                                                                                                                                
+-------------------------------|---------|----------|---------|---------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+All files                      |   91.67 |       86 |   91.33 |   91.67 |                                                                                                                                                                                                                                                  
+ admin                         |     100 |      100 |     100 |     100 |                                                                                                                                                                                                                                                  
+  admin.controller.ts          |     100 |      100 |     100 |     100 |                                                                                                                                                                                                                                                  
+  admin.service.ts             |     100 |      100 |     100 |     100 |                                                                                                                                                                                                                                                  
+ asset-requests                |   94.54 |    88.19 |   91.52 |   94.54 |                                                                                                                                                                                                                                                  
+  asset-requests.controller.ts |   94.13 |      100 |   85.71 |   94.13 | 242-255,261-263                                                                                                                                                                                                                                  
+  asset-requests.service.ts    |   94.79 |    89.02 |   92.68 |   94.79 | 323-324,330-333,384-388,862,924-927,1025-1038,1185-1213,1217-1222                                                                                                                                                                                
+  attachment-files.ts          |   92.92 |    76.66 |     100 |   92.92 | 31,33-34,46,48-49,51-52                                                                                                                                                                                                                          
+ assets                        |   87.65 |    83.46 |    85.5 |   87.65 |                                                                                                                                                                                                                                                  
+  asset-repairs.service.ts     |    93.2 |    75.78 |   83.87 |    93.2 | 137-140,307-310,331-337,341-348,355-369,373-374,559-560,587-588                                                                                                                                                                                  
+  assets.service.ts            |   84.83 |    85.42 |   86.48 |   84.83 | 212-215,217-218,290-293,296-304,306-314,348-353,363-408,588-589,764-768,874-902,956-959,961-964,1002-1020,1068-1116,1119-1132,1135-1157,1183-1191,1195-1198,1202,1204-1207,1275-1278,1368-1370,1435-1438,1502-1503,1508-1511,1513-1516,1588-1592 
+  replacement-eligibility.ts   |     100 |      100 |     100 |     100 |                                                                                                                                                                                                                                                  
+ audit                         |   97.82 |    89.06 |   91.66 |   97.82 |                                                                                                                                                                                                                                                  
+  audit.service.ts             |   97.82 |    89.06 |   91.66 |   97.82 | 233-238                                                                                                                                                                                                                                          
+ auth                          |   74.75 |      100 |   66.66 |   74.75 |                                                                                                                                                                                                                                                  
+  auth.service.ts              |   74.75 |      100 |   66.66 |   74.75 | 218-274,280-300                                                                                                                                                                                                                                  
+ auth/guards                   |     100 |      100 |     100 |     100 |                                                                                                                                                                                                                                                  
+  roles.guard.ts               |     100 |      100 |     100 |     100 |                                                                                                                                                                                                                                                  
+ health                        |     100 |      100 |     100 |     100 |                                                                                                                                                                                                                                                  
+  health.controller.ts         |     100 |      100 |     100 |     100 |                                                                                                                                                                                                                                                  
+ notifications                 |     100 |      100 |     100 |     100 |                                                                                                                                                                                                                                                  
+  notifications.service.ts     |     100 |      100 |     100 |     100 |                                                                                                                                                                                                                                                  
+ reports                       |   93.19 |    79.85 |   96.55 |   93.19 |                                                                                                                                                                                                                                                  
+  reports.service.ts           |   93.19 |    79.85 |   96.55 |   93.19 | 765-766,946-951,971-975,998-1001,1024-1028,1031-1039,1042-1051,1058-1071,1121-1132,1148-1155,1158-1169,1405-1415                                                                                                                                 
+ requisitions                  |   91.24 |    85.98 |   93.02 |   91.24 |                                                                                                                                                                                                                                                  
+  requisitions.service.ts      |   91.24 |    85.98 |   93.02 |   91.24 | 238-244,469-519,523-529,592-643,1284-1287,1335-1338,1346-1349,1374-1377,1383-1386,1389-1392,1397-1400,1407-1410,1500-1503,1553-1556,1565-1567,1569-1572,1583-1586,1609-1612,1657-1661,1836-1839,1890,1894-1896,1898-1899,2009-2011               
+ system-config                 |    98.7 |    97.14 |   95.83 |    98.7 |                                                                                                                                                                                                                                                  
+  system-config.service.ts     |    98.7 |    97.14 |   95.83 |    98.7 | 165-166,175                                                                                                                                                                                                                                      
+ users                         |   97.82 |    95.58 |   94.11 |   97.82 |                                                                                                                                                                                                                                                  
+  users.service.ts             |   97.82 |    95.58 |   94.11 |   97.82 | 58-64,80-81,258-259                                                                                                                                                                                                                              
+-------------------------------|---------|----------|---------|---------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+=============================== Coverage summary ===============================
+Statements   : 91.67% ( 8738/9531 )
+Branches     : 86% ( 1450/1686 )
+Functions    : 91.33% ( 253/277 )
+Lines        : 91.67% ( 8738/9531 )
+================================================================================
+
+Test Suites: 48 passed, 48 total
+Tests:       993 passed, 993 total
+Snapshots:   0 total
+Time:        223.029 s
+Ran all test suites.
+EXIT 0

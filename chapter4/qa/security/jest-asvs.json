@@ -1,0 +1,11 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": ".",
+  "testEnvironment": "node",
+  "testRegex": "asvs\\.e2e-spec\\.ts$",
+  "transform": {
+    "^.+\\.ts$": ["ts-jest", { "tsconfig": "<rootDir>/../../../Backend/tsconfig.json", "diagnostics": false }]
+  },
+  "maxWorkers": 1,
+  "testTimeout": 120000
+}

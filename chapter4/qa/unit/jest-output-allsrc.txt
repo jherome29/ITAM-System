@@ -1,0 +1,128 @@
+[31m[Nest] 28488  - [39m11/29/2026, 6:45:10 PM [31m  ERROR[39m [38;5;3m[AssetRequestsService] [39m[31mAR-2026-0001: could not generate RECEIPT_RETURNED_PROPERTY[39m
+Error: pdf boom
+    at Object.<anonymous> (D:\Documents(D)\CAPSTONE\Backend\src\asset-requests\asset-requests.service.spec.ts:1127:9)
+    at Promise.finally.completed (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1834:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1774:10)
+    at _callCircusTest (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1167:40)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at _runTestInContext (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1103:3)
+    at runTestWithContext (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:996:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1008:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1003:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1003:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at run (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:789:3)
+    at runAndTransformResultsToJestFormat (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:2300:21)
+    at jestAdapter (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\runner.js:111:19)
+    at runTestInternal (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:247:16)
+    at runTest (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:315:7)
+    at Object.worker (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:479:12)
+[31m[Nest] 28488  - [39m11/29/2026, 6:45:18 PM [31m  ERROR[39m [38;5;3m[RequisitionsService] [39m[31mREQ-2026-0001: could not generate the return receipt for asset-uuid-1[39m
+Error: pdf down
+    at Object.<anonymous> (D:\Documents(D)\CAPSTONE\Backend\src\requisitions\requisitions.service.spec.ts:1505:9)
+    at Promise.finally.completed (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1834:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1774:10)
+    at _callCircusTest (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1167:40)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at _runTestInContext (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1103:3)
+    at runTestWithContext (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:996:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1008:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1003:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1003:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at run (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:789:3)
+    at runAndTransformResultsToJestFormat (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:2300:21)
+    at jestAdapter (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\runner.js:111:19)
+    at runTestInternal (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:247:16)
+    at runTest (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:315:7)
+    at Object.worker (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:479:12)
+[31m[Nest] 28488  - [39m11/29/2026, 6:45:18 PM [31m  ERROR[39m [38;5;3m[RequisitionsService] [39m[31mREQ-2026-0001: could not issue replacement unit asset-new[39m
+Error: db hiccup
+    at Object.<anonymous> (D:\Documents(D)\CAPSTONE\Backend\src\requisitions\requisitions.service.spec.ts:1662:34)
+    at Promise.finally.completed (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1834:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1774:10)
+    at _callCircusTest (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1167:40)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at _runTestInContext (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1103:3)
+    at runTestWithContext (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:996:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1008:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1003:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1003:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1003:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at run (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:789:3)
+    at runAndTransformResultsToJestFormat (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:2300:21)
+    at jestAdapter (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\runner.js:111:19)
+    at runTestInternal (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:247:16)
+    at runTest (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:315:7)
+    at Object.worker (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:479:12)
+[31m[Nest] 27612  - [39m11/29/2026, 6:45:28 PM [31m  ERROR[39m [38;5;3m[GlobalExceptionFilter] [39m[31mPOST /api/v1/assets → 500[39m
+[31m[Nest] 27612  - [39m11/29/2026, 6:45:28 PM [31m  ERROR[39m [38;5;3m[GlobalExceptionFilter] [39m[31mError: relation "assets" does not exist
+    at Object.<anonymous> (D:\Documents(D)\CAPSTONE\Backend\src\common\filters\http-exception.filter.spec.ts:45:34)
+    at Promise.finally.completed (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1834:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1774:10)
+    at _callCircusTest (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1167:40)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at _runTestInContext (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1103:3)
+    at runTestWithContext (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:996:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1008:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1003:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at run (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:789:3)
+    at runAndTransformResultsToJestFormat (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:2300:21)
+    at jestAdapter (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\runner.js:111:19)
+    at runTestInternal (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:247:16)
+    at runTest (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:315:7)
+    at Object.worker (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:479:12)[39m
+[31m[Nest] 27612  - [39m11/29/2026, 6:45:28 PM [31m  ERROR[39m [38;5;3m[GlobalExceptionFilter] [39mObject(1) {
+  headers: {}
+}
+[31m[Nest] 27612  - [39m11/29/2026, 6:45:28 PM [31m  ERROR[39m [38;5;3m[GlobalExceptionFilter] [39m[31mPOST /api/v1/assets → 500[39m
+[31m[Nest] 27612  - [39m11/29/2026, 6:45:28 PM [31m  ERROR[39m [38;5;3m[GlobalExceptionFilter] [39m[31mError: upstream
+    at Object.<anonymous> (D:\Documents(D)\CAPSTONE\Backend\src\common\filters\http-exception.filter.spec.ts:88:21)
+    at Promise.finally.completed (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1834:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1774:10)
+    at _callCircusTest (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1167:40)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at _runTestInContext (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1103:3)
+    at runTestWithContext (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:996:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1008:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at _runTestsForDescribeBlockOnce (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:1003:11)
+    at _runTestsForDescribeBlock (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:824:5)
+    at run (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:789:3)
+    at runAndTransformResultsToJestFormat (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\jestAdapterInit.js:2300:21)
+    at jestAdapter (D:\Documents(D)\CAPSTONE\node_modules\jest-circus\build\runner.js:111:19)
+    at runTestInternal (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:247:16)
+    at runTest (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:315:7)
+    at Object.worker (D:\Documents(D)\CAPSTONE\node_modules\jest-runner\build\testWorker.js:479:12)[39m
+[31m[Nest] 27612  - [39m11/29/2026, 6:45:28 PM [31m  ERROR[39m [38;5;3m[GlobalExceptionFilter] [39mObject(1) {
+  headers: {}
+}
+
+=============================== Coverage summary ===============================
+Statements   : 85.12% ( 15561/18280 )
+Branches     : 84.47% ( 1818/2152 )
+Functions    : 73.25% ( 356/486 )
+Lines        : 85.12% ( 15561/18280 )
+================================================================================
+
+Test Suites: 48 passed, 48 total
+Tests:       993 passed, 993 total
+Snapshots:   0 total
+Time:        65.377 s
+Ran all test suites.
+EXIT 0
