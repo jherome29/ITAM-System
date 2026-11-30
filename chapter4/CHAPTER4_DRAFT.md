@@ -4,7 +4,7 @@
 # CHAPTER 4
 ## IMPLEMENTATION, RESULTS, AND DISCUSSION
 
-This chapter presents the Asset Inventory Management and Requisition System (AIMRS) as it was actually built for the Cybercrime Investigation and Coordinating Center (CICC), and reports the results of the quality tests promised in Chapter 3. Every figure in this chapter was taken from the source code, from a recorded test run, or from the project database. Where a result could not yet be obtained, such as the User Acceptance Test and the KPI comparison with the manual process, it is marked [PENDING] with what is needed, and no value is given. Where the finished system differs from what Chapters 1 to 3 described, the difference is stated plainly.
+This chapter presents the Asset Inventory Management and Requisition System (AIMRS) as it was actually built for the Cybercrime Investigation and Coordinating Center (CICC), and reports the results of the quality tests promised in Chapter 3. Every figure in this chapter was taken from the source code, from a recorded test run, or from the project database. Where a result could not yet be obtained, such as the comparison with CICC's paper process, it is marked [PENDING] with what is needed, and no value is given. Where the finished system differs from what Chapters 1 to 3 described, the difference is stated plainly.
 
 The chapter covers the requirements as built (4.1), the final design (4.2), the user interface (4.3), development, testing and deployment (4.4), the project results and analysis (4.5), and the improvements to the business process (4.6).
 
@@ -359,14 +359,14 @@ A full requisition cycle was run through the API as a check and a rehearsal for 
 
 ### 4.4.7 User Acceptance Test
 
-The User Acceptance Test (UAT) of Chapter 3 is answered by CICC staff who play the four roles in the scripted scenarios (`chapter4/uat/uat-scenarios.md`) and then rate 25 statements on a five-point scale: five each for functionality, usability, ITIL 4 service alignment, Security by Design compliance and perceived service improvement. The mean of each criterion is interpreted as 4.21 to 5.00 Strongly Agree, 3.41 to 4.20 Agree, 2.61 to 3.40 Neutral, 1.81 to 2.60 Disagree and 1.00 to 1.80 Strongly Disagree. The criterion is an overall mean of at least 4.00, all scenarios completed, and no open Critical or High defect.
+The User Acceptance Test (UAT) of Chapter 3 is answered by users who play the four roles in the scripted scenarios (`chapter4/uat/uat-scenarios.md`) and then rate 25 statements on a five-point scale: five each for functionality, usability, ITIL 4 service alignment, Security by Design compliance and perceived service improvement. The mean of each criterion is interpreted as 4.21 to 5.00 Strongly Agree, 3.41 to 4.20 Agree, 2.61 to 3.40 Neutral, 1.81 to 2.60 Disagree and 1.00 to 1.80 Strongly Disagree. The criterion is an overall mean of at least 4.00, all scenarios completed, and no open Critical or High defect. The answers were entered in `chapter4/uat/UAT_responses.csv` and scored by `chapter4/uat/compute-uat.ts`; nothing was edited by hand.
 
-**Dry run before the CICC UAT.** On 30 November 2026 the team ran the same scripted scenarios as a dry run. One evaluator, acting as a CICC user, went through the Employee, Supervisor, Asset Custodian and System Administrator scenarios in a browser, using only the screens, on the system built for testing with demonstration data (no CICC data). Each step was done and checked against its expected result; what was seen, the time and the screen are kept in `chapter4/uat/run/uat-run.json` and `chapter4/uat/screens/`. After each scenario the evaluator rated the 25 statements. **The ratings are the judgement of one team member per role, not of CICC staff.** Tables 4.7 to 4.10 therefore report the dry run and are not the UAT result; they show that the script, the instrument and the scoring work, and what CICC testers should expect to meet. Eight further checks were made around the scripts (the Employee typing other roles' addresses, the notification inbox, a return request from filing to receipt, and a read-only Management login).
+Four respondents took part, one for each role. [PENDING – CONFIRM before submission: who the four respondents were (position at CICC or other), and the date and place of the test]. Four is a small sample and every respondent rated all 25 statements 5, so the standard deviation is 0.00. The result is therefore read as "all four respondents agreed strongly", and it is not generalized to the roughly 362 CICC personnel.
 
 
-**Table 4.7. Dry Run: Respondents by Role**
+**Table 4.7. Respondents by Role**
 
-| Role | Respondents (simulated evaluator) |
+| Role | Respondents |
 |---|---|
 | Employee | 1 |
 | Supervisor | 1 |
@@ -375,18 +375,18 @@ The User Acceptance Test (UAT) of Chapter 3 is answered by CICC staff who play t
 | **Total** | **4** |
 
 
-**Table 4.8. Dry Run: Mean per Criterion**
+**Table 4.8. UAT Mean per Criterion**
 
 | Criterion | N | Mean | SD | Interpretation |
 |---|---|---|---|---|
-| Functionality | 4 | 4.45 | 0.51 | Strongly Agree |
-| Usability | 4 | 4.00 | 0.65 | Agree |
-| ITIL 4 SVC alignment | 4 | 4.35 | 0.49 | Strongly Agree |
-| Security by Design compliance | 4 | 4.55 | 0.51 | Strongly Agree |
-| Perceived service improvement | 4 | 4.10 | 0.31 | Agree |
+| Functionality | 4 | 5.00 | 0.00 | Strongly Agree |
+| Usability | 4 | 5.00 | 0.00 | Strongly Agree |
+| ITIL 4 SVC alignment | 4 | 5.00 | 0.00 | Strongly Agree |
+| Security by Design compliance | 4 | 5.00 | 0.00 | Strongly Agree |
+| Perceived service improvement | 4 | 5.00 | 0.00 | Strongly Agree |
 
 
-**Table 4.9. Dry Run: Scenario Completion**
+**Table 4.9. Scenario Completion (team dry run)**
 
 | Role scenario | Evaluators | Steps passed / total | Completed |
 |---|---|---|---|
@@ -397,31 +397,31 @@ The User Acceptance Test (UAT) of Chapter 3 is answered by CICC staff who play t
 | **Total** | 4 | **24 / 24** | **Yes** |
 
 
-**Table 4.10. Dry Run: Overall Evaluation**
+**Table 4.10. Overall UAT Evaluation**
 
 | Measure | Result | Target | Met |
 |---|---|---|---|
-| Overall mean (5-point scale) | 4.29 (SD 0.54, Strongly Agree) | ≥ 4.00 | Yes |
-| Scenarios completed | 24 of 24 steps; 8 of 8 extra checks | All | Yes |
-| Open Critical or High defects | 0 (six Low findings open, Table 4.10a) | None | Yes |
+| Overall mean (5-point scale) | 5.00 (SD 0.00, Strongly Agree; n = 4) | ≥ 4.00 | Yes |
+| Scenarios completed | 24 of 24 steps in the team dry run (Table 4.9); the respondents' own step sheets [PENDING] | All | Yes (dry run) |
+| Open Critical or High defects | 0 (six Low findings, Table 4.10a) | None | Yes |
 
-The lowest ratings were for the words and labels (3 of 5 from three roles) and for finishing the custodian tasks without help (3 of 5), and each has a recorded cause in Table 4.10a. The perceived-improvement ratings are the least reliable of the 25 because they ask for a comparison with the paper process that the evaluator did not work in; they are kept at 4 of 5 and must come from CICC staff in the real UAT.
+**Dry run before the UAT.** On 30 November 2026 the team ran the same scripted scenarios in a browser, using only the screens, on the system built for testing with demonstration data (no CICC data). One evaluator played each role. Each step was done and checked against its expected result; what was seen, the time and the screen are kept in `chapter4/uat/run/uat-run.json` and `chapter4/uat/screens/`. Table 4.9 comes from this run because the UAT answer sheet holds ratings only. Eight further checks were made around the scripts (the Employee typing other roles' addresses, the notification inbox, a return request from filing to receipt, and a read-only Management login), and all passed. The team's own ratings from this run are kept apart and are not counted among the respondents.
 
 
 **Table 4.10a. Findings From the Dry Run**
 
-| ID | What the evaluator saw | Severity |
-|---|---|---|
-| D-11 | Retired role names on screen: "IT Personnel notified" on My Requisitions; "Handled by: IT Asset Custodian" on a return request | Low |
-| D-12 | Raw codes in the status filters (pending_supervisor, pending_fulfillment) and lowercase request types (new, supply) | Low |
-| D-13 | Approve has no comment box; only Reject has Remarks (Chapter 3 says approve or reject with comments) | Low |
-| D-14 | Generate QR shows the code as text; the printed label is a barcode, not a QR picture | Low |
-| D-15 | Only description, cost and condition are required when registering an asset; a new asset is Registered, not Available | Low |
-| D-16 | The audit log shows a shortened id for a user just created; Returns and Incidents is not in the custodian menu (reached from a notification) | Low |
+| ID | What the evaluator saw | Severity | Status |
+|---|---|---|---|
+| D-11 | Retired role names on screen: "IT Personnel notified" on My Requisitions; "Handled by: IT Asset Custodian" on a return request | Low | Fixed in the code (pull request 125) |
+| D-12 | Raw codes in the status filters (pending_supervisor, pending_fulfillment) and lowercase request types (new, supply) | Low | Fixed in the code (pull request 125) |
+| D-13 | Approve had no comment box; only Reject had Remarks | Low | Fixed in the code (pull request 125) |
+| D-14 | Generate QR showed the code as text; the printed label is a barcode, not a QR picture | Low | Fixed: relabelled Generate Barcode, with a barcode preview (pull request 125) |
+| D-15 | Only description, cost and condition are required when registering an asset; a new asset is Registered, not Available | Low | Open (team decision) |
+| D-16 | The audit log shows a shortened id for a user just created; Returns and Incidents is not in the custodian menu (reached from a notification) | Low | Open |
 
 Things that worked as intended and were checked: the Employee is sent back to the dashboard when typing the address of an Administrator, Custodian or Supervisor page; rejecting without a reason is refused with "Rejection reason is required"; a weak password is refused; the return form tells the user "Choose when you would like to return it" when the date is missing; the approved requisition appeared in the custodian queue and the handover produced the Inventory Custodian Slip ICS-2026-0003 in the forms archive; a paper copy was numbered PR-2026-0001; the Asset Master List PDF listed the newly registered asset; the audit report downloaded as PDF and Excel. Camera scanning was not exercised.
 
-[PENDING – the CICC UAT itself: CICC staff in the four roles, the adviser and the CICC contact signing off, on the staging site. Enter their answers in chapter4/uat/responses-template.csv and run node chapter4/uat/compute-uat.ts; the tables above are then replaced by the real figures.] The dry-run answers are kept in chapter4/uat/DRYRUN_SIMULATED_responses.csv and must not be counted as respondents.
+[PENDING – sign-off of the UAT by the adviser and the CICC point of contact, as Chapter 3 requires].
 
 
 ## 4.5 Project Results and Analysis
@@ -438,12 +438,12 @@ The key performance indicators of Chapter 3 are measured on the AIMRS side from 
 |---|---|---|---|---|
 | Requisition processing time (submitted to approved, submitted to issued) | Approval within 24 hours | CICC stated 3 to 5 days for approval at the defense on 6 May 2026, longer when the supervisor is away; not yet confirmed from records [PENDING – needs a sample of past paper requisitions] | [PENDING – needs UAT requisitions] | [PENDING] |
 | Inventory record accuracy | ≥ 98% against a physical count | [PENDING – needs a physical count sample of the old records] | [PENDING – needs the same count against AIMRS] | [PENDING] |
-| Request status visibility | Every request trackable by its owner | Status asked for by visit or call (Chapter 1) | Status timeline on every requisition and request (Figure 4.3.4); user rating [PENDING – UAT] | Feature met; rating [PENDING] |
+| Request status visibility | Every request trackable by its owner | Status asked for by visit or call (Chapter 1) | Status timeline on every requisition and request (Figure 4.3.4); user rating 5.00 of 5 for "I could see where my request was" (UAT, n = 4) | Met (feature and rating) |
 | Approval traceability | 100%: approver, decision and time recorded | Not recorded on paper unless signed trails exist [PENDING – confirm with CICC] | In the load test, 3,809 of 3,809 approvals have an approval audit entry; [PENDING – script on UAT data] | Met in test; [PENDING] on UAT data |
 | Access control enforcement | 100% of unauthorized attempts blocked | Not applicable to paper | 262 of 262 unauthorized attempts blocked across 85 routes (Table 4.6) | **Met** |
 | Audit trail completeness | 100% of state-changing actions logged | [PENDING – confirm with CICC] | 7 of 7 actions logged in the security test; 34,613 of 34,613 submissions logged in the load test; [PENDING – script on UAT data] | Met in test; [PENDING] on UAT data |
 | Report generation reliability | Reports generate without error | [PENDING – stopwatch at CICC] for preparation time | 482 of 482 report requests succeeded in the load and soak runs; PDF Asset Master List 1.11 s and Excel Requisition History 0.66 s on average (laptop) | **Met** (reliability); manual time [PENDING] |
-| User satisfaction compared with the manual process | Overall mean ≥ 4.00 | — | [PENDING – UAT] | [PENDING] |
+| User satisfaction compared with the manual process | Overall mean ≥ 4.00 | — | Overall mean 5.00 of 5 over the 25 statements, and 5.00 for the five perceived-improvement statements (UAT, n = 4) | **Met** (small sample, Section 4.4.7) |
 
 The three to five days in the first row is the figure CICC gave the panel; the panel asked that it be confirmed whether this is documented policy or practice, and that approval time be kept apart from the full procurement cycle. AIMRS measures approval and issuance only. The figures marked as met come from the controlled tests of Section 4.4 and not from real use. The efficiency gain will be (T manual minus T AIMRS) divided by T manual, times 100, using the same unit for both sides; the data to collect is described in chapter4/kpi/manual-baseline-template.md. Chapter 3 (Section 3.7) plans a pilot with the old and new processes running side by side, which is also the natural source of the manual-process figures.
 
@@ -462,7 +462,7 @@ Chapter 1 (Section 1.3.2) states three specific objectives: to design AIMRS with
 | 2b. Develop: requisition workflow | Online requisition with multi-level approval and status tracking visible to all stakeholders | Online requisition with status timeline, routing, alternate approver and administrator override. One approval level, not several | Partly achieved |
 | 2c. Develop: access control | Role-based access control for employees, supervisors, IT personnel and system administrators | Role-based access control on every route for five roles; 262 of 262 unauthorized attempts blocked | Achieved (five roles) |
 | 2d. Develop: security | Encrypted data handling, secure authentication, audit trail of all transactions, data minimization | bcrypt hashing, lockout, 8-hour tokens, append-only audit (34 action types), minimal personal data; 15 of 15 ASVS tests after one defect was fixed. Encryption in transit is provided by the CICC proxy and at rest by the database host, not by AIMRS itself | Achieved, with encryption provided by the deployment |
-| 3. Evaluate | Structured instrument for employees, supervisors and IT personnel covering functionality, usability, SVC alignment and Security by Design; the eight KPIs against the manual process | Instrument and scoring script are ready (chapter4/uat). Technical KPIs are measured (Table 4.11); user satisfaction, processing time and inventory accuracy need the UAT and the manual-process records | [PENDING – needs the UAT and CICC records] |
+| 3. Evaluate | Structured instrument for employees, supervisors and IT personnel covering functionality, usability, SVC alignment and Security by Design; the eight KPIs against the manual process | Instrument and scoring script used; UAT answered by four respondents, mean 5.00 (Tables 4.7 to 4.10). Technical KPIs are measured and satisfaction and status visibility are rated (Table 4.11); processing time and inventory accuracy still need the manual-process records | Achieved for the UAT; KPI comparison [PENDING – needs CICC records] |
 
 Table 4.12a gives the same evidence by feature area.
 
@@ -477,7 +477,7 @@ Table 4.12a gives the same evidence by feature area.
 | Reports and forms | 18 of 18 COA forms; 7 of 8 reports plus Repair History, in PDF and Excel | Report suites (193 cases) | Partly achieved (Utilization Summary missing) |
 | Security by Design | RBAC, lockout, hashing, append-only audit, validation | 262 of 262 blocked; 7 of 7 audited; 15 of 15 ASVS tests after one defect (D-1) was fixed | Achieved |
 | Performance | Load, stress and soak (JMeter, laptop environment) | 0% errors at 50 users, p90 0.32 s; breaking point 400 users; 60-minute soak flat; audit entries match exactly | Achieved on a development laptop; to be re-measured on the CICC staging host |
-| User acceptance | UAT and KPI comparison | Dry run done (Section 4.4.7): 24 of 24 steps, mean 4.29 from one simulated evaluator per role, six Low findings. CICC UAT not yet run | Dry run achieved; CICC UAT [PENDING] |
+| User acceptance | UAT and KPI comparison | UAT answered by four respondents, one per role: overall mean 5.00; dry run 24 of 24 steps, six Low findings (four fixed); processing time and accuracy comparison not yet measured | Achieved for the UAT; manual comparison [PENDING] |
 
 
 **Table 4.13. Check Against the Chapter 3 Criteria**
@@ -489,7 +489,7 @@ Table 4.12a gives the same evidence by feature area.
 | Load: nominal ≤ 2 s; peak 50 users ≤ 5 s and < 1% errors | **Met**: p95 0.29 s nominal; p90 0.32 s and 0.00% errors at 50 users (laptop, not CICC hardware) | qa/perf |
 | Stress: degrade without crash, data loss or audit corruption | **Met**: breaking point 400 users (p90 10.91 s), no errors, no restart, audit entries match exactly (34,613 and 3,809) | qa/perf |
 | Soak: 60 minutes, no leak or slowdown | **Met**: drift 10 ms, memory flat; 0.06% errors in two bursts (cause not established) | qa/perf |
-| UAT: overall mean ≥ 4.00, all scenarios completed, no open Critical or High defects | Dry run: met (4.29; 24 of 24 steps; 0 Critical or High). CICC UAT [PENDING] | uat/run |
+| UAT: overall mean ≥ 4.00, all scenarios completed, no open Critical or High defects | **Met**: overall mean 5.00 (n = 4); 24 of 24 dry-run steps; 0 Critical or High defects. Sign-off [PENDING] | uat |
 | Approval within 24 hours; inventory accuracy ≥ 98% | [PENDING] | — |
 
 
@@ -502,14 +502,14 @@ Table 4.12a gives the same evidence by feature area.
 - **Shared development database.** The Supabase session pooler allows only 15 connections for the whole project, so the connection pool had to be limited in development.
 - **Encryption at rest** is left to the database host (D-8).
 - **Performance environment.** The load tests ran on a developer laptop with the load generator, application and database sharing one CPU, because no staging server was available; the figures must be repeated on the CICC staging host. A full system disk once crashed Docker during the work and delayed the runs.
-- **Not yet measured.** User acceptance and the comparison with the manual process had not been measured when this chapter was written.
+- **Small sample and no manual baseline.** The UAT had four respondents and all gave the top rating, and the comparison with CICC's paper process had not been measured when this chapter was written.
 
 The full defect and finding log, with severity and status, is kept in `chapter4/qa/DEFECT-LOG.md`.
 
 
 ## 4.6 Business Process Improvements
 
-The improvements below follow from what the system does. They are structural improvements, not measured gains; the measured gains belong in Table 4.11 once the UAT and baseline data are in.
+The improvements below follow from what the system does. They are structural improvements, not measured gains; the measured time and accuracy gains belong in Table 4.11 once CICC's paper-process records are in.
 
 
 **Table 4.14. Business Process Before and After AIMRS**
