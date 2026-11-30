@@ -59,8 +59,8 @@ import { SystemConfigService } from '../system-config/system-config.service';
 /** How each fulfilling role is named in requester-facing notifications. */
 const FULFILLER_LABEL: Partial<Record<UserRole, string>> = {
   [UserRole.ASSET_CUSTODIAN]: 'Asset Custodian',
-  [UserRole.IT_PERSONNEL]: 'IT Asset Custodian',
-  [UserRole.PROPERTY_CUSTODIAN]: 'Property Custodian',
+  [UserRole.IT_PERSONNEL]: 'Asset Custodian',
+  [UserRole.PROPERTY_CUSTODIAN]: 'Asset Custodian',
 };
 
 /** Who submitted a requisition — just enough for an approver or custodian to

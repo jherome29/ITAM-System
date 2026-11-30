@@ -15,6 +15,20 @@ const STATUS_LABELS: Record<string, string> = {
   cancelled: 'Cancelled',
 };
 
+const TYPE_LABELS: Record<string, string> = {
+  new: 'New item',
+  replacement: 'Replacement',
+  repair: 'Repair',
+  supply: 'Supply',
+};
+
+/** Plain-language request type (the API value is lowercase: new, replacement, supply). */
+export function requisitionTypeLabel(type: string): string {
+  if (TYPE_LABELS[type]) return TYPE_LABELS[type];
+  const words = type.replaceAll('_', ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 export function requisitionStatusLabel(status: string): string {
   if (STATUS_LABELS[status]) return STATUS_LABELS[status];
   const words = status.replaceAll('_', ' ');

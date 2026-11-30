@@ -20,7 +20,7 @@ import {
   stockProblem,
   type StockOption,
 } from '@/lib/requisitions/supply-stock';
-import { formatDate, requesterLabel, requisitionStatusLabel } from '@/lib/requisitions/requisition-view';
+import { formatDate, requesterLabel, requisitionStatusLabel, requisitionTypeLabel } from '@/lib/requisitions/requisition-view';
 import { rowActionMode } from '@/lib/workflow/row-action';
 import { detailActions, rowActionLabel } from '@/lib/workflow/actions';
 import { assetApiToRow, humanize, unitAssets, type AssetRow } from '@/lib/workflow/asset-rows';
@@ -552,7 +552,7 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{ role: ProposedUs
         onChange={(value) => { setSearch(value); setPage(1); }}
         placeholder="Search records"
         filters={[
-          ...(!isDisposalPage ? [{ label: 'All statuses', value: statusFilter, options: statuses, onChange: (value: string) => { setStatusFilter(value); setPage(1); } }] : []),
+          ...(!isDisposalPage ? [{ label: 'All statuses', value: statusFilter, options: statuses.map((status) => (status === 'All' ? status : { value: status, label: requisitionStatusLabel(status) })), onChange: (value: string) => { setStatusFilter(value); setPage(1); } }] : []),
           {
             label: 'Sort by',
             value: sortKey,
@@ -609,7 +609,7 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{ role: ProposedUs
                     <>
                       <td className={tdClass}>
                         <p className="font-semibold text-slate-800">{liveReq.requester?.name ?? 'Unknown requester'}</p>
-                        <p className="text-xs text-slate-500">{[liveReq.requester?.employeeId, liveReq.requester?.officeOrSection, liveReq.requisitionType].filter(Boolean).join(' · ')}</p>
+                        <p className="text-xs text-slate-500">{[liveReq.requester?.employeeId, liveReq.requester?.officeOrSection, requisitionTypeLabel(liveReq.requisitionType)].filter(Boolean).join(' · ')}</p>
                       </td>
                       <td className={tdClass}>
                         <p>{formatDate(liveReq.requiredDate)}</p>
@@ -662,7 +662,7 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{ role: ProposedUs
                   ))}
                 </dl>
                 <Link href={`${assetRecordBase}/${String(selected.id)}`} className="inline-block text-sm font-bold text-blue-700 hover:underline">
-                  Open the full asset record — history, QR code and lifecycle
+                  Open the full asset record — history, barcode and lifecycle
                 </Link>
               </>
             )}
@@ -771,10 +771,10 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{ role: ProposedUs
             </span>
           </label>
         )}
-        {((isApprovalsPage && confirmAction === 'Reject') ||
+        {((isApprovalsPage && (confirmAction === 'Reject' || confirmAction === 'Approve')) ||
           (isFulfillmentPage && confirmAction === 'On Hold')) && (
           <label className="block text-sm font-semibold text-slate-700">
-            <span>Remarks</span>
+            <span>{confirmAction === 'Approve' ? 'Remarks (optional)' : 'Remarks'}</span>
             <textarea value={remarks} onChange={(event) => setRemarks(event.target.value)} className={`${textareaClass} mt-2`} />
             {errors.remarks && <span className="mt-1 block text-xs text-red-600">{errors.remarks}</span>}
           </label>

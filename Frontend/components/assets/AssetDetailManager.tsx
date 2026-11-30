@@ -3,7 +3,7 @@
 import { useCallback, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, QrCode, Pencil, Save, X, ImagePlus, Printer } from 'lucide-react';
+import { ArrowLeft, Pencil, Save, X, ImagePlus } from 'lucide-react';
 import { assetsApi, type Asset, type UpdateAssetDto } from '@/lib/api/assets';
 import { auditApi, type AuditLog } from '@/lib/api/audit';
 import { OUTCOME_LABEL, SERVICE_TYPE_LABEL, repairsApi, type Repair } from '@/lib/api/repairs';
@@ -23,6 +23,7 @@ import { EmptyMessage } from '@/components/ui/EmptyRow';
 import { CenteredModal } from '@/components/ui/CenteredModal';
 import { Panel } from '@/components/ui/Panel';
 import { AssetPhoto } from '@/components/assets/AssetPhoto';
+import { BarcodeCard } from '@/components/assets/BarcodeCard';
 import { showAssetBarcode } from '@/lib/assets/print-asset-barcode';
 
 function optionLabel(value: string): string {
@@ -137,7 +138,7 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
   const [disposal, setDisposal] = useState({ date: '', method: '', reference: '', confirmed: false });
   const [photoSaving, setPhotoSaving] = useState(false);
   const [photoVersion, setPhotoVersion] = useState(0);
-  const [tagAction, setTagAction] = useState<'qr' | 'barcode' | null>(null);
+  const [tagAction, setTagAction] = useState<'generate' | 'barcode' | null>(null);
 
   const [edit, setEdit] = useState(false);
   const [editForm, setEditForm] = useState<UpdateAssetDto>({});
@@ -171,14 +172,14 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
     return barcodeValue;
   };
 
-  const handleGenerateQr = async () => {
+  const handleGenerateBarcode = async () => {
     if (!asset) return;
-    setTagAction('qr');
+    setTagAction('generate');
     setSaveError('');
     try {
       await generateTags(asset.id);
     } catch {
-      setSaveError('Could not generate QR code. Please try again.');
+      setSaveError('Could not generate the barcode. Please try again.');
     } finally {
       setTagAction(null);
     }
@@ -392,18 +393,6 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
               >
                 <Pencil className="h-5 w-5" /> Edit
               </button>
-              {!asset.qrCode && (
-                <button type="button"
-                  onClick={handleGenerateQr}
-                  disabled={tagAction !== null}
-                  className={buttonClass({ variant: 'secondary' })}
-                >
-                  <QrCode className="h-5 w-5" /> Generate QR
-                </button>
-              )}
-              <button type="button" onClick={handlePrintBarcode} disabled={tagAction !== null} className={buttonClass({ variant: 'secondary' })}>
-                <Printer className="size-5" aria-hidden="true" /> {tagAction === 'barcode' ? 'Preparing…' : 'Print Barcode'}
-              </button>
               {nextStates.length > 0 && (
                 <button type="button"
                   onClick={() => setShowLifecycle(true)}
@@ -424,15 +413,13 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
           This asset was flagged earlier. It enters Disposal Recommendations only after an assessment confirms it is unserviceable.
         </p>
       )}
-      {asset.qrCode && (
-        <div className="flex items-center gap-3 bg-green-50 border border-green-200 rounded-lg px-4 py-3">
-          <QrCode className="w-5 h-5 text-green-600" />
-          <div>
-            <p className="text-sm font-medium text-green-800">QR Code Generated</p>
-            <code className="text-sm font-mono text-green-700">{asset.qrCode}</code>
-          </div>
-        </div>
-      )}
+      <BarcodeCard
+        barcodeValue={asset.barcodeValue}
+        propertyNumber={asset.propertyNumber}
+        busy={tagAction}
+        onGenerate={handleGenerateBarcode}
+        onPrint={handlePrintBarcode}
+      />
 
       {saveError && (
         <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-md px-4 py-3">{saveError}</div>
@@ -549,7 +536,25 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
         ) : history.length === 0 ? (
           <EmptyMessage>No lifecycle history recorded yet.</EmptyMessage>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          {/* Phone: one card per event, so no column is squeezed to a letter. */}
+          <ul className="divide-y divide-slate-100 md:hidden">
+            {history.map((entry) => (
+              <li key={entry.id} className="space-y-2 px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Chip tone="blue">{entry.event}</Chip>
+                  <span className="text-sm text-slate-600">{formatDateTime(entry.when)}</span>
+                </div>
+                <p className="text-sm font-semibold text-slate-900">{entry.by}</p>
+                {entry.details.length > 0 && (
+                  <div className="space-y-1 text-sm text-slate-700">
+                    {entry.details.map((line) => <p key={line}>{line}</p>)}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full">
               <thead>
                 <tr>
@@ -576,6 +581,7 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Panel>
 
