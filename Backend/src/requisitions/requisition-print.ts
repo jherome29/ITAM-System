@@ -111,7 +111,10 @@ export function buildRequisitionPrint(
     },
     { label: 'Needed by', value: formatPrintDate(new Date(r.requiredDate)) },
     { label: 'Approving officer', value: name(approver) || 'Not yet assigned' },
-    { label: 'Total quantity', value: String(r.items.reduce((total, item) => total + item.quantity, 0)) },
+    {
+      label: 'Total quantity',
+      value: String(r.items.reduce((total, item) => total + item.quantity, 0)),
+    },
   ];
   if (replacedAsset) {
     facts.push({

@@ -995,7 +995,10 @@ export class AssetRequestsService {
           user.role,
           ipAddress,
           resolveAssetTypeScope(user.role),
-          { returnReceipt: { manager, holderId: req.requestedById } },
+          {
+            assetRequestId: req.id,
+            returnReceipt: { manager, holderId: req.requestedById },
+          },
         );
         await this.assetsService.updateLifecycle(
           req.assetId,
@@ -1138,6 +1141,14 @@ export class AssetRequestsService {
         receiptPhotoCount: receiptPhotos.length,
         documents: generated.length,
         missingDocuments: missing,
+        ...(req.type === AssetRequestType.RETURN
+          ? {
+              returnedById: req.requestedById,
+              returnCondition: dto.returnCondition ?? req.asset.condition,
+              itemDescription: req.asset.itemDescription,
+              propertyNumber: req.asset.propertyNumber,
+            }
+          : {}),
       },
     );
     return this.view(id, user);

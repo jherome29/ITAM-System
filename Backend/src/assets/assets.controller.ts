@@ -265,20 +265,33 @@ export class AssetsController {
     @Req() req: AuthenticatedRequest,
     @Res() res: Response,
   ) {
-    const record = await this.assetsService.custodyPrintRecord(id, resolveAssetTypeScope(req.user.role));
-    const { form, buffer } = await this.reportsService.createRecordPrint(record, {
-      id: req.user.id,
-      name: `${req.user.firstName} ${req.user.lastName}`.trim(),
-      role: req.user.role,
-    }, req.ip);
+    const record = await this.assetsService.custodyPrintRecord(
+      id,
+      resolveAssetTypeScope(req.user.role),
+    );
+    const { form, buffer } = await this.reportsService.createRecordPrint(
+      record,
+      {
+        id: req.user.id,
+        name: `${req.user.firstName} ${req.user.lastName}`.trim(),
+        role: req.user.role,
+      },
+      req.ip,
+    );
     this.sendCustodyPdf(res, buffer, form.documentNumber);
   }
 
   @Get(':id/prints')
   @Roles(UserRole.IT_PERSONNEL, UserRole.PROPERTY_CUSTODIAN)
-  async custodyPrints(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
+  async custodyPrints(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: AuthenticatedRequest,
+  ) {
     await this.assetsService.findOne(id, resolveAssetTypeScope(req.user.role));
-    return { message: 'Printouts retrieved', data: await this.reportsService.recordPrints('custody', id) };
+    return {
+      message: 'Printouts retrieved',
+      data: await this.reportsService.recordPrints('custody', id),
+    };
   }
 
   @Get(':id/prints/:formId')
@@ -290,11 +303,19 @@ export class AssetsController {
     @Res() res: Response,
   ) {
     await this.assetsService.findOne(id, resolveAssetTypeScope(req.user.role));
-    const { documentNumber, buffer } = await this.reportsService.recordPrintPdf('custody', id, formId);
+    const { documentNumber, buffer } = await this.reportsService.recordPrintPdf(
+      'custody',
+      id,
+      formId,
+    );
     this.sendCustodyPdf(res, buffer, documentNumber);
   }
 
-  private sendCustodyPdf(res: Response, buffer: Buffer, documentNumber: string | null) {
+  private sendCustodyPdf(
+    res: Response,
+    buffer: Buffer,
+    documentNumber: string | null,
+  ) {
     res.set({
       'Content-Type': 'application/pdf',
       'Content-Length': String(buffer.length),
