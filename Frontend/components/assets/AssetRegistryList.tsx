@@ -125,14 +125,6 @@ function scanPath(basePath: string): string {
   return "/it-asset-custodian/qr-scanner";
 }
 
-function registryDescription(assetType?: string): string {
-  if (assetType === "Supplies")
-    return "Monitor stock on hand, reorder levels, storage locations, and supply movement.";
-  if (assetType === "Fixed")
-    return "Manage accountable property, locations, assignments, and physical condition.";
-  return "Manage devices, ownership, serviceability, warranty, and lifecycle records.";
-}
-
 function RegistryTabs({
   basePath,
   assetType,
