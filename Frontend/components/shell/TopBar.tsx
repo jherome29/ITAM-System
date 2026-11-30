@@ -140,7 +140,7 @@ export function TopBar({ role, onMenuClick, dashboardSearch = false, onUnreadCou
                   importantNotifications.map((item) => (
                     <Link
                       key={item.id}
-                      href={notificationTarget(basePath, item) ?? notificationHref}
+                      href={notificationTarget(basePath, item, { openDetails: false }) ?? notificationHref}
                       onClick={() => openNotification(item)}
                       className="block border-b border-slate-100 px-4 py-3 hover:bg-slate-50"
                     >
