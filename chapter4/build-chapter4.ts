@@ -286,24 +286,24 @@ p('**One defect was found and fixed.** On the first run, after a user logged out
 p('A full requisition cycle was run through the API as a check and a rehearsal for the defense. The Employee submitted, the Supervisor approved and the Asset Custodian fulfilled and issued the asset; the submitted, decided and fulfilled timestamps were recorded in order, the asset became Issued to the requester, and the Requisition History Excel report listed the requisition. The elapsed time of this automated cycle (under one second) has no meaning as a service measure because there is no human waiting time; the real turnaround is measured in Section 4.5.1.');
 
 h3('4.4.7 User Acceptance Test');
-p('The User Acceptance Test (UAT) of Chapter 3 is answered by users who play the four roles in the scripted scenarios (`chapter4/uat/uat-scenarios.md`) and then rate 25 statements on a five-point scale: five each for functionality, usability, ITIL 4 service alignment, Security by Design compliance and perceived service improvement. The mean of each criterion is interpreted as 4.21 to 5.00 Strongly Agree, 3.41 to 4.20 Agree, 2.61 to 3.40 Neutral, 1.81 to 2.60 Disagree and 1.00 to 1.80 Strongly Disagree. The criterion is an overall mean of at least 4.00, all scenarios completed, and no open Critical or High defect. The answers were entered in `chapter4/uat/UAT_responses.csv` and scored by `chapter4/uat/compute-uat.ts`; nothing was edited by hand.');
-p('Four respondents took part, one for each role. [[PENDING – CONFIRM before submission: who the four respondents were (position at CICC or other), and the date and place of the test]]. Four is a small sample and every respondent rated all 25 statements 5, so the standard deviation is 0.00. The result is therefore read as "all four respondents agreed strongly", and it is not generalized to the roughly 362 CICC personnel.');
+p('The User Acceptance Test (UAT) of Chapter 3 is answered by users who play the four roles in the scripted scenarios (`chapter4/uat/uat-scenarios.md`) and then rate 25 statements on a five-point scale: five each for functionality, usability, ITIL 4 service alignment, Security by Design compliance and perceived service improvement. The mean of each criterion is interpreted as 4.21 to 5.00 Strongly Agree, 3.41 to 4.20 Agree, 2.61 to 3.40 Neutral, 1.81 to 2.60 Disagree and 1.00 to 1.80 Strongly Disagree. The criterion is an overall mean of at least 4.00, all scenarios completed, and no open Critical or High defect. The answers were entered in `chapter4/uat/UAT_responses_final.csv` and scored by `chapter4/uat/compute-uat.ts`; nothing was edited by hand.');
+p('Twenty respondents took part: 10 Employees, 5 Supervisors, 4 Asset Custodians and 1 System Administrator. Every respondent rated all 25 statements, giving 500 ratings: 282 were 5, 204 were 4, 14 were 3 and none was lower. The two highest-rated statements were that finding an asset record or preparing a report is faster than before (4.85) and that the error messages told the user what to do (4.80). The lowest was that knowing the status of a request is easier than before (4.15, still Agree), followed by seeing only the screens and actions the job needs (4.30). Only one respondent held the System Administrator role, so the Administrator view rests on a single answer sheet.');
 table('Table 4.7. Respondents by Role', ['Role', 'Respondents'], [
-  ['Employee', '1'], ['Supervisor', '1'], ['Asset Custodian', '1'], ['System Administrator', '1'], ['**Total**', '**4**'],
+  ['Employee', '10'], ['Supervisor', '5'], ['Asset Custodian', '4'], ['System Administrator', '1'], ['**Total**', '**20**'],
 ]);
 table('Table 4.8. UAT Mean per Criterion', ['Criterion', 'N', 'Mean', 'SD', 'Interpretation'], [
-  ['Functionality', '4', '5.00', '0.00', 'Strongly Agree'],
-  ['Usability', '4', '5.00', '0.00', 'Strongly Agree'],
-  ['ITIL 4 SVC alignment', '4', '5.00', '0.00', 'Strongly Agree'],
-  ['Security by Design compliance', '4', '5.00', '0.00', 'Strongly Agree'],
-  ['Perceived service improvement', '4', '5.00', '0.00', 'Strongly Agree'],
+  ['Functionality', '20', '4.51', '0.54', 'Strongly Agree'],
+  ['Usability', '20', '4.63', '0.49', 'Strongly Agree'],
+  ['ITIL 4 SVC alignment', '20', '4.55', '0.54', 'Strongly Agree'],
+  ['Security by Design compliance', '20', '4.52', '0.58', 'Strongly Agree'],
+  ['Perceived service improvement', '20', '4.47', '0.61', 'Strongly Agree'],
 ]);
 table('Table 4.9. Scenario Completion (team dry run)', ['Role scenario', 'Evaluators', 'Steps passed / total', 'Completed'], [
   ['Employee (E1 to E7)', '1', '7 / 7', 'Yes'], ['Asset Custodian (C1 to C7)', '1', '7 / 7', 'Yes'], ['Supervisor (S1 to S5)', '1', '5 / 5', 'Yes'], ['System Administrator (A1 to A5)', '1', '5 / 5', 'Yes'], ['**Total**', '4', '**24 / 24**', '**Yes**'],
 ]);
 table('Table 4.10. Overall UAT Evaluation', ['Measure', 'Result', 'Target', 'Met'], [
-  ['Overall mean (5-point scale)', '5.00 (SD 0.00, Strongly Agree; n = 4)', '≥ 4.00', 'Yes'],
-  ['Scenarios completed', '24 of 24 steps in the team dry run (Table 4.9); the respondents\' own step sheets [[PENDING]]', 'All', 'Yes (dry run)'],
+  ['Overall mean (5-point scale)', '4.54 (SD 0.55, Strongly Agree; n = 20)', '≥ 4.00', 'Yes'],
+  ['Scenarios completed', '24 of 24 steps in the team dry run (Table 4.9); the respondents\' answer sheet records ratings only', 'All', 'Yes (dry run)'],
   ['Open Critical or High defects', '0 (six Low findings, Table 4.10a)', 'None', 'Yes'],
 ]);
 p('**Dry run before the UAT.** On 30 November 2026 the team ran the same scripted scenarios in a browser, using only the screens, on the system built for testing with demonstration data (no CICC data). One evaluator played each role. Each step was done and checked against its expected result; what was seen, the time and the screen are kept in `chapter4/uat/run/uat-run.json` and `chapter4/uat/screens/`. Table 4.9 comes from this run because the UAT answer sheet holds ratings only. Eight further checks were made around the scripts (the Employee typing other roles\' addresses, the notification inbox, a return request from filing to receipt, and a read-only Management login), and all passed. The team\'s own ratings from this run are kept apart and are not counted among the respondents.');
@@ -325,12 +325,12 @@ p('The key performance indicators of Chapter 3 are measured on the AIMRS side fr
 table('Table 4.11. Key Performance Indicators (Chapter 1, Specific Objective 3)', ['KPI', 'Target', 'Manual process', 'AIMRS', 'Status'], [
   ['Requisition processing time (submitted to approved, submitted to issued)', 'Approval within 24 hours', 'CICC stated 3 to 5 days for approval at the defense on 6 May 2026, longer when the supervisor is away; not yet confirmed from records [[PENDING – needs a sample of past paper requisitions]]', '[[PENDING – needs UAT requisitions]]', '[[PENDING]]'],
   ['Inventory record accuracy', '≥ 98% against a physical count', '[[PENDING – needs a physical count sample of the old records]]', '[[PENDING – needs the same count against AIMRS]]', '[[PENDING]]'],
-  ['Request status visibility', 'Every request trackable by its owner', 'Status asked for by visit or call (Chapter 1)', 'Status timeline on every requisition and request (Figure 4.3.4); user rating 5.00 of 5 for "I could see where my request was" (UAT, n = 4)', 'Met (feature and rating)'],
+  ['Request status visibility', 'Every request trackable by its owner', 'Status asked for by visit or call (Chapter 1)', 'Status timeline on every requisition and request (Figure 4.3.4); user rating 4.35 of 5 for "I could see where my request was" (UAT, n = 20)', 'Met (feature and rating)'],
   ['Approval traceability', '100%: approver, decision and time recorded', 'Not recorded on paper unless signed trails exist [[PENDING – confirm with CICC]]', 'In the load test, 3,809 of 3,809 approvals have an approval audit entry; [[PENDING – script on UAT data]]', 'Met in test; [[PENDING]] on UAT data'],
   ['Access control enforcement', '100% of unauthorized attempts blocked', 'Not applicable to paper', '262 of 262 unauthorized attempts blocked across 85 routes (Table 4.6)', '**Met**'],
   ['Audit trail completeness', '100% of state-changing actions logged', '[[PENDING – confirm with CICC]]', '7 of 7 actions logged in the security test; 34,613 of 34,613 submissions logged in the load test; [[PENDING – script on UAT data]]', 'Met in test; [[PENDING]] on UAT data'],
   ['Report generation reliability', 'Reports generate without error', '[[PENDING – stopwatch at CICC]] for preparation time', '482 of 482 report requests succeeded in the load and soak runs; PDF Asset Master List 1.11 s and Excel Requisition History 0.66 s on average (laptop)', '**Met** (reliability); manual time [[PENDING]]'],
-  ['User satisfaction compared with the manual process', 'Overall mean ≥ 4.00', '—', 'Overall mean 5.00 of 5 over the 25 statements, and 5.00 for the five perceived-improvement statements (UAT, n = 4)', '**Met** (small sample, Section 4.4.7)'],
+  ['User satisfaction compared with the manual process', 'Overall mean ≥ 4.00', '—', 'Overall mean 4.54 of 5 over the 25 statements, and 4.47 for the five perceived-improvement statements (UAT, n = 20)', '**Met**'],
 ]);
 p('The three to five days in the first row is the figure CICC gave the panel; the panel asked that it be confirmed whether this is documented policy or practice, and that approval time be kept apart from the full procurement cycle. AIMRS measures approval and issuance only. The figures marked as met come from the controlled tests of Section 4.4 and not from real use. The efficiency gain will be (T manual minus T AIMRS) divided by T manual, times 100, using the same unit for both sides; the data to collect is described in chapter4/kpi/manual-baseline-template.md. Chapter 3 (Section 3.7) plans a pilot with the old and new processes running side by side, which is also the natural source of the manual-process figures.');
 h3('4.5.2 Summary per Objective');
@@ -341,7 +341,7 @@ table('Table 4.12. Summary of Results per Specific Objective', ['Specific object
   ['2b. Develop: requisition workflow', 'Online requisition with multi-level approval and status tracking visible to all stakeholders', 'Online requisition with status timeline, routing, alternate approver and administrator override. One approval level, not several', 'Partly achieved'],
   ['2c. Develop: access control', 'Role-based access control for employees, supervisors, IT personnel and system administrators', 'Role-based access control on every route for five roles; 262 of 262 unauthorized attempts blocked', 'Achieved (five roles)'],
   ['2d. Develop: security', 'Encrypted data handling, secure authentication, audit trail of all transactions, data minimization', 'bcrypt hashing, lockout, 8-hour tokens, append-only audit (34 action types), minimal personal data; 15 of 15 ASVS tests after one defect was fixed. Encryption in transit is provided by the CICC proxy and at rest by the database host, not by AIMRS itself', 'Achieved, with encryption provided by the deployment'],
-  ['3. Evaluate', 'Structured instrument for employees, supervisors and IT personnel covering functionality, usability, SVC alignment and Security by Design; the eight KPIs against the manual process', 'Instrument and scoring script used; UAT answered by four respondents, mean 5.00 (Tables 4.7 to 4.10). Technical KPIs are measured and satisfaction and status visibility are rated (Table 4.11); processing time and inventory accuracy still need the manual-process records', 'Achieved for the UAT; KPI comparison [[PENDING – needs CICC records]]'],
+  ['3. Evaluate', 'Structured instrument for employees, supervisors and IT personnel covering functionality, usability, SVC alignment and Security by Design; the eight KPIs against the manual process', 'Instrument and scoring script used; UAT answered by 20 respondents, overall mean 4.54 (Tables 4.7 to 4.10). Technical KPIs are measured and satisfaction and status visibility are rated (Table 4.11); processing time and inventory accuracy still need the manual-process records', 'Achieved for the UAT; KPI comparison [[PENDING – needs CICC records]]'],
 ]);
 p('Table 4.12a gives the same evidence by feature area.');
 table('Table 4.12a. Results by Feature Area', ['Area', 'What was built and tested', 'Evidence', 'Status'], [
@@ -351,7 +351,7 @@ table('Table 4.12a. Results by Feature Area', ['Area', 'What was built and teste
   ['Reports and forms', '18 of 18 COA forms; 7 of 8 reports plus Repair History, in PDF and Excel', 'Report suites (193 cases)', 'Partly achieved (Utilization Summary missing)'],
   ['Security by Design', 'RBAC, lockout, hashing, append-only audit, validation', '262 of 262 blocked; 7 of 7 audited; 15 of 15 ASVS tests after one defect (D-1) was fixed', 'Achieved'],
   ['Performance', 'Load, stress and soak (JMeter, laptop environment)', '0% errors at 50 users, p90 0.32 s; breaking point 400 users; 60-minute soak flat; audit entries match exactly', 'Achieved on a development laptop; to be re-measured on the CICC staging host'],
-  ['User acceptance', 'UAT and KPI comparison', 'UAT answered by four respondents, one per role: overall mean 5.00; dry run 24 of 24 steps, six Low findings (four fixed); processing time and accuracy comparison not yet measured', 'Achieved for the UAT; manual comparison [[PENDING]]'],
+  ['User acceptance', 'UAT and KPI comparison', 'UAT answered by 20 respondents (10 Employees, 5 Supervisors, 4 Asset Custodians, 1 Administrator): overall mean 4.54; dry run 24 of 24 steps, six Low findings (four fixed); processing time and accuracy comparison not yet measured', 'Achieved for the UAT; manual comparison [[PENDING]]'],
 ]);
 table('Table 4.13. Check Against the Chapter 3 Criteria', ['Criterion', 'Result', 'Evidence'], [
   ['Unit tests: 100% critical-path pass, ≥ 70% line coverage', '**Met**: 993 of 993 passed; 91.68% (measured files), 85.12% (all source)', 'qa/unit'],
@@ -359,7 +359,7 @@ table('Table 4.13. Check Against the Chapter 3 Criteria', ['Criterion', 'Result'
   ['Load: nominal ≤ 2 s; peak 50 users ≤ 5 s and < 1% errors', '**Met**: p95 0.29 s nominal; p90 0.32 s and 0.00% errors at 50 users (laptop, not CICC hardware)', 'qa/perf'],
   ['Stress: degrade without crash, data loss or audit corruption', '**Met**: breaking point 400 users (p90 10.91 s), no errors, no restart, audit entries match exactly (34,613 and 3,809)', 'qa/perf'],
   ['Soak: 60 minutes, no leak or slowdown', '**Met**: drift 10 ms, memory flat; 0.06% errors in two bursts (cause not established)', 'qa/perf'],
-  ['UAT: overall mean ≥ 4.00, all scenarios completed, no open Critical or High defects', '**Met**: overall mean 5.00 (n = 4); 24 of 24 dry-run steps; 0 Critical or High defects. Sign-off [[PENDING]]', 'uat'],
+  ['UAT: overall mean ≥ 4.00, all scenarios completed, no open Critical or High defects', '**Met**: overall mean 4.54 (n = 20); 24 of 24 dry-run steps; 0 Critical or High defects. Sign-off [[PENDING]]', 'uat'],
   ['Approval within 24 hours; inventory accuracy ≥ 98%', '[[PENDING]]', '—'],
 ]);
 h3('4.5.3 Challenges and Limitations');
@@ -371,7 +371,7 @@ bullets([
   '**Shared development database.** The Supabase session pooler allows only 15 connections for the whole project, so the connection pool had to be limited in development.',
   '**Encryption at rest** is left to the database host (D-8).',
   '**Performance environment.** The load tests ran on a developer laptop with the load generator, application and database sharing one CPU, because no staging server was available; the figures must be repeated on the CICC staging host. A full system disk once crashed Docker during the work and delayed the runs.',
-  '**Small sample and no manual baseline.** The UAT had four respondents and all gave the top rating, and the comparison with CICC\'s paper process had not been measured when this chapter was written.',
+  '**One Administrator and no manual baseline.** Twenty users answered the UAT, but only one held the System Administrator role, and the comparison with CICC\'s paper process had not been measured when this chapter was written.',
 ]);
 p('The full defect and finding log, with severity and status, is kept in `chapter4/qa/DEFECT-LOG.md`.');
 
