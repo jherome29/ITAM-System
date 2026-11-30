@@ -23,6 +23,7 @@ describe('Property Custodian menu', () => {
     expect(hrefs).toEqual(
       expect.arrayContaining([
         '/asset-custodian/disposal', // the recommend-for-disposal screen stays
+        '/asset-custodian/pending-returns',
         '/asset-custodian/reports',
         '/asset-custodian/assigned-assets',
         '/asset-custodian/notifications',

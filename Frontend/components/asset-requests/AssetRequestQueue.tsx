@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { CenteredModal } from '@/components/ui/CenteredModal';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -46,6 +47,10 @@ function errorMessage(err: unknown, fallback: string): string {
   return Array.isArray(msg) ? msg.join(' · ') : (msg ?? fallback);
 }
 
+function isLossOrTheft({ type }: Pick<AssetRequest, 'type'>): boolean {
+  return type === 'loss' || type === 'theft';
+}
+
 function attachmentCount(n: number): string {
   if (n === 0) return '';
   return ` · ${n} attachment${n > 1 ? 's' : ''}`;
@@ -62,16 +67,18 @@ function attachmentCount(n: number): string {
  * listed, and only custodians' own requests (which no custodian may decide)
  * are actionable.
  */
-export function AssetRequestQueue({ eyebrow, openId, adminFallback = false, pendingReturns = false, onReceived }: Readonly<{
-  eyebrow: string; openId?: string; adminFallback?: boolean; pendingReturns?: boolean; onReceived?: () => void;
+export function AssetRequestQueue({ eyebrow, openId, focusId, adminFallback = false, pendingReturns = false, pendingRepairs = false, lossAndTheft = false, initialSearch = '' }: Readonly<{
+  eyebrow: string; openId?: string; focusId?: string; adminFallback?: boolean; pendingReturns?: boolean; pendingRepairs?: boolean; lossAndTheft?: boolean; initialSearch?: string;
 }>) {
+  const router = useRouter();
+  const [routingNotification, setRoutingNotification] = useState(Boolean(focusId));
   const [receiptConfirmed, setReceiptConfirmed] = useState(false);
   const [returnCondition, setReturnCondition] = useState<ReturnCondition | ''>('');
   const [rows, setRows] = useState<AssetRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  const [filter, setFilter] = useState('open');
-  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState(initialSearch ? 'All' : 'open');
+  const [search, setSearch] = useState(initialSearch);
   const [selected, setSelected] = useState<AssetRequest | null>(null);
   const [toast, setToast] = useState('');
   const [busy, setBusy] = useState(false);
@@ -83,7 +90,8 @@ export function AssetRequestQueue({ eyebrow, openId, adminFallback = false, pend
   const [outcome, setOutcome] = useState<'' | 'repair' | 'disposal'>('');
   const [receiptFiles, setReceiptFiles] = useState<File[]>([]);
   const { ask: askToPrint, prompt: printPrompt, isOpen: printPromptOpen } = usePrintPrompt();
-  const RequestDialog = pendingReturns ? CenteredModal : DetailDrawer;
+  const intakeType = pendingReturns ? 'return' : pendingRepairs ? 'repair' : undefined;
+  const RequestDialog = adminFallback ? DetailDrawer : CenteredModal;
 
   const notify = (message: string) => {
     setToast(message);
@@ -91,10 +99,12 @@ export function AssetRequestQueue({ eyebrow, openId, adminFallback = false, pend
   };
 
   const load = useCallback(
-    () => assetRequestsApi.queue(pendingReturns ? 'open' : undefined).then((res) => {
-      setRows(pendingReturns ? res.data.filter((item) => item.type === 'return' && isOpen(item)) : res.data);
+    () => assetRequestsApi.queue(intakeType ? 'open' : undefined).then((res) => {
+      if (lossAndTheft) setRows(res.data.filter(isLossOrTheft));
+      else if (intakeType) setRows(res.data.filter((item) => item.type === intakeType && isOpen(item)));
+      else setRows(res.data);
     }),
-    [pendingReturns],
+    [intakeType, lossAndTheft],
   );
 
   useEffect(() => {
@@ -106,13 +116,35 @@ export function AssetRequestQueue({ eyebrow, openId, adminFallback = false, pend
   // Notification deep-link (?open=<id>) — fetch and open that request.
   const handledOpenId = useRef<string | null>(null);
   useEffect(() => {
-    if (!openId || loading || handledOpenId.current === openId) return;
-    handledOpenId.current = openId;
+    const recordId = focusId ?? openId;
+    if (!recordId || loading || handledOpenId.current === recordId) return;
+    handledOpenId.current = recordId;
     assetRequestsApi
-      .getOne(openId)
-      .then((res) => setSelected(res.data))
-      .catch(() => setLoadError('That request could not be found, or it is handled by another custodian.'));
-  }, [openId, loading]);
+      .getOne(recordId)
+      .then((res) => {
+        const record = res.data;
+        const request = encodeURIComponent(record.requestNumber);
+        if (focusId) {
+          if (isLossOrTheft(record)) {
+            router.replace('/asset-custodian/loss-theft?request=' + request);
+          } else if (record.type === 'repair' && isOpen(record)) {
+            router.replace('/asset-custodian/maintenance?view=repair-requests&request=' + request);
+          } else if (record.type === 'return' && isOpen(record)) {
+            router.replace('/asset-custodian/pending-returns?request=' + request);
+          } else {
+            router.replace('/asset-custodian/returns-incidents?request=' + request);
+          }
+          return;
+        }
+        setRoutingNotification(false);
+        if (lossAndTheft && !isLossOrTheft(res.data)) return;
+        if (!intakeType || res.data.type === intakeType) setSelected(res.data);
+      })
+      .catch(() => {
+        setRoutingNotification(false);
+        setLoadError('That request could not be found, or it is handled by another custodian.');
+      });
+  }, [openId, focusId, loading, intakeType, lossAndTheft, router]);
 
   const open = (r: AssetRequest | null) => {
     setSelected(r);
@@ -134,7 +166,6 @@ export function AssetRequestQueue({ eyebrow, openId, adminFallback = false, pend
     try {
       const res = await action();
       setSelected(res.data);
-      if (pendingReturns && res.data.status === 'completed') onReceived?.();
       setNotes('');
       setReason('');
       setReceiptFiles([]);
@@ -165,7 +196,7 @@ export function AssetRequestQueue({ eyebrow, openId, adminFallback = false, pend
   const paged = usePaged(visible, `${search}|${filter}`);
   const openCount = rows.filter(isOpen).length;
 
-  if (loading) return <LoadingSkeleton rows={8} />;
+  if (loading || routingNotification) return <LoadingSkeleton rows={8} />;
 
   const actions = selected?.canAct ? (pendingReturns && isOpen(selected) ? ['complete'] : custodianActions(selected.status)) : [];
 
@@ -173,10 +204,10 @@ export function AssetRequestQueue({ eyebrow, openId, adminFallback = false, pend
     <div className="space-y-5">
       <AdminPageHeader
         eyebrow={eyebrow}
-        title={pendingReturns ? 'Pending Returns' : 'Returns & Incidents'}
+        title={lossAndTheft ? 'Loss & Theft' : pendingReturns ? 'Pending Returns' : pendingRepairs ? 'Pending Repair Requests' : 'Returns & Incidents'}
       />
       {loadError && <Notice tone="red">{loadError}</Notice>}
-      <SearchToolbar value={search} onChange={setSearch} filters={pendingReturns ? [] : undefined} filterValue={filter} filterOptions={FILTERS} onFilterChange={setFilter} />
+      <SearchToolbar value={search} onChange={setSearch} filters={intakeType ? [] : undefined} filterValue={filter} filterOptions={FILTERS} onFilterChange={setFilter} />
       <Panel title={pendingReturns ? "Return requests" : "Requests"} detail={`${openCount} open · ${rows.length} total`}>
         <TableWrap>
           <table className="w-full min-w-[820px]">
@@ -210,7 +241,7 @@ export function AssetRequestQueue({ eyebrow, openId, adminFallback = false, pend
                 </tr>
               ))}
               {visible.length === 0 && (
-                <EmptyRow colSpan={6}>No requests match the current filter.</EmptyRow>
+                <EmptyRow colSpan={6}>{pendingRepairs && !search.trim() ? 'No pending repair requests.' : lossAndTheft && !search.trim() ? 'No loss or theft reports match the current filter.' : 'No requests match the current filter.'}</EmptyRow>
               )}
             </tbody>
           </table>
@@ -229,6 +260,12 @@ export function AssetRequestQueue({ eyebrow, openId, adminFallback = false, pend
             {pendingReturns && selected.status === 'completed' && selected.asset && (
               <Link href={'/asset-custodian/' + (selected.asset.assetType === 'ICT' ? 'it-inventory' : 'fixed-assets') + '/' + selected.asset.id} className="text-sm font-semibold text-blue-700 hover:underline">
                 Open returned asset in inventory
+              </Link>
+            )}
+
+            {pendingRepairs && selected.status === 'completed' && selected.resultingStatus === 'under_repair' && (
+              <Link href="/asset-custodian/maintenance" className="text-sm font-semibold text-blue-700 hover:underline">
+                View repair records
               </Link>
             )}
 
@@ -281,7 +318,7 @@ export function AssetRequestQueue({ eyebrow, openId, adminFallback = false, pend
                   <textarea className={`${inputClass} h-20 py-2`} value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} />
                 </Field>
                 <div>
-                  <span className="mb-1.5 block text-xs font-bold text-slate-600">Condition photos (optional)</span>
+                  <span className="mb-1.5 block text-xs font-bold text-slate-600">{isLossOrTheft(selected) ? 'Supporting documents (optional)' : 'Condition photos (optional)'}</span>
                   <AttachmentPicker files={receiptFiles} onChange={setReceiptFiles} />
                 </div>
                 {selected.type === 'return' && <label className="flex items-start gap-2 text-sm">

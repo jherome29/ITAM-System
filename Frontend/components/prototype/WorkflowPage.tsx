@@ -6,10 +6,8 @@ import { CenteredModal } from '@/components/ui/CenteredModal';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { RequisitionForm } from '@/components/requisitions/RequisitionForm';
 import { RecordPrints, usePrintPrompt } from '@/components/shared/RecordPrints';
-import { CustodyPaperCopy } from '@/components/assets/CustodyPaperCopy';
 import { FulfillmentHandover } from '@/components/requisitions/FulfillmentHandover';
 import { IssuedSupplies } from '@/components/requisitions/IssuedSupplies';
-import { AssetRequestQueue } from '@/components/asset-requests/AssetRequestQueue';
 import { RequisitionDetailView, SlaBadge } from '@/components/requisitions/RequisitionDetailView';
 import { requisitionItemsLabel } from '@/lib/requisitions/catalogue-items';
 import {
@@ -109,7 +107,9 @@ function requisitionApiToRow(request: Requisition): Row {
 
 // `openId` - a requisition to open in the detail drawer on arrival (the page's
 // `?open=` param), used when a notification deep-links into a queue.
-export function WorkflowPage({ role, slug, openId }: Readonly<{ role: ProposedUserRole; slug: string; openId?: string }>) {
+export function WorkflowPage({ role, slug, openId }: Readonly<{
+  role: ProposedUserRole; slug: string; openId?: string;
+}>) {
   const { user: currentUser } = useAuth();
   const normalizedSlug = normalizeWorkflowSlug(slug);
   const isAdminFulfilment = role === ProposedUserRole.SYSTEM_ADMIN && normalizedSlug === 'fulfillment';
@@ -120,7 +120,7 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{ role: ProposedUs
   const isApprovalsPage = role === ProposedUserRole.APPROVING_OFFICER && normalizedSlug === 'approvals';
   const isFulfillmentPage = (isCustodian || isAdminFulfilment) && normalizedSlug === 'fulfillment';
   const isCustodyPage = isCustodian && normalizedSlug === 'custody';
-  const [custodyTab, setCustodyTab] = useState<'ICT' | 'Fixed' | 'Supplies' | 'returns'>('ICT');
+  const [custodyTab, setCustodyTab] = useState<'ICT' | 'Fixed' | 'Supplies'>('ICT');
   const isDisposalPage = isCustodian && normalizedSlug === 'disposal';
   // "My Requisitions": the header button opens the shared RequisitionForm
   // (POST /v1/requisitions).
@@ -526,7 +526,7 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{ role: ProposedUs
 
       {isCustodyPage && (
         <div aria-label="Custody and issuance categories" className="flex flex-wrap gap-5 border-b border-slate-200">
-          {([['ICT', 'ICT'], ['Fixed', 'Fixed Assets'], ['Supplies', 'Issued Supplies'], ['returns', 'Pending Returns']] as const).map(([value, label]) => (
+          {([['ICT', 'ICT'], ['Fixed', 'Fixed Assets'], ['Supplies', 'Issued Supplies']] as const).map(([value, label]) => (
             <button key={value} type="button" aria-pressed={custodyTab === value}
               onClick={() => { setCustodyTab(value); setPage(1); setStatusFilter('All'); setSelected(null); }}
               className={'border-b-2 px-1 py-2.5 text-sm font-semibold ' + (custodyTab === value ? 'border-blue-700 text-blue-700' : 'border-transparent text-slate-600 hover:text-blue-700')}>
@@ -535,11 +535,7 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{ role: ProposedUs
           ))}
         </div>
       )}
-      {isCustodyPage && custodyTab === 'returns' ? (
-        <AssetRequestQueue eyebrow="Asset Custodian" pendingReturns onReceived={() => {
-          void fetchLiveRows().catch(() => notify('Return saved. Refresh to see the latest custody records.'));
-        }} />
-      ) : isCustodyPage && custodyTab === 'Supplies' ? <IssuedSupplies /> : <>
+      {isCustodyPage && custodyTab === 'Supplies' ? <IssuedSupplies /> : <>
       <SearchToolbar
         value={search}
         onChange={(value) => { setSearch(value); setPage(1); }}
@@ -661,7 +657,7 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{ role: ProposedUs
             )}
             {isCustodyPage && manageAsset && (selected.lastIssuedRequisitionId
               ? <RecordPrints key={String(selected.lastIssuedRequisitionId)} kind="requisition" recordId={String(selected.lastIssuedRequisitionId)} stacked />
-              : <CustodyPaperCopy key={String(selected.id)} item={String(selected.item)} fields={custodyFacts} />)}
+              : <RecordPrints key={String(selected.id)} kind="custody" recordId={String(selected.id)} stacked />)}
             {disposalAssetId && (
               <section className="rounded-lg border border-slate-200 p-3">
                 <h3 className="text-sm font-semibold text-slate-950">Assessment reason</h3>

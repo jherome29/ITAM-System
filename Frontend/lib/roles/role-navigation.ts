@@ -18,6 +18,7 @@ import {
   RefreshCcw,
   ScanLine,
   Settings,
+  ShieldAlert,
   Users,
   Wrench,
 } from 'lucide-react';
@@ -62,8 +63,10 @@ export const roleNavigation: Record<ProposedUserRole, RoleNavItem[]> = {
     { label: 'Disposed Assets', href: '/asset-custodian/disposed-assets', icon: Archive },
     { section: 'Operations', label: 'Fulfillment', href: '/asset-custodian/fulfillment', icon: ListChecks },
     { label: 'Custody & Issuance', href: '/asset-custodian/custody', icon: PackageCheck },
+    { label: 'Pending Returns', href: '/asset-custodian/pending-returns', icon: RefreshCcw },
     { label: 'Barcode Scanner', href: '/asset-custodian/qr-scanner', icon: ScanBarcode },
     { label: 'Maintenance', href: '/asset-custodian/maintenance', icon: Wrench },
+    { label: 'Loss & Theft', href: '/asset-custodian/loss-theft', icon: ShieldAlert },
     { label: 'Physical Count', href: '/asset-custodian/physical-inventory', icon: ScanLine },
     { label: 'Disposal', href: '/asset-custodian/disposal', icon: Archive },
     { section: 'Reports', label: 'Reports & Forms', href: '/asset-custodian/reports', icon: FileBarChart },

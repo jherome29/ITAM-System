@@ -54,6 +54,17 @@ describe('notificationTarget', () => {
     expect(notificationTarget('/employee', rep('repair_overdue'))).toBeNull();
   });
 
+  it('keeps bell alerts on their destination page without opening record details', () => {
+    const bell = { openDetails: false };
+    const request = { alertType: 'asset_request', relatedRecordType: 'asset_request', relatedRecordId: REQ };
+    const repair = { alertType: 'repair_overdue', relatedRecordType: 'asset_repair', relatedRecordId: REQ };
+    expect(notificationTarget('/employee', req('requisition_rejected'), bell)).toBe('/employee/requisitions');
+    expect(notificationTarget('/approving-officer', req('pending_approval'), bell)).toBe('/approving-officer/approvals');
+    expect(notificationTarget('/asset-custodian', repair, bell)).toBe('/asset-custodian/maintenance');
+    expect(notificationTarget('/asset-custodian', request, bell)).toBe('/asset-custodian/returns-incidents?focus=' + REQ);
+    expect(notificationTarget('/system-admin', request, bell)).toBe('/system-admin/returns-incidents');
+  });
+
   it('returns null when there is nothing to open', () => {
     expect(notificationTarget('/approving-officer', { ...req('pending_approval'), relatedRecordId: null })).toBeNull();
     expect(notificationTarget('/management-audit', req('sla_breach'))).toBeNull();

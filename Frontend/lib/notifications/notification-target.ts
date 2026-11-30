@@ -17,16 +17,16 @@ const OWN_REQUEST_OUTCOMES = new Set([
  * `basePath` is the role workspace root, e.g. '/approving-officer'. Queue pages
  * take `?open=<id>` and open that request's detail drawer on arrival.
  */
-type Target = (basePath: string, id: string, alertType: string) => string | null;
+type Target = (basePath: string, id: string, alertType: string, openDetails: boolean) => string | null;
 const CUSTODIAN_BASES = new Set(['/asset-custodian', '/it-asset-custodian', '/property-custodian']);
-const openParam = (id: string) => `?open=${encodeURIComponent(id)}`;
+const openParam = (id: string, openDetails: boolean) => openDetails ? `?open=${encodeURIComponent(id)}` : '';
 
-const requisitionTarget: Target = (basePath, id, alertType) => {
-  const open = openParam(id);
+const requisitionTarget: Target = (basePath, id, alertType, openDetails) => {
+  const open = openParam(id, openDetails);
   const isOwnOutcome = OWN_REQUEST_OUTCOMES.has(alertType);
   switch (basePath) {
     case '/employee':
-      return `/employee/requisitions/${encodeURIComponent(id)}`;
+      return openDetails ? `/employee/requisitions/${encodeURIComponent(id)}` : '/employee/requisitions';
     case '/approving-officer':
       return isOwnOutcome ? `/approving-officer/requisitions${open}` : `/approving-officer/approvals${open}`;
     case '/asset-custodian':
@@ -56,20 +56,23 @@ const DECIDER_BASES = new Set([...CUSTODIAN_BASES, '/system-admin']);
 
 // Returns & Incidents: the holder's alerts (approved / rejected / completed)
 // open their own list; deciders' alerts (new / cancelled) open the queue.
-const assetRequestTarget: Target = (basePath, id, alertType) => {
-  if (basePath === '/employee') return `/employee/returns-incidents${openParam(id)}`;
+const assetRequestTarget: Target = (basePath, id, alertType, openDetails) => {
+  if (basePath === '/employee') return `/employee/returns-incidents${openParam(id, openDetails)}`;
   if (alertType === 'asset_request') {
-    return DECIDER_BASES.has(basePath) ? `${basePath}/returns-incidents${openParam(id)}` : null;
+    if (basePath === '/asset-custodian' && !openDetails) {
+      return `/asset-custodian/returns-incidents?focus=${encodeURIComponent(id)}`;
+    }
+    return DECIDER_BASES.has(basePath) ? `${basePath}/returns-incidents${openParam(id, openDetails)}` : null;
   }
-  return HOLDER_BASES.has(basePath) ? `${basePath}/assigned-assets${openParam(id)}` : null;
+  return HOLDER_BASES.has(basePath) ? `${basePath}/assigned-assets${openParam(id, openDetails)}` : null;
 };
 
 // Repairs: an overdue alert opens the custodian's Maintenance & Repair queue;
 // the holder's "repaired / not repairable" notice opens their own assets.
-const repairTarget: Target = (basePath, id, alertType) => {
+const repairTarget: Target = (basePath, id, alertType, openDetails) => {
   if (alertType === 'repair_overdue') {
-    if (CUSTODIAN_BASES.has(basePath)) return `${basePath}/maintenance${openParam(id)}`;
-    return basePath === '/system-admin' ? `/system-admin/repairs${openParam(id)}` : null;
+    if (CUSTODIAN_BASES.has(basePath)) return `${basePath}/maintenance${openParam(id, openDetails)}`;
+    return basePath === '/system-admin' ? `/system-admin/repairs${openParam(id, openDetails)}` : null;
   }
   if (basePath === '/employee') return '/employee/assigned-assets';
   return HOLDER_BASES.has(basePath) ? `${basePath}/assigned-assets` : null;
@@ -88,10 +91,11 @@ const TARGETS: Record<string, Target> = {
 export function notificationTarget(
   basePath: string,
   n: Pick<Notification, 'alertType' | 'relatedRecordId' | 'relatedRecordType'>,
+  { openDetails = true }: { openDetails?: boolean } = {},
 ): string | null {
   const target = n.relatedRecordType ? TARGETS[n.relatedRecordType] : undefined;
   if (!n.relatedRecordId || !target) return null;
-  return target(basePath, n.relatedRecordId, n.alertType);
+  return target(basePath, n.relatedRecordId, n.alertType, openDetails);
 }
 
 /** '/approving-officer/approvals' → '/approving-officer'. */

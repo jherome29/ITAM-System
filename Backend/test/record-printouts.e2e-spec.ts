@@ -8,6 +8,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 import { createTestApp } from './create-test-app';
+import { loadAssetReturnHistory } from '../src/reports/asset-return-history';
 import { UserEntity } from '../src/users/entities/user.entity';
 import {
   AssetClass,
@@ -376,39 +377,136 @@ describe('Record printouts (e2e)', () => {
     expect(new Set(numbers).size).toBe(numbers.length);
   });
 
-  // The archive is not scoped by asset type and its download route only checks the
-  // caller's role, so a printout there would be readable across scopes. A printout
-  // is read through its own record (checked above), never through the archive.
+  it('keeps confirmed and direct returns in Management history after reissue', async () => {
+    const propertyNumber = `RETURN-${tag}`;
+    const created = await request(server())
+      .post('/api/v1/assets')
+      .set(auth('IT'))
+      .send({
+        itemDescription: 'Return history monitor',
+        propertyNumber,
+        acquisitionCost: 12_000,
+        assetType: AssetType.ICT,
+        assetClass: AssetClass.SEP,
+      })
+      .expect(201);
+    const assetId = created.body.data.id as string;
+    const lifecycle = (status: string, employeeId?: string) =>
+      request(server())
+        .patch(`/api/v1/assets/${assetId}/lifecycle`)
+        .set(auth('IT'))
+        .send({ status, employeeId, notes: 'Return history test' })
+        .expect(200);
+    await lifecycle('available');
+    await lifecycle('issued', users.EMP.employeeId);
+
+    const filed = await request(server())
+      .post('/api/v1/asset-requests')
+      .set(auth('EMP'))
+      .field('assetId', assetId)
+      .field('type', 'return')
+      .field('preferredDate', inAWeek())
+      .field(
+        'details',
+        'Returning this monitor for the management report test.',
+      )
+      .expect(201);
+    const returnId = filed.body.data.id as string;
+    const returnNumber = filed.body.data.requestNumber as string;
+    const completed = await request(server())
+      .patch(`/api/v1/asset-requests/${returnId}/complete`)
+      .set(auth('IT'))
+      .send({ returnReceived: 'true', returnCondition: 'serviceable' })
+      .expect(200);
+    expect(completed.body.data.resultingStatus).toBe('available');
+    await lifecycle('issued', users.OTHER.employeeId);
+    await lifecycle('returned');
+    await lifecycle('available');
+    await lifecycle('issued', users.EMP.employeeId);
+
+    const archive = await request(server())
+      .get('/api/v1/reports/forms?formType=RECEIPT_RETURNED_SEP&limit=100')
+      .set(auth('MGMT'))
+      .expect(200);
+    const receipt = (
+      archive.body.data.data as Array<{
+        id: string;
+        relatedAssetRequestId: string;
+      }>
+    ).find((form) => form.relatedAssetRequestId === returnId);
+    expect(receipt).toBeDefined();
+    const file = await pdf(
+      'get',
+      `/api/v1/reports/forms/${receipt?.id}/download`,
+      'MGMT',
+    ).expect(200);
+    expect((file.body as Buffer).subarray(0, 4).toString()).toBe('%PDF');
+
+    const history = await loadAssetReturnHistory(app.get(DataSource).manager);
+    const assetReturns = history.filter(
+      (row) => row.property_number === propertyNumber,
+    );
+    expect(assetReturns).toHaveLength(2);
+    expect(assetReturns).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          request_number: returnNumber,
+          returned_by: 'Print EMP',
+          received_by: 'Print IT',
+          condition: 'serviceable',
+          source: 'Return request',
+        }),
+        expect.objectContaining({
+          request_number: null,
+          returned_by: 'Print OTHER',
+          received_by: 'Print IT',
+          condition: 'serviceable',
+          source: 'Direct return',
+        }),
+      ]),
+    );
+    const report = await pdf('post', '/api/v1/reports/generate', 'MGMT')
+      .send({ reportType: 'ASSET_RETURN', format: 'pdf' })
+      .expect(200);
+    expect((report.body as Buffer).subarray(0, 4).toString()).toBe('%PDF');
+  });
+
   describe('the forms archive', () => {
-    it('does not list printouts, whether or not they are asked for by type', async () => {
-      const asked = await request(server())
-        .get('/api/v1/reports/forms?formType=RECORD_PRINT&limit=100')
-        .set(auth('ADMIN'))
-        .expect(200);
-      expect(asked.body.data.data).toEqual([]);
-
-      const all = await request(server())
-        .get('/api/v1/reports/forms?limit=100')
-        .set(auth('ADMIN'))
-        .expect(200);
-      const types = (all.body.data.data as Array<{ formType: string }>).map(
-        (f) => f.formType,
+    it('lists only the viewer?s paper copies, including when filtered by type', async () => {
+      const ds = app.get(DataSource);
+      const own: Array<{ id: string }> = await ds.query(
+        'SELECT id FROM generated_forms WHERE form_type = $1 AND generated_by_id = $2',
+        ['RECORD_PRINT', users.ADMIN.id],
       );
-      expect(types).not.toContain('RECORD_PRINT');
-    });
+      expect(own.length).toBeGreaterThan(0);
+      const ids = own.map((form) => form.id);
 
-    it('will not hand a printout over through the archive download', async () => {
-      const rows: Array<{ id: string }> = await app
-        .get(DataSource)
-        .query(
-          `SELECT id FROM generated_forms WHERE form_type = 'RECORD_PRINT' LIMIT 1`,
-        );
+      for (const query of ['formType=RECORD_PRINT&limit=100', 'limit=100']) {
+        const response = await request(server())
+          .get('/api/v1/reports/forms?' + query)
+          .set(auth('ADMIN'))
+          .expect(200);
+        const rows = response.body.data.data as Array<{
+          id: string;
+          formType: string;
+        }>;
+        expect(
+          rows
+            .filter((row) => row.formType === 'RECORD_PRINT')
+            .map((row) => row.id)
+            .sort(),
+        ).toEqual([...ids].sort());
+      }
 
-      await pdf(
+      const file = await pdf(
         'get',
-        `/api/v1/reports/forms/${rows[0].id}/download`,
-        'IT',
-      ).expect(404);
+        `/api/v1/reports/forms/${ids[0]}/download`,
+        'ADMIN',
+      ).expect(200);
+      expect((file.body as Buffer).subarray(0, 4).toString()).toBe('%PDF');
+      await pdf('get', `/api/v1/reports/forms/${ids[0]}/download`, 'IT').expect(
+        404,
+      );
     });
   });
 });

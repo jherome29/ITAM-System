@@ -903,7 +903,10 @@ describe('AssetRequestsService', () => {
           UserRole.IT_PERSONNEL,
           'ip',
           [AssetType.ICT],
-          { returnReceipt: { manager: em, holderId: EMP.id } },
+          {
+            assetRequestId: 'ar-1',
+            returnReceipt: { manager: em, holderId: EMP.id },
+          },
         );
         expect(mockAssets.updateLifecycle).toHaveBeenNthCalledWith(
           2,

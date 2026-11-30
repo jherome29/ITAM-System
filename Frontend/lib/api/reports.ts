@@ -22,6 +22,7 @@ export interface FormMeta {
   /** "Dell Latitude (P-001)" - the asset the form is for. */
   assetLabel: string | null;
   requisitionNumber: string | null;
+  requestNumber?: string | null;
   generatedByName: string | null;
 }
 

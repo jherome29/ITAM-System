@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { AssetDetailManager } from '@/components/assets/AssetDetailManager';
 import { AssetRegistryList } from '@/components/assets/AssetRegistryList';
@@ -25,10 +26,11 @@ const disposedTypes = { it: 'ICT', fixed: 'Fixed', supplies: 'Supplies' } as con
 
 export default async function AssetCustodianPage({ params, searchParams }: Readonly<{
   params: Promise<{ slug?: string[] }>;
-  searchParams: Promise<{ open?: string | string[] }>;
+  searchParams: Promise<{ open?: string | string[]; view?: string | string[]; request?: string | string[]; focus?: string | string[] }>;
 }>) {
   const { slug } = await params;
-  const { open } = await searchParams;
+  const { open, view, request, focus } = await searchParams;
+  const requestNumber = typeof request === 'string' ? request.trim() : '';
   const openId = typeof open === 'string' ? open : undefined;
   const eyebrow = 'Asset Custodian';
   const assetBasePath = '/asset-custodian/assets';
@@ -40,8 +42,49 @@ export default async function AssetCustodianPage({ params, searchParams }: Reado
   if (segment === 'notifications') return <NotificationsContent />;
   if (segment === 'assigned-assets') return <MyAssignedAssets eyebrow={eyebrow} showRequestHistory openId={openId} />;
   if (segment === 'management-reports') return <ReportsContent eyebrow={eyebrow} />;
-  if (segment === 'maintenance') return <RepairQueue eyebrow={eyebrow} assetBasePath={assetBasePath} openId={openId} />;
-  if (segment === 'returns-incidents') return <AssetRequestQueue eyebrow={eyebrow} openId={openId} />;
+  if (segment === 'maintenance') {
+    const showingRequests = view === 'repair-requests';
+    const tabs = [
+      { label: 'Repair records', href: basePath, current: !showingRequests },
+      { label: 'Pending repair requests', href: basePath + '?view=repair-requests', current: showingRequests },
+    ];
+    return (
+      <div className="space-y-5">
+        <nav aria-label="Maintenance sections" className="flex flex-wrap gap-x-5 border-b border-slate-200">
+          {tabs.map(({ label, href, current }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={current ? 'page' : undefined}
+              className={'border-b-2 px-1 py-2.5 text-sm font-semibold ' +
+                (current ? 'border-blue-700 text-blue-700' : 'border-transparent text-slate-600 hover:text-blue-700')}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+        {showingRequests
+          ? <AssetRequestQueue key={requestNumber} eyebrow={eyebrow} openId={openId} pendingRepairs initialSearch={requestNumber} />
+          : <RepairQueue eyebrow={eyebrow} assetBasePath={assetBasePath} openId={openId} />}
+      </div>
+    );
+  }
+  if (segment === 'custody' && view === 'returns') {
+    const query = new URLSearchParams();
+    if (requestNumber) query.set('request', requestNumber);
+    if (openId) query.set('open', openId);
+    redirect('/asset-custodian/pending-returns' + (query.size ? `?${query}` : ''));
+  }
+  if (segment === 'pending-returns') {
+    return <AssetRequestQueue key={openId ?? requestNumber} eyebrow={eyebrow} openId={openId} pendingReturns initialSearch={requestNumber} />;
+  }
+  if (segment === 'loss-theft') {
+    return <AssetRequestQueue key={requestNumber} eyebrow={eyebrow} openId={openId} lossAndTheft initialSearch={requestNumber} />;
+  }
+  if (segment === 'returns-incidents') {
+    const focusId = typeof focus === 'string' ? focus : openId;
+    return <AssetRequestQueue key={focusId ?? requestNumber} eyebrow={eyebrow} focusId={focusId} initialSearch={requestNumber} />;
+  }
   if (segment === 'physical-inventory') return <PhysicalInventorySheet eyebrow={eyebrow} formsPath={formsPath} />;
   if (segment === 'replacements' || segment === 'replacement-validation') redirect('/asset-custodian/fulfillment');
   if (segment === 'disposal-review') redirect('/asset-custodian/disposal');

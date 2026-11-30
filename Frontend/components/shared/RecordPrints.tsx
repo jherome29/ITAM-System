@@ -8,7 +8,7 @@ import { buttonClass } from '@/components/ui/buttons';
 import { apiErrorMessage } from '@/lib/api/error-message';
 import { printKindWords, recordPrintsApi, type PrintKind, type RecordPrint } from '@/lib/api/record-prints';
 import { formatDateTime } from '@/lib/dates';
-import { openStoredPrint, printRecord } from '@/lib/print-record';
+import { FORMS_CHANGED_EVENT, openStoredPrint, printRecord } from '@/lib/print-record';
 
 // CICC asked for a paper copy after every step, as proof beyond the digital record. This is the Print copy
 // button on a requisition, a return / incident request and a repair: it makes the next numbered copy (with
@@ -22,21 +22,32 @@ export function RecordPrints({ kind, recordId, stacked = false }: Readonly<{ kin
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const load = useCallback(
-    () => recordPrintsApi.list(kind, recordId)
-      .then((copies) => { setPrints(copies); setHistoryError(false); })
-      .catch(() => setHistoryError(true)),
-    [kind, recordId],
-  );
   useEffect(() => {
-    void load();
-  }, [load]);
+    let version = 0;
+    const load = () => {
+      const request = ++version;
+      void recordPrintsApi.list(kind, recordId)
+        .then((copies) => {
+          if (request !== version) return;
+          setPrints(copies);
+          setHistoryError(false);
+        })
+        .catch(() => {
+          if (request === version) setHistoryError(true);
+        });
+    };
+    load();
+    window.addEventListener(FORMS_CHANGED_EVENT, load);
+    return () => {
+      version++;
+      window.removeEventListener(FORMS_CHANGED_EVENT, load);
+    };
+  }, [kind, recordId]);
 
   const print = () => {
     setBusy(true);
     setError('');
     printRecord(kind, recordId)
-      .then(load)
       .catch(async (err: unknown) => setError(await apiErrorMessage(err, 'Could not make the printout. Please try again.')))
       .finally(() => setBusy(false));
   };
@@ -74,7 +85,7 @@ export function RecordPrints({ kind, recordId, stacked = false }: Readonly<{ kin
  * system with its print number and code, so both are shown here.
  */
 export function PrintList({ prints, onOpen }: Readonly<{ prints: RecordPrint[]; onOpen: (print: RecordPrint) => void }>) {
-  if (prints.length === 0) return null;
+  if (prints.length === 0) return <p className="text-sm font-semibold text-slate-700">Printed 0 times</p>;
   const recent = [...prints].reverse().slice(0, MAX_LISTED);
   return (
     <div>
