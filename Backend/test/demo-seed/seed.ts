@@ -157,7 +157,7 @@ function printPagesPlan(opts: Options) {
         .join(', '),
     ],
     [
-      'Master Admin escalations',
+      'System Admin escalations',
       `${c.custodianRequests.waiting} custodian request(s) waiting, ${c.custodianRequests.decided} decided; ` +
         `${c.openRepairs.heldByCustodian} open repair(s) on a custodian's own item`,
     ],

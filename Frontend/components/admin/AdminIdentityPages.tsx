@@ -224,7 +224,7 @@ function UsersPage() {
   };
 
   return <div className="space-y-5">
-    <AdminPageHeader title="Users & Accounts" detail="Manage the identity data required for AIMRS access and account lifecycle." action={<div className="flex flex-wrap gap-2"><SecondaryButton icon={RefreshCw} onClick={handleRefresh}>Refresh</SecondaryButton><PrimaryButton icon={Plus} onClick={() => setCreating(true)}>Create account</PrimaryButton></div>} />
+    <AdminPageHeader title="Users & Accounts" action={<div className="flex flex-wrap gap-2"><SecondaryButton icon={RefreshCw} onClick={handleRefresh}>Refresh</SecondaryButton><PrimaryButton icon={Plus} onClick={() => setCreating(true)}>Create account</PrimaryButton></div>} />
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       <MetricCard label="Total accounts" value={String(total)} detail={roleFilter === 'All' && !search ? '' : 'Matching the filter'} tone="blue" icon={Users} />
       <MetricCard label="Active" value={String(users.filter((user) => user.isActive).length)} detail={total > USERS_PAGE_SIZE ? 'On this page' : ''} tone="green" icon={UserCheck} />
@@ -512,7 +512,7 @@ function RolesPage() {
   };
 
   return <div className="space-y-5">
-    <AdminPageHeader title="Roles & Assignment" detail="Assign one of the system's fixed roles to a user. Roles and their permissions are defined in code, not configurable here." />
+    <AdminPageHeader title="Roles & Assignment" />
     <SearchToolbar value={search} onChange={setSearch} placeholder="Search by name, email, or role" filters={[]} />
     <Panel title="User Role Assignment" detail={`${rows.length} accounts shown`}>
       {loading ? <div className="p-6"><LoadingSkeleton rows={5} /></div> : <TableWrap><table className="w-full"><thead><tr>

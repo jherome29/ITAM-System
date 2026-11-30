@@ -50,7 +50,6 @@ export function ApprovalHistory({ eyebrow }: Readonly<{ eyebrow: string }>) {
       <AdminPageHeader
         eyebrow={eyebrow}
         title="Approval History"
-        detail="Requisitions you have approved or rejected, newest first, with how long each took you and the comment you left."
       />
       {loadError && <Notice tone="red">{loadError}</Notice>}
       <div className="grid gap-3 sm:grid-cols-3">

@@ -31,7 +31,7 @@ const LIVE_WORKFLOW_PAGES: Partial<Record<ProposedUserRole, readonly string[]>> 
   [ProposedUserRole.APPROVING_OFFICER]: ['approvals', 'requisitions'],
   [ProposedUserRole.ASSET_CUSTODIAN]: ['fulfillment', 'custody', 'disposal', 'requisitions'],
   // A custodian cannot fulfil their own requisition; the administrator does.
-  [ProposedUserRole.MASTER_ADMIN]: ['fulfillment'],
+  [ProposedUserRole.SYSTEM_ADMIN]: ['fulfillment'],
 };
 
 export function isLiveWorkflowPage(role: ProposedUserRole, slug: string): boolean {

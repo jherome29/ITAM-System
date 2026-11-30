@@ -44,7 +44,7 @@ describe('isLiveWorkflowPage — pages that read real records', () => {
     [Role.ASSET_CUSTODIAN, 'requisitions'],
     // The System Administrator fulfils a custodian's own requisition (the
     // custodian cannot), so the fulfilment screen is theirs too.
-    [Role.MASTER_ADMIN, 'fulfillment'],
+    [Role.SYSTEM_ADMIN, 'fulfillment'],
   ])('%s / %s is live', (role, slug) => {
     expect(isLiveWorkflowPage(role, slug)).toBe(true);
   });

@@ -41,9 +41,9 @@ describe('what waits for the administrator', () => {
   });
 
   it('links the card to the first queue that has something, and nowhere when there is nothing', () => {
-    expect(decisionHref({ returnsIncidents: 0, repairs: 2, requisitions: 1 })).toBe('/master-admin/repairs');
-    expect(decisionHref({ returnsIncidents: 1, repairs: 2, requisitions: 1 })).toBe('/master-admin/returns-incidents');
-    expect(decisionHref({ returnsIncidents: 0, repairs: 0, requisitions: 3 })).toBe('/master-admin/fulfillment');
+    expect(decisionHref({ returnsIncidents: 0, repairs: 2, requisitions: 1 })).toBe('/system-admin/repairs');
+    expect(decisionHref({ returnsIncidents: 1, repairs: 2, requisitions: 1 })).toBe('/system-admin/returns-incidents');
+    expect(decisionHref({ returnsIncidents: 0, repairs: 0, requisitions: 3 })).toBe('/system-admin/fulfillment');
     expect(decisionHref({ returnsIncidents: 0, repairs: 0, requisitions: 0 })).toBeUndefined();
   });
 });
@@ -53,9 +53,9 @@ describe('items needing attention', () => {
     const items = buildAttention(stats({ decisions: { returnsIncidents: 2, repairs: 1, requisitions: 3 } }), healthy);
 
     expect(items.map((i) => i.href)).toEqual([
-      '/master-admin/returns-incidents',
-      '/master-admin/repairs',
-      '/master-admin/fulfillment',
+      '/system-admin/returns-incidents',
+      '/system-admin/repairs',
+      '/system-admin/fulfillment',
     ]);
     expect(items[0].text).toBe('2 return / incident requests filed by a custodian are waiting for your decision.');
     expect(items[1].text).toBe("1 repair of a custodian's own item is waiting for your decision.");
@@ -157,7 +157,7 @@ describe('accountsByRole', () => {
 
   it('always lists the five current roles, by their one name, even at 0', () => {
     expect(accountsByRole({}).map((row) => row.label)).toEqual([
-      'Employee', 'Approving Officer', 'Asset Custodian', 'Management', 'Master Admin',
+      'Employee', 'Approving Officer', 'Asset Custodian', 'Management', 'System Admin',
     ]);
   });
 

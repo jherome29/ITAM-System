@@ -27,7 +27,7 @@ export const rolePermissions: Record<ProposedUserRole, UiPermission[]> = {
     'reconcile_inventory',
     'view_reports',
   ],
-  [ProposedUserRole.MASTER_ADMIN]: ['manage_users', 'view_audit'],
+  [ProposedUserRole.SYSTEM_ADMIN]: ['manage_users', 'view_audit'],
   [ProposedUserRole.MANAGEMENT_AUDIT_VIEWER]: ['view_reports', 'view_audit', 'read_only'],
 };
 

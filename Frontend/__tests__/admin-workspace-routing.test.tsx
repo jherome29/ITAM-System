@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { AdminWorkspace } from '@/components/admin/AdminWorkspace';
 
 // Every other role's router answers an address with no screen behind it with a 404.
-// The Master Admin's used to show the dashboard instead, so /master-admin/corrections
+// The System Admin's used to show the dashboard instead, so /system-admin/corrections
 // looked like a real page that just happened to be the overview.
 function digestOf(slug: string): string {
   try {

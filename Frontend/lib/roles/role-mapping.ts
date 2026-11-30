@@ -5,7 +5,7 @@ export const frontendRoleMapping: Record<string, ProposedUserRole> = {
   employee: ProposedUserRole.EMPLOYEE,
   supervisor: ProposedUserRole.APPROVING_OFFICER,
   it_personnel: ProposedUserRole.ASSET_CUSTODIAN,
-  system_admin: ProposedUserRole.MASTER_ADMIN,
+  system_admin: ProposedUserRole.SYSTEM_ADMIN,
   management: ProposedUserRole.MANAGEMENT_AUDIT_VIEWER,
   property_custodian: ProposedUserRole.ASSET_CUSTODIAN,
 };

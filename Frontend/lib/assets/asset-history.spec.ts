@@ -23,7 +23,7 @@ describe('roleLabel', () => {
   it('names a role the way the screens do', () => {
     expect(roleLabel('asset_custodian')).toBe('Asset Custodian');
     expect(roleLabel('supervisor')).toBe('Approving Officer');
-    expect(roleLabel('system_admin')).toBe('Master Admin');
+    expect(roleLabel('system_admin')).toBe('System Admin');
   });
 
   it('falls back to a readable form of an unknown role', () => {

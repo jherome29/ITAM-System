@@ -34,7 +34,7 @@ describe('breadcrumbLabel', () => {
 describe('workspaceCrumbLabel', () => {
   it('names each workspace by its role, not its address', () => {
     expect(workspaceCrumbLabel('management-audit')).toBe('Management');
-    expect(workspaceCrumbLabel('master-admin')).toBe('Master Admin');
+    expect(workspaceCrumbLabel('system-admin')).toBe('System Admin');
     expect(workspaceCrumbLabel('approving-officer')).toBe('Approving Officer');
   });
 

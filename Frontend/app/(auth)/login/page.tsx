@@ -14,7 +14,7 @@ const ROLE_REDIRECTS: Record<string, string> = {
   supervisor: '/approving-officer/dashboard',
   asset_custodian: '/asset-custodian/dashboard',
   it_personnel: '/asset-custodian/dashboard',
-  system_admin: '/master-admin/dashboard',
+  system_admin: '/system-admin/dashboard',
   management: '/management-audit/dashboard',
   property_custodian: '/asset-custodian/dashboard',
 };

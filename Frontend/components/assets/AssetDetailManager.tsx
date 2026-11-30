@@ -366,7 +366,6 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
       <PageHeader
         title={asset.itemDescription}
         badge={<StatusBadge status={asset.status} />}
-        detail={asset.propertyNumber ? `${asset.assetType === 'Supplies' ? 'Property Supplies Code' : 'Property #'}: ${asset.propertyNumber}` : undefined}
         action={
         <div className="flex flex-wrap gap-2">
           {edit ? (

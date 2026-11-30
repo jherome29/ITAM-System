@@ -48,7 +48,7 @@ describe('buildUpdateSystemConfigPayload', () => {
   });
 
   // The agency name and Fund Cluster printed on every official form are settings
-  // the Master Administrator edits here.
+  // the System Administrator edits here.
   it('sends the entity name and fund cluster, trimmed', () => {
     const p = buildUpdateSystemConfigPayload({ ...base, entityName: ' CICC Central Office ', fundCluster: '01 Regular Agency Fund ' });
     expect(p.entityName).toBe('CICC Central Office');

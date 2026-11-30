@@ -69,11 +69,6 @@ export function FormsWorkspaceContent({ eyebrow, canGenerate = true }: Readonly<
       <AdminPageHeader
         eyebrow={eyebrow}
         title="Reports & Forms"
-        detail={
-          canGenerate
-            ? 'Generate the official COA / CICC forms from live records. Every form is numbered where the manual requires it and filed in the archive.'
-            : 'Every official COA / CICC form generated in AIMRS, with its number and who issued it. Read-only.'
-        }
       />
 
       <div className="grid gap-3 sm:grid-cols-3">

@@ -199,19 +199,12 @@ export function AssetRequestQueue({ eyebrow, openId, focusId, adminFallback = fa
   if (loading || routingNotification) return <LoadingSkeleton rows={8} />;
 
   const actions = selected?.canAct ? (pendingReturns && isOpen(selected) ? ['complete'] : custodianActions(selected.status)) : [];
-  const awaitingCount = rows.filter((r) => isOpen(r) && r.canAct).length;
 
   return (
     <div className="space-y-5">
       <AdminPageHeader
         eyebrow={eyebrow}
         title={lossAndTheft ? 'Loss & Theft' : pendingReturns ? 'Pending Returns' : pendingRepairs ? 'Pending Repair Requests' : 'Returns & Incidents'}
-        detail={lossAndTheft ? 'Review loss and theft reports from asset holders, then confirm the incident to flag the asset for disposal review.'
-          : pendingReturns ? 'Inspect the asset when the holder hands it back, then confirm receipt.' : pendingRepairs
-          ? 'Review repair requests from asset holders. Approve the handover, then mark the asset received to open a repair record.'
-          : adminFallback
-          ? `Custodians cannot decide their own return, repair or incident requests, so those escalate here. ${awaitingCount} awaiting your decision; the rest are read-only.`
-          : 'Return, repair, damage, loss and theft requests from asset holders. Approve to schedule the hand-over, then mark the item received.'}
       />
       {loadError && <Notice tone="red">{loadError}</Notice>}
       <SearchToolbar value={search} onChange={setSearch} filters={intakeType ? [] : undefined} filterValue={filter} filterOptions={FILTERS} onFilterChange={setFilter} />

@@ -94,7 +94,7 @@ describe('SystemConfigService — getters + fallback', () => {
 
   // The official forms used to print "Entity Name" and "Fund Cluster: General
   // Fund" as fixed text. The cluster was an assumption nobody at CICC had made,
-  // so it is a setting now and blank until the Master Admin fills it in.
+  // so it is a setting now and blank until the System Admin fills it in.
   describe('official-form identity', () => {
     it('defaults to the CICC name and no fund cluster', async () => {
       service = await build();
