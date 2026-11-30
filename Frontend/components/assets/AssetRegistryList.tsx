@@ -12,7 +12,7 @@ import {
   Package,
   Plus,
   Printer,
-  QrCode,
+  ScanBarcode,
   Search,
   Server,
   Wifi,
@@ -262,7 +262,7 @@ export function AssetRegistryList({
         action={!archived &&
           <div className="flex flex-wrap gap-2">
             <Link href={scanPath(basePath)} className={buttonClass({ variant: "secondary" })}>
-              <QrCode className="h-5 w-5" /> Scan tag
+              <ScanBarcode className="h-5 w-5" /> Scan barcode
             </Link>
             <PrimaryButton icon={Plus} onClick={() => setCreateOpen(true)}>
               {assetType === "Supplies" ? "Record stock" : "Add asset"}

@@ -50,11 +50,8 @@ function custodianRoleFor(assetType: AssetType): UserRole {
     : UserRole.PROPERTY_CUSTODIAN;
 }
 
-function custodianLabelFor(assetType: AssetType): string {
-  return assetType === AssetType.ICT
-    ? 'IT Asset Custodian'
-    : 'Property Custodian';
-}
+// One Asset Custodian role covers every asset type since the 2026-11-25 merge.
+const CUSTODIAN_LABEL = 'Asset Custodian';
 
 function fullName(u?: UserEntity | null): string {
   return u ? `${u.firstName} ${u.lastName}`.trim() : '';
@@ -160,7 +157,7 @@ export class AssetRepairsService {
             components: r.asset.components ?? null,
           }
         : null,
-      custodianLabel: r.asset ? custodianLabelFor(r.asset.assetType) : null,
+      custodianLabel: r.asset ? CUSTODIAN_LABEL : null,
       loaner: r.loaner
         ? {
             id: r.loaner.id,
@@ -245,7 +242,7 @@ export class AssetRepairsService {
     throw new ForbiddenException(
       r.holderId === user.id
         ? 'Your own item is handled by another custodian or the System Administrator.'
-        : `This repair is handled by the ${custodianLabelFor(r.asset.assetType)}.`,
+        : `This repair is handled by the ${CUSTODIAN_LABEL}.`,
     );
   }
 
@@ -444,7 +441,7 @@ export class AssetRepairsService {
         'Loaner Issued',
         `While "${r.asset.itemDescription}" is being repaired, "${loaner.itemDescription}"` +
           `${loaner.propertyNumber ? ` (${loaner.propertyNumber})` : ''} is issued to you as a loaner. ` +
-          `Collect it from the ${custodianLabelFor(r.asset.assetType)} and return it by ${returnBy}, or when your item is back.`,
+          `Collect it from the ${CUSTODIAN_LABEL} and return it by ${returnBy}, or when your item is back.`,
         r.id,
         'asset_repair',
       );
@@ -566,7 +563,7 @@ export class AssetRepairsService {
     loanerDue = false,
   ) {
     if (!r.holderId) return;
-    const label = custodianLabelFor(asset.assetType);
+    const label = CUSTODIAN_LABEL;
     const item = `"${asset.itemDescription}"`;
     let title = 'Repair Completed';
     let message: string;

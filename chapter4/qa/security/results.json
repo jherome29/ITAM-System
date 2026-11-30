@@ -1,0 +1,1275 @@
+{
+  "rbac": {
+    "routesDiscovered": 85,
+    "guardedRoutes": 82,
+    "attempts": 262,
+    "blocked": 262,
+    "failures": [],
+    "publicRoutes": [
+      "GET /api/health",
+      "POST /api/v1/auth/login",
+      "POST /api/v1/auth/refresh"
+    ],
+    "unrestrictedAuthenticated": [],
+    "rows": [
+      {
+        "route": "POST /api/v1/auth/logout",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/auth/profile",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/audit",
+        "allowed": [
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "403",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/audit/user/00000000-0000-4000-8000-000000000000",
+        "allowed": [
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "403",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "GET /api/v1/audit/record/00000000-0000-4000-8000-000000000000",
+        "allowed": [
+          "system_admin",
+          "management",
+          "asset_custodian"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/system-config",
+        "allowed": [
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "403",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "PATCH /api/v1/system-config",
+        "allowed": [
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "403",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "GET /api/v1/users",
+        "allowed": [
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "403",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "GET /api/v1/users/00000000-0000-4000-8000-000000000000",
+        "allowed": [
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "403",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "POST /api/v1/users",
+        "allowed": [
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "403",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "PATCH /api/v1/users/me/availability",
+        "allowed": [
+          "supervisor",
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "403",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "PATCH /api/v1/users/00000000-0000-4000-8000-000000000000",
+        "allowed": [
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "403",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "PATCH /api/v1/users/00000000-0000-4000-8000-000000000000/role",
+        "allowed": [
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "403",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "PATCH /api/v1/users/00000000-0000-4000-8000-000000000000/reset-password",
+        "allowed": [
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "403",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "PATCH /api/v1/users/00000000-0000-4000-8000-000000000000/unlock",
+        "allowed": [
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "403",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "PATCH /api/v1/users/00000000-0000-4000-8000-000000000000/revoke-sessions",
+        "allowed": [
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "403",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "PATCH /api/v1/users/00000000-0000-4000-8000-000000000000/activate",
+        "allowed": [
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "403",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "PATCH /api/v1/users/00000000-0000-4000-8000-000000000000/deactivate",
+        "allowed": [
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "403",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "GET /api/v1/requisitions",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/requisitions/issued-supplies",
+        "allowed": [
+          "asset_custodian"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "403",
+        "management": "403"
+      },
+      {
+        "route": "GET /api/v1/requisitions/mine",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/requisitions/decided",
+        "allowed": [
+          "supervisor",
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "403",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "GET /api/v1/requisitions/fulfilment-fallback",
+        "allowed": [
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "403",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "GET /api/v1/requisitions/stats",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/requisitions/replacement-review",
+        "allowed": [
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/requisitions/00000000-0000-4000-8000-000000000000",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/requisitions/00000000-0000-4000-8000-000000000000/documents/00000000-0000-4000-8000-000000000000",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "POST /api/v1/requisitions/00000000-0000-4000-8000-000000000000/print",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/requisitions/00000000-0000-4000-8000-000000000000/prints",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "POST /api/v1/requisitions",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "403",
+        "management": "403"
+      },
+      {
+        "route": "POST /api/v1/requisitions/00000000-0000-4000-8000-000000000000/approve",
+        "allowed": [
+          "supervisor",
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "403",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "POST /api/v1/requisitions/00000000-0000-4000-8000-000000000000/reject",
+        "allowed": [
+          "supervisor",
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "403",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "POST /api/v1/requisitions/00000000-0000-4000-8000-000000000000/hold",
+        "allowed": [
+          "asset_custodian",
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "POST /api/v1/requisitions/00000000-0000-4000-8000-000000000000/fulfill",
+        "allowed": [
+          "asset_custodian",
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "GET /api/v1/notifications",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "PATCH /api/v1/notifications/00000000-0000-4000-8000-000000000000/read",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "PATCH /api/v1/notifications/read-all",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/assets",
+        "allowed": [
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/assets/catalogue",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "403",
+        "management": "403"
+      },
+      {
+        "route": "GET /api/v1/assets/catalogue/items",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "403",
+        "management": "403"
+      },
+      {
+        "route": "GET /api/v1/assets/stats",
+        "allowed": [
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/assets/00000000-0000-4000-8000-000000000000/photo",
+        "allowed": [
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "POST /api/v1/assets/00000000-0000-4000-8000-000000000000/photo",
+        "allowed": [
+          "asset_custodian"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "403",
+        "management": "403"
+      },
+      {
+        "route": "DELETE /api/v1/assets/00000000-0000-4000-8000-000000000000/photo",
+        "allowed": [
+          "asset_custodian"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "403",
+        "management": "403"
+      },
+      {
+        "route": "GET /api/v1/assets/mine",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/assets/tag-lookup",
+        "allowed": [
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/assets/00000000-0000-4000-8000-000000000000",
+        "allowed": [
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "POST /api/v1/assets",
+        "allowed": [
+          "asset_custodian"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "403",
+        "management": "403"
+      },
+      {
+        "route": "PATCH /api/v1/assets/00000000-0000-4000-8000-000000000000",
+        "allowed": [
+          "asset_custodian"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "403",
+        "management": "403"
+      },
+      {
+        "route": "PATCH /api/v1/assets/00000000-0000-4000-8000-000000000000/lifecycle",
+        "allowed": [
+          "asset_custodian"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "403",
+        "management": "403"
+      },
+      {
+        "route": "POST /api/v1/assets/00000000-0000-4000-8000-000000000000/qr",
+        "allowed": [
+          "asset_custodian"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "403",
+        "management": "403"
+      },
+      {
+        "route": "GET /api/v1/repairs",
+        "allowed": [
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/repairs/asset/00000000-0000-4000-8000-000000000000",
+        "allowed": [
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/repairs/00000000-0000-4000-8000-000000000000",
+        "allowed": [
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "POST /api/v1/repairs/00000000-0000-4000-8000-000000000000/print",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/repairs/00000000-0000-4000-8000-000000000000/prints",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/repairs/00000000-0000-4000-8000-000000000000/prints/00000000-0000-4000-8000-000000000000",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "PATCH /api/v1/repairs/00000000-0000-4000-8000-000000000000",
+        "allowed": [
+          "asset_custodian",
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "POST /api/v1/repairs/00000000-0000-4000-8000-000000000000/loaner",
+        "allowed": [
+          "asset_custodian",
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "POST /api/v1/repairs/00000000-0000-4000-8000-000000000000/complete",
+        "allowed": [
+          "asset_custodian",
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "GET /api/v1/reports",
+        "allowed": [
+          "system_admin",
+          "management",
+          "asset_custodian"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/reports/forms",
+        "allowed": [
+          "system_admin",
+          "management",
+          "asset_custodian"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/reports/kpi",
+        "allowed": [
+          "management",
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "403",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "POST /api/v1/reports/generate",
+        "allowed": [
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/reports/forms/00000000-0000-4000-8000-000000000000/download",
+        "allowed": [
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "POST /api/v1/reports/forms/generate",
+        "allowed": [
+          "asset_custodian",
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "POST /api/v1/notifications/run-checks",
+        "allowed": [
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "403",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "GET /api/v1/notifications/watcher-status",
+        "allowed": [
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "403",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "GET /api/v1/admin/dashboard-stats",
+        "allowed": [
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "403",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "POST /api/v1/asset-requests",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/asset-requests/mine",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/asset-requests",
+        "allowed": [
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/asset-requests/00000000-0000-4000-8000-000000000000",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/asset-requests/00000000-0000-4000-8000-000000000000/attachments/00000000-0000-4000-8000-000000000000",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "PATCH /api/v1/asset-requests/00000000-0000-4000-8000-000000000000/approve",
+        "allowed": [
+          "asset_custodian",
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "PATCH /api/v1/asset-requests/00000000-0000-4000-8000-000000000000/reject",
+        "allowed": [
+          "asset_custodian",
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "PATCH /api/v1/asset-requests/00000000-0000-4000-8000-000000000000/complete",
+        "allowed": [
+          "asset_custodian",
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "GET /api/v1/asset-requests/00000000-0000-4000-8000-000000000000/documents/00000000-0000-4000-8000-000000000000",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "POST /api/v1/asset-requests/00000000-0000-4000-8000-000000000000/print",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "GET /api/v1/asset-requests/00000000-0000-4000-8000-000000000000/prints",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      },
+      {
+        "route": "POST /api/v1/asset-requests/00000000-0000-4000-8000-000000000000/documents",
+        "allowed": [
+          "asset_custodian",
+          "system_admin"
+        ],
+        "noToken": "401",
+        "employee": "403",
+        "supervisor": "403",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "403"
+      },
+      {
+        "route": "PATCH /api/v1/asset-requests/00000000-0000-4000-8000-000000000000/cancel",
+        "allowed": [
+          "employee",
+          "supervisor",
+          "asset_custodian",
+          "system_admin",
+          "management"
+        ],
+        "noToken": "401",
+        "employee": "allowed (not exercised)",
+        "supervisor": "allowed (not exercised)",
+        "asset_custodian": "allowed (not exercised)",
+        "system_admin": "allowed (not exercised)",
+        "management": "allowed (not exercised)"
+      }
+    ]
+  },
+  "idor": [
+    403,
+    403,
+    403
+  ],
+  "lockout": {
+    "badAttemptStatuses": [
+      401,
+      401,
+      401,
+      401,
+      403
+    ],
+    "correctPasswordAfterLockout": 403
+  },
+  "expiredToken": 401,
+  "oldTokenAfterRelogin": 401,
+  "tokenAfterLogout": {
+    "beforeLogout": 200,
+    "logout": 200,
+    "afterLogout": 401
+  },
+  "sqli": {
+    "status": 201,
+    "tableStillThere": "requisitions"
+  },
+  "xss": {
+    "status": 201,
+    "contentType": "application/json; charset=utf-8",
+    "storedVerbatim": true
+  },
+  "wrongTypes": [
+    400,
+    400,
+    400,
+    400,
+    400,
+    400
+  ],
+  "overlongField": {
+    "status": 400,
+    "body": {
+      "statusCode": 400,
+      "message": "employeeId must be shorter than or equal to 50 characters",
+      "data": null
+    }
+  },
+  "oversized": 413,
+  "massAssignment": 400,
+  "auditCompleteness": {
+    "performed": 7,
+    "logged": 7,
+    "percent": 100,
+    "detail": {
+      "requisition submit": {
+        "found": true,
+        "userId": "d72c7597-776f-4acb-b328-171e7ac5679a",
+        "role": "employee",
+        "ip": "::ffff:127.0.0.1",
+        "at": "2026-11-29T06:29:45.315Z"
+      },
+      "requisition approve": {
+        "found": true,
+        "userId": "df4e62b1-359f-47cc-b674-be5c430457d4",
+        "role": "supervisor",
+        "ip": "::ffff:127.0.0.1",
+        "at": "2026-11-29T06:29:45.347Z"
+      },
+      "requisition reject": {
+        "found": true,
+        "userId": "df4e62b1-359f-47cc-b674-be5c430457d4",
+        "role": "supervisor",
+        "ip": "::ffff:127.0.0.1",
+        "at": "2026-11-29T06:29:45.390Z"
+      },
+      "user create": {
+        "found": true,
+        "userId": "da5477a8-498d-4994-8e39-5d235c3c74b8",
+        "role": "system_admin",
+        "ip": "::ffff:127.0.0.1",
+        "at": "2026-11-29T06:29:45.635Z"
+      },
+      "user edit": {
+        "found": true,
+        "userId": "da5477a8-498d-4994-8e39-5d235c3c74b8",
+        "role": "system_admin",
+        "ip": "::ffff:127.0.0.1",
+        "at": "2026-11-29T06:29:45.647Z"
+      },
+      "role assign": {
+        "found": true,
+        "userId": "da5477a8-498d-4994-8e39-5d235c3c74b8",
+        "role": "system_admin",
+        "ip": "::ffff:127.0.0.1",
+        "at": "2026-11-29T06:29:45.659Z"
+      },
+      "user deactivate": {
+        "found": true,
+        "userId": "da5477a8-498d-4994-8e39-5d235c3c74b8",
+        "role": "system_admin",
+        "ip": "::ffff:127.0.0.1",
+        "at": "2026-11-29T06:29:45.671Z"
+      }
+    },
+    "deleteEndpoints": "none: records are deactivated or cancelled, never deleted"
+  },
+  "oneCycle": {
+    "timestamps": {
+      "requestNumber": "REQ-2026-0006",
+      "submittedAt": "2026-11-29T14:29:45.695Z",
+      "supervisorDecidedAt": "2026-11-29T14:29:45.734Z",
+      "fulfilledAt": "2026-11-29T14:29:45.784Z",
+      "slaDeadline": "2026-11-30T14:29:45.695Z"
+    },
+    "submittedToApprovedMs": 39,
+    "submittedToFulfilledMs": 89,
+    "assetStatusAfter": "issued",
+    "reportContainsRequisition": true,
+    "formsGenerated": [],
+    "auditActionsOnRequisition": [
+      "requisition_submitted",
+      "requisition_approved",
+      "requisition_fulfilled"
+    ],
+    "requisitionAllEmployees": "n/a"
+  }
+}

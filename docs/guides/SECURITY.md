@@ -367,6 +367,8 @@ async logout(userId: string, userRole: UserRole, ipAddress: string, res: Respons
   await this.userRepo.update(userId, {
     refreshTokenHash: null,
     refreshTokenExpiresAt: null,
+    // ASVS V3.3: the 8 h access token stops validating at logout, not at expiry (found by the Chapter 4 ASVS test)
+    tokenVersion: () => 'token_version + 1',
   });
   res.clearCookie('refresh_token', { path: '/api/v1/auth/refresh' });
 }

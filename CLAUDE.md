@@ -76,7 +76,7 @@ Each service has defined API endpoints and its own module boundary. They are mod
 
 | Service | Responsibilities |
 |---|---|
-| **Asset Service** | Asset registration, lifecycle tracking, QR/barcode generation, status transitions |
+| **Asset Service** | Asset registration, lifecycle tracking, barcode generation, status transitions |
 | **Requisition Service** | Request submission, approval routing, multi-level workflow, status tracking |
 | **Auth Service** | Login, JWT/session management, RBAC enforcement, password policies |
 | **Audit Service** | Immutable audit trail logging for all system transactions, IP logging |
@@ -102,7 +102,7 @@ cicc/
 │   └── public/                 # Static assets (logo.png, etc.)
 ├── Backend/                    # NestJS backend
 │   ├── src/
-│   │   ├── assets/             # Asset registry, lifecycle, QR, repairs (asset-repairs.service, repairs.controller)
+│   │   ├── assets/             # Asset registry, lifecycle, barcode, repairs (asset-repairs.service, repairs.controller)
 │   │   ├── asset-requests/     # Returns & Incidents (Module 6)
 │   │   ├── requisitions/       # Requisition workflow
 │   │   ├── auth/               # Auth module (RBAC, JWT)
@@ -146,7 +146,7 @@ There are **five user roles** with strictly differentiated permissions: Employee
 - `property_officer`, `it_personnel` and `property_custodian` all still exist in the Postgres `user_role` enum and the shared `UserRole` enum (Postgres cannot drop an enum value, and old audit rows carry all three). None can be newly assigned through the admin UI — the role dropdown (`USER_ROLE_OPTIONS`) only ever offers `asset_custodian` for a custodian account now.
 - **RBAC access is already unified**: `RolesGuard.normalizeRole()` (`Backend/src/auth/guards/roles.guard.ts`) treats `asset_custodian`, `it_personnel` and `property_custodian` as the same logical role for every `@Roles(...)` check — a route written against the old `IT_PERSONNEL`/`PROPERTY_CUSTODIAN` pair and a route written against `ASSET_CUSTODIAN` are equally satisfied by an account carrying any of the three values. Both spellings exist across controllers; don't "fix" one to match the other, they're already equivalent.
 - **Asset-type scope still depends on the actual value held** (`resolveAssetTypeScope`, unaffected by the RBAC unification above): `asset_custodian` → ICT + Fixed + Supplies (no restriction); legacy `it_personnel` → ICT only; legacy `property_custodian` and the retired `property_officer` → Fixed + Supplies only. A pre-merge account that never gets its role changed keeps working, just with its old narrower scope.
-- **A gap worth tightening, not yet closed:** unlike `property_officer` (hard-blocked from `ASSIGNABLE_USER_ROLES`), the backend's `UpdateUserDto`/`CreateUserDto` validation still technically accepts `it_personnel` or `property_custodian` on a direct API call — only the frontend dropdown hides them. The three former custodian/legacy accounts in the dev database (`itpersonnel@cicc.gov.ph`, `it_personnel`, deactivated — "one person" means the old split role is retired, not just unused; `property.custodian2@cicc.gov.ph`, legacy `property_custodian`, still active; `property.custodian@cicc.gov.ph`, now `asset_custodian`, the live one) are a worked example of all three states at once.
+- **Closed (2026-11-29):** `ASSIGNABLE_USER_ROLES` now leaves out all of `RETIRED_USER_ROLES` (`property_officer`, `it_personnel`, `property_custodian`; `packages/shared/src/enums/index.ts`), so `CreateUserDto` / `AssignRoleDto` refuse the two merged custodian values on a direct API call too, not only the frontend dropdown. Existing legacy accounts keep working and can be moved to `asset_custodian`. The three former custodian/legacy accounts in the dev database (`itpersonnel@cicc.gov.ph`, `it_personnel`, deactivated — "one person" means the old split role is retired, not just unused; `property.custodian2@cicc.gov.ph`, legacy `property_custodian`, still active; `property.custodian@cicc.gov.ph`, now `asset_custodian`, the live one) are a worked example of all three states at once.
 - Frontend: one workspace, `/asset-custodian/` (catch-all router). `/it-asset-custodian/*` and `/property-custodian/*` are now thin redirect shims into it (`Frontend/app/it-asset-custodian/[[...slug]]/page.tsx`, `.../property-custodian/...`), the same pattern used for the earlier `/property-officer/*` retirement.
 
 Every API endpoint must enforce role-based guards at the NestJS controller level. The frontend renders only functions permitted for the active user's role. This matrix is read from the controllers' `@Roles(...)` lists (normalized as above); when a guard changes, change it here and in `docs/guides/ROLES.md`.
@@ -169,7 +169,7 @@ Every API endpoint must enforce role-based guards at the NestJS controller level
 | Run maintenance & repair (incl. loaner) | — | — | ✓ ¹ | ✓ ² | — |
 | Register assets, edit non-status fields, add/remove a device photo | — | — | ✓ ³ | — | — |
 | Update asset lifecycle (issue / return / transfer / repair / flag for disposal) | — | — | ✓ ³ | — | — |
-| Generate / scan QR and barcodes | — | — | ✓ ³ | — | — |
+| Generate / scan barcodes | — | — | ✓ ³ | — | — |
 | View the asset registry and inventory dashboard | — | — | ✓ ³ | ✓ | ✓ |
 | View an asset's transaction history | — | — | ✓ ³ | ✓ | ✓ |
 | See the replacement-validation list and assets flagged for disposal (read-only) | — | — | ✓ ³ | ✓ | ✓ |
@@ -185,7 +185,7 @@ Every API endpoint must enforce role-based guards at the NestJS controller level
 ### Role Notes
 - **Employee** — Service requester. Submits requisitions, files return / repair / damage / loss / theft requests for assets they hold, and tracks their own requests. After a confirmed return, the employee can submit a new requisition if they still need an item.
 - **Supervisor (Approving Officer)** — First-level approver. Reviews requisitions routed to them (their section, else division) and approves or rejects with comments. Can mark themselves unavailable and designate an alternate approver. Their own requisitions go to their alternate. Also files requisitions as a requester.
-- **Asset Custodian** — Custodian of every asset type (merged from IT Personnel + Property Custodian on 2026-11-25, see above): registry, lifecycle, QR/barcode, device photos, issuance / returns / transfers, requisition fulfilment, returns & incidents, maintenance & repair (incl. loaner units), disposal recommendations, the read-only **Replacement Validation** and **Disposal Review** lists, official forms and management reports. Files requisitions and replacements like any other holder; never fulfils, decides or holds anything they filed themselves. A pre-merge account that still carries the legacy `it_personnel` or `property_custodian` value does the same things, just scoped to its narrower asset-type set (footnote 3) until its role is changed.
+- **Asset Custodian** — Custodian of every asset type (merged from IT Personnel + Property Custodian on 2026-11-25, see above): registry, lifecycle, barcode, device photos, issuance / returns / transfers, requisition fulfilment, returns & incidents, maintenance & repair (incl. loaner units), disposal recommendations, the read-only **Replacement Validation** and **Disposal Review** lists, official forms and management reports. Files requisitions and replacements like any other holder; never fulfils, decides or holds anything they filed themselves. A pre-merge account that still carries the legacy `it_personnel` or `property_custodian` value does the same things, just scoped to its narrower asset-type set (footnote 3) until its role is changed.
 - **System Administrator** — Accounts, roles, system settings, the full audit log. Can approve any requisition. The **fallback decider** for exactly the requests a custodian filed themselves (returns & incidents, repairs, requisitions). Has no operational asset role: cannot register or edit assets, and does not file requisitions.
 - **Management** — Read-only oversight: dashboards, reports, the audit log, the forms archive. Never files, approves or fulfils anything.
 
@@ -236,7 +236,7 @@ interface Asset {
   dateOfDelivery: Date;
   assetClass: 'PPE' | 'SEP' | 'IES';
   assetType: AssetType;          // ICT | Fixed | Supplies
-  qrCode: string;                // System-generated QR identifier
+  qrCode: string;                // System-generated QR identifier (stored; the screens only show and print the barcode)
   barcodeValue: string;          // System-generated barcode
   status: AssetStatus;           // 'available' | 'issued' | 'transferred' | 'under_repair' | 'flagged_for_disposal' | 'disposed'
   custodianId: string;           // Current assigned user
@@ -283,8 +283,8 @@ Key screens (matching Figma mockup):
 - Asset Details Page (full asset record + lifecycle history)
 - Add New Asset Page (form with all required fields)
 - Update Asset Lifecycle Page (status transitions: issue / return / transfer / repair / dispose)
-- Generate QR Code Page (generate + print/download QR label)
-- Scan QR Code Page (camera-based scan → auto-navigate to asset record)
+- Generate Barcode (generate the barcode, print its label; the code is AIMRS-BC- plus the property number)
+- Scan Barcode Page (camera-based scan → auto-navigate to asset record)
 
 **Business logic rules:**
 - An asset cannot be issued if its status is not `available`
@@ -317,7 +317,7 @@ Key screens (matching Figma mockup):
 
 **Request type is derived, never picked:** The request form uses `supply` for an IES item and `new` for an ICT or fixed asset. To replace a held asset, request a return from My Assigned Assets and file a new requisition after the custodian confirms receipt. A `repair` requisition is refused (400) — repairs go through Returns & Incidents (Module 6); the enum value stays for historical rows.
 
-**Replacement flow (§17):** holder clicks "Request replacement" on an asset that qualifies — `GET /api/v1/assets/mine` returns `replacement: { eligible, basis, reason, openRequestNumber }` per asset (`Backend/src/assets/replacement-eligibility.ts`: not serviceable → `condition`, repaired ≥ `repeat_repair_limit` times (system config, default 3, min 2) in the last 12 months → `repeat_repair`, past useful life → `useful_life`, held while flagged for disposal → `loss_or_damage`). The legacy requisition guard uses `AssetsService.replacementEligibilityFor`. The server re-checks: requester must hold it, one unit of the same `assetType`, one open replacement per asset (409). Approver and custodian see `replacedAsset` on the requisition. **Replacement Validation** (`GET /api/v1/requisitions/replacement-review`, Asset Custodian / Admin / Management, scoped by asset type) lists every replacement request with the basis it was justified on at submission (read from its `requisition_submitted` audit entry) and the old unit's repairs in 12 months, plus held items that already qualify but have no open request. **Not reachable from the UI since the 2026-11-26 nav cleanup** ("Retire redundant Asset Custodian navigation"): `/asset-custodian/replacements` and `/property-custodian/replacements` now just `redirect()` to `/asset-custodian/fulfillment`, and `ReplacementReview.tsx` is mounted nowhere. The Fulfillment queue only shows replacements that already have an open requisition, so the one thing the old screen showed that Fulfillment can't — **held items that qualify for replacement but have no open request yet** — currently has no screen at all. Same for **Disposal Review** (`/asset-custodian/disposal-review` → redirects to `/asset-custodian/disposal`, which shows only items already flagged, not a dedicated review list). Likely an unintended regression of the role merge rather than a deliberate cut; worth a product decision (`PATH-TO-DONE.md`). **Fulfilling takes the old unit back** — an issued old unit becomes `returned` (custodian cleared) and its Receipt of Returned Property/SEP is generated, linked via `related_requisition_id`; a lost/stolen unit has nothing to collect and stays on the holder. **…and can issue the new one in the same step:** when the custodian picks a unit on Fulfil (`fulfilledItems` for the single line), it must be `available`, the same `assetType`, not IES and not the old unit — checked before anything is written — and it is issued to the requester right after the fulfilment commits (an issue failure is logged and audited as `issued: false`; the custodian can still issue from Custody & Issuance). No pick = the old behaviour. **Requester documents:** `GET /api/v1/requisitions/:id` carries `documents` (forms with `related_requisition_id`), and `GET /api/v1/requisitions/:id/documents/:formId` downloads one with the same read access as the requisition — the receipt shows on the requisition detail for the requester too.
+**Replacement flow (§17):** holder clicks "Request replacement" on an asset that qualifies — `GET /api/v1/assets/mine` returns `replacement: { eligible, basis, reason, openRequestNumber }` per asset (`Backend/src/assets/replacement-eligibility.ts`: not serviceable → `condition`, repaired ≥ `repeat_repair_limit` times (system config, default 3, min 2) in the last 12 months → `repeat_repair`, past useful life → `useful_life`, held while flagged for disposal → `loss_or_damage`). The legacy requisition guard uses `AssetsService.replacementEligibilityFor`. The server re-checks: requester must hold it, one unit of the same `assetType`, one open replacement per asset (409). Approver and custodian see `replacedAsset` on the requisition. **Replacement Validation** (`GET /api/v1/requisitions/replacement-review`, Asset Custodian / Admin / Management, scoped by asset type) lists every replacement request with the basis it was justified on at submission (read from its `requisition_submitted` audit entry) and the old unit's repairs in 12 months, plus held items that already qualify but have no open request. **Not reachable from the UI since the 2026-11-26 nav cleanup** ("Retire redundant Asset Custodian navigation"): `/asset-custodian/replacements` and `/property-custodian/replacements` now just `redirect()` to `/asset-custodian/fulfillment`, and `ReplacementReview.tsx` is mounted nowhere. The redirects are asserted by `Frontend/__tests__/role-router-links.test.tsx` ("redirects the retired /%s route"), so they look deliberate, not an accident. The Fulfillment queue only shows replacements that already have an open requisition, so the one thing the old screen showed that Fulfillment can't — **held items that qualify for replacement but have no open request yet** — currently has no screen at all. Same for **Disposal Review** (`/asset-custodian/disposal-review` → redirects to `/asset-custodian/disposal`, which shows only items already flagged, not a dedicated review list). Whether to bring the view back is a product decision (`PATH-TO-DONE.md`). **Fulfilling takes the old unit back** — an issued old unit becomes `returned` (custodian cleared) and its Receipt of Returned Property/SEP is generated, linked via `related_requisition_id`; a lost/stolen unit has nothing to collect and stays on the holder. **…and can issue the new one in the same step:** when the custodian picks a unit on Fulfil (`fulfilledItems` for the single line), it must be `available`, the same `assetType`, not IES and not the old unit — checked before anything is written — and it is issued to the requester right after the fulfilment commits (an issue failure is logged and audited as `issued: false`; the custodian can still issue from Custody & Issuance). No pick = the old behaviour. **Requester documents:** `GET /api/v1/requisitions/:id` carries `documents` (forms with `related_requisition_id`), and `GET /api/v1/requisitions/:id/documents/:formId` downloads one with the same read access as the requisition — the receipt shows on the requisition detail for the requester too.
 
 ### Module 3: Dashboard & Reporting
 
@@ -532,7 +532,7 @@ Each system module maps to a specific SVC activity. This is the academic framewo
 | **Plan** | System configuration tables: asset categories, thresholds, role rules, SLA targets (24hr approval, 98% accuracy) |
 | **Engage** | Employee requisition submission interface, request status tracking, issue reporting, multi-level notifications |
 | **Design & Transition** | Multi-level approval hierarchy, alternate approver designation, RBAC structure, replacement validation rules, controlled asset movement authorization |
-| **Obtain/Build** | Asset registration module, QR/barcode generation, official form suite, system development effort itself |
+| **Obtain/Build** | Asset registration module, barcode generation, official form suite, system development effort itself |
 | **Deliver & Support** | Day-to-day issuance, return, transfer, repair, disposal documentation, event alerts, issue resolution |
 | **Improve** | KPI dashboards, audit trails, lead time reports, inventory accuracy indicators, audit readiness tracking, stakeholder feedback |
 
@@ -565,13 +565,13 @@ Each system module maps to a specific SVC activity. This is the academic framewo
 - `requisitions` — My own requisitions
 
 ### Asset Custodian (`/asset-custodian/`) — merged 2026-11-25 from the former IT Asset Custodian and Property Custodian workspaces
-- `dashboard`, `it-inventory` (ICT registry; + `assets/new`, `assets/[id]`: record, edit, lifecycle, QR, device photo, history), `fixed-assets`, `supplies` (+ their own `/new`, `assets/[id]`), `disposed-assets`, `qr-scanner`
+- `dashboard`, `it-inventory` (ICT registry; + `assets/new`, `assets/[id]`: record, edit, lifecycle, barcode, device photo, history), `fixed-assets`, `supplies` (+ their own `/new`, `assets/[id]`), `disposed-assets`, `qr-scanner`
 - `fulfillment` — Approved requisitions to fulfil or hold; `custody` — who holds what; issue / transfer / return
 - `returns-incidents` — reachable and fully live, but currently not in the sidebar menu (`Frontend/lib/roles/role-navigation.ts`); worth adding back
 - `maintenance` (repairs, incl. loaner), `physical-inventory` (count sheet), `disposal` (recommend disposal)
 - `reports` — Generate official COA forms; `management-reports` — Generate management reports (Asset Master List, Issuance, Returns, Repair History, …)
 - `requisitions` — My own requisitions (fulfilled by another custodian or the System Administrator, never by me)
-- `replacements` / `replacement-validation` → redirects to `fulfillment`; `disposal-review` → redirects to `disposal` (the former dedicated read-only lists — see Module 2's replacement-flow note; this currently drops the "qualifies but has no open request yet" view, with no replacement screen left)
+- `replacements` / `replacement-validation` → redirects to `fulfillment`; `disposal-review` → redirects to `disposal` (the former dedicated read-only lists, retired on purpose and asserted by `role-router-links.test.tsx` — see Module 2's replacement-flow note; this drops the "qualifies but has no open request yet" view, with no replacement screen left)
 
 > `/it-asset-custodian/*` and `/property-custodian/*` no longer have their own screens: every address under either redirects into the equivalent `/asset-custodian/*` one. `/property-officer/*` likewise redirects (`next.config.ts`) to one of the screens above or to the custodian's dashboard.
 
@@ -631,8 +631,8 @@ Each system module maps to a specific SVC activity. This is the academic framewo
 - **Coverage minimum:** 70% on all new backend service code before a story is marked done
 - **Critical-path pass rate:** 100% — no exceptions
 - Tests run automatically in CI on every push; failing tests block merges to `main`
-- Key test areas: asset status transitions, requisition approval routing, RBAC enforcement, audit log generation, QR code utility functions, database interaction layers
-- **Where it stands (2026-11-28, on `develop`):** backend 985 unit tests in 48 suites (90.2% statements, 86.7% branches, 90.9% functions, 90.2% lines; gate is 65 / 55 / 55 / 65), 121 e2e tests in 15 suites on a real Postgres, frontend 538 vitest tests. Coverage moved down from the 2026-10-18 figures (95%→90%) even though test count went up — the Asset Custodian merge, the CICC asset-import script and the dependency-advisory fixes added more code than tests in the same PR; still comfortably over gate. A request-routing or guard change needs an e2e test, because the unit tests mock the database
+- Key test areas: asset status transitions, requisition approval routing, RBAC enforcement, audit log generation, barcode utility functions, database interaction layers
+- **Where it stands (2026-11-30, on `develop`):** backend 1,006 unit tests in 49 suites (91.9% statements, 86.0% branches, 91.7% functions, 91.9% lines, measured 2026-11-29 after the logout fix; gate is 70 / 55 / 55 / 70 since 2026-11-29), 123 e2e tests in 15 suites on a real Postgres, frontend 558 vitest tests. Coverage moved down from the 2026-10-18 figures (95%→90%) even though test count went up — the Asset Custodian merge, the CICC asset-import script and the dependency-advisory fixes added more code than tests in the same PR; still comfortably over gate. A request-routing or guard change needs an e2e test, because the unit tests mock the database
 
 ### Integration Testing (Jest)
 - API endpoint behavior across service boundaries
@@ -648,7 +648,7 @@ Unit and e2e tests do not prove a screen or a PDF looks right. For UI and form c
 **Also try it with a lot of data and awkward data** (about 350 users, 800 assets, hundreds of requests and 2,700 audit rows; names and descriptions of 90 to 690 characters, unbroken 100-character serial numbers, markup and emoji in every text field), and check the API against a database **built from `Database/schemas/*.sql`**, not only the entity-built one: the e2e and sandbox databases build their tables from the entities, so every text column is unbounded and the real `VARCHAR(100)` limits stay hidden. Recipe in `RUN-LOCAL.md` §11. Things this found that nothing else had (2026-10-17): lists that silently showed only the first 15 / 50 / 100 / 200 records (My Requisitions, the user directory, Roles & Assignment, Approval History), management-report PDFs that printed wrapped cells over the next row, and API inputs that returned 500 instead of saying why.
 
 ### Stress/Performance Testing (Apache JMeter)
-- Simulates 362 concurrent users performing: login, requisition submission, dashboard view, QR scan, approval, report access
+- Simulates 362 concurrent users performing: login, requisition submission, dashboard view, barcode scan, approval, report access
 - Identifies performance bottlenecks before deployment
 - Run during the Testing & Evaluation phase — needs a prod-like environment, a dedicated Postgres, and realistic data volume. The `.jmx` plan can be authored earlier.
 
@@ -796,7 +796,7 @@ cd Backend && npm run seed:demo
 
 # CICC's real partial equipment list (2026-11-27) -- not a seeder: registers each
 # row through the real /v1/assets API as the Asset Custodian, so every item gets
-# a genuine QR code, barcode and audit trail. Dry run by default; --apply writes.
+# a genuine barcode and audit trail. Dry run by default; --apply writes.
 # Backend/scripts/cicc-import/{parse-sheet.ts, run-import.ts}, credentials from an
 # untracked accounts.local.json (never the repo).
 cd Backend && npx ts-node scripts/cicc-import/run-import.ts --file <path to .xlsx>

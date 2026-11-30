@@ -1,4 +1,4 @@
-import { Test, TestingModule } from '@nestjs/testing';
+﻿import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -425,11 +425,23 @@ describe('Property roles file requisitions (e2e)', () => {
         .expect(400);
     });
 
-    it('the Property Custodian role is still assignable (201)', async () => {
+    // D-9: the two merged custodian values are retired for new assignment too; only Asset Custodian is offered.
+    it.each(['property_custodian', 'it_personnel'])(
+      'the merged custodian value %s cannot be given to a new account (400)',
+      async (role) => {
+        await request(server())
+          .post('/api/v1/users')
+          .set(auth('ADMIN'))
+          .send(newAccount(role))
+          .expect(400);
+      },
+    );
+
+    it('the Asset Custodian role is assignable (201)', async () => {
       await request(server())
         .post('/api/v1/users')
         .set(auth('ADMIN'))
-        .send(newAccount('property_custodian'))
+        .send(newAccount('asset_custodian'))
         .expect(201);
     });
   });

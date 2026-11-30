@@ -60,7 +60,26 @@ describe('assigning a role', () => {
 
     expect(messages).not.toEqual([]);
     expect(messages.join(' ')).not.toContain('property_officer');
-    expect(messages.join(' ')).toContain('property_custodian');
+    expect(messages.join(' ')).toContain('asset_custodian');
+  });
+
+  // D-9: the backend used to accept these two on a direct API call; only the frontend dropdown hid them.
+  it.each([UserRole.IT_PERSONNEL, UserRole.PROPERTY_CUSTODIAN])(
+    'refuses the retired custodian value %s when creating an account and on a role change',
+    async (role) => {
+      expect(
+        await problems(plainToInstance(CreateUserDto, newUser(role))),
+      ).not.toEqual([]);
+      expect(
+        await problems(plainToInstance(AssignRoleDto, { role })),
+      ).not.toEqual([]);
+    },
+  );
+
+  it('still offers the unified Asset Custodian role', () => {
+    expect(ASSIGNABLE_USER_ROLES).toContain(UserRole.ASSET_CUSTODIAN);
+    expect(ASSIGNABLE_USER_ROLES).not.toContain(UserRole.IT_PERSONNEL);
+    expect(ASSIGNABLE_USER_ROLES).not.toContain(UserRole.PROPERTY_CUSTODIAN);
   });
 });
 

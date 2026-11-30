@@ -24,7 +24,7 @@ const EVENT_LABELS: Record<string, string> = {
   asset_flagged_repair: 'Sent to repair',
   asset_flagged_disposal: 'Flagged for disposal',
   asset_disposed: 'Disposed',
-  qr_generated: 'QR code generated',
+  qr_generated: 'Barcode generated',
   repair_updated: 'Repair progress logged',
   repair_completed: 'Repair completed',
   form_generated: 'Form generated',

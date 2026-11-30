@@ -274,7 +274,11 @@ export class AuthService {
   }
 
   /**
-   * logout — clears the refresh token from DB and the cookie.
+   * logout — clears the refresh token from DB and the cookie, and bumps
+   * tokenVersion so the access token (8 h) already in the client's hands stops
+   * validating at once (ASVS V3.3). Without the bump, a token copied before
+   * logout stayed usable until it expired. The increment is done in SQL, not
+   * read-modify-write, so a concurrent login cannot lose the bump.
    */
   async logout(
     userId: string,
@@ -285,6 +289,7 @@ export class AuthService {
     await this.userRepo.update(userId, {
       refreshTokenHash: null,
       refreshTokenExpiresAt: null,
+      tokenVersion: () => 'token_version + 1',
     });
 
     res.clearCookie('refresh_token', { path: '/api/v1/auth/refresh' });

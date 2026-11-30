@@ -8,7 +8,7 @@ import { AuditService } from '../audit/audit.service';
 import { SystemConfigService } from '../system-config/system-config.service';
 import { UserEntity } from '../users/entities/user.entity';
 import * as bcrypt from 'bcrypt';
-import { UserRole } from '../../../packages/shared/src/enums';
+import { UserRole, AuditAction } from '../../../packages/shared/src/enums';
 
 // ── Helper — build a mock UserEntity ─────────────────────────────────────────
 const makeUser = (overrides: Partial<UserEntity> = {}): UserEntity =>
@@ -223,6 +223,40 @@ describe('AuthService', () => {
     await expect(
       service.login('juan@cicc.gov.ph', 'Pass123!', '127.0.0.1', mockRes),
     ).rejects.toThrow(ForbiddenException);
+  });
+
+  // ── Logout ────────────────────────────────────────────────────────────────
+  // ASVS V3.3: an access token must stop working at logout, not at its expiry.
+  describe('logout()', () => {
+    it('[critical] clears the refresh token AND bumps tokenVersion so issued access tokens stop validating', async () => {
+      await service.logout('user-1', UserRole.EMPLOYEE, '127.0.0.1', mockRes);
+
+      expect(mockUserRepo.update).toHaveBeenCalledTimes(1);
+      const [id, patch] = mockUserRepo.update.mock.calls[0] as [
+        string,
+        Record<string, unknown>,
+      ];
+      expect(id).toBe('user-1');
+      expect(patch.refreshTokenHash).toBeNull();
+      expect(patch.refreshTokenExpiresAt).toBeNull();
+      // an in-SQL increment, not a stale read-modify-write value
+      expect(typeof patch.tokenVersion).toBe('function');
+      expect((patch.tokenVersion as () => string)()).toBe('token_version + 1');
+      expect(mockRes.clearCookie).toHaveBeenCalledWith('refresh_token', {
+        path: '/api/v1/auth/refresh',
+      });
+    });
+
+    it('writes a user_logout audit entry', async () => {
+      await service.logout('user-1', UserRole.EMPLOYEE, '10.0.0.5', mockRes);
+      expect(mockAuditService.log).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: 'user-1',
+          action: AuditAction.USER_LOGOUT,
+          ipAddress: '10.0.0.5',
+        }),
+      );
+    });
   });
 
   // ── hashPassword utility ──────────────────────────────────────────────────

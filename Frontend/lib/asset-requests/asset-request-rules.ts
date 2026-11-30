@@ -80,9 +80,8 @@ export const REQUEST_DETAILS_PLACEHOLDER: Record<AssetRequestType, string> = {
 };
 
 /** Who handles a request for an asset of this type (mirrors the backend routing). */
-export function custodianLabelFor(assetType: string): string {
-  return assetType === 'ICT' ? 'IT Asset Custodian' : 'Property Custodian';
-}
+// One Asset Custodian role covers every asset type since the 2026-11-25 merge.
+const CUSTODIAN_LABEL = 'Asset Custodian';
 
 /**
  * The points a holder confirms before filing — what happens next and what the
@@ -96,7 +95,7 @@ export function filingConsequences(
   assetType: string,
   closes: Pick<AssetRequest, 'type' | 'requestNumber'>[] = [],
 ): string[] {
-  const custodian = custodianLabelFor(assetType);
+  const custodian = CUSTODIAN_LABEL;
   if (INCIDENT_TYPES.has(type)) {
     return [
       `The ${custodian} is notified and prepares the incident report (RLSDDP). Keep ${type === 'theft' ? 'the police report' : 'an affidavit of loss'} ready.`,

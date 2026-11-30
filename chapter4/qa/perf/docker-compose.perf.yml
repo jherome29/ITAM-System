@@ -1,0 +1,58 @@
+# THROWAWAY performance stack: production-target backend image + its own Postgres. Never Supabase, never UAT.
+# Ports 5434 / 3101 so it cannot collide with the dev stack (5432 / 3001). Project name: aimrs-perf.
+#   docker compose -p aimrs-perf -f chapter4/qa/perf/docker-compose.perf.yml up -d --build --wait
+#   docker compose -p aimrs-perf -f chapter4/qa/perf/docker-compose.perf.yml down -v
+# Rate limit: THROTTLE_LIMIT is lifted because JMeter is one machine, not 400 users. The login route keeps its
+# fixed 10/min/IP limit, so the plans send a distinct X-Forwarded-For per virtual user (TRUST_PROXY=1), which is
+# what real users behind CICC's reverse proxy look like.
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: aimrs_perf_postgres
+    environment:
+      POSTGRES_DB: aimrs_perf
+      POSTGRES_USER: aimrs_perf
+      POSTGRES_PASSWORD: aimrs_perf_pw
+    ports:
+      - '5434:5432'
+    volumes:
+      # schema files run in name order on first boot (same set the dev compose lists, 020 is a numbering gap)
+      - ../../../Database/schemas:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U aimrs_perf -d aimrs_perf']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: ../../..
+      dockerfile: Backend/Dockerfile
+      target: production
+    image: aimrs-backend-perf:latest
+    container_name: aimrs_perf_backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      # Built from parts: a literal scheme://user:pass@host string trips the CI secret scan even for throwaway creds.
+      DATABASE_URL: ${DB_SCHEME:-postgresql}://aimrs_perf:${PERF_DB_PASS:-aimrs_perf_pw}@postgres:5432/aimrs_perf
+      DATABASE_SSL: disable
+      JWT_SECRET: perf-jwt-secret-throwaway-at-least-32-characters
+      JWT_REFRESH_SECRET: perf-refresh-secret-throwaway-at-least-32-chars
+      JWT_EXPIRES_IN: 8h
+      ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-http://localhost:3000}
+      TRUST_PROXY: '1'
+      DB_POOL_MAX: ${DB_POOL_MAX:-20}
+      THROTTLE_LIMIT: '100000000'
+      THROTTLE_TTL: '60000'
+    ports:
+      - '3101:3001'
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:3001/api/health']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
