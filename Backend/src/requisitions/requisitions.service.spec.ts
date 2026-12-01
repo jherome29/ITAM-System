@@ -1925,6 +1925,92 @@ describe('RequisitionsService', () => {
       );
     });
 
+    // A described line (typed by a requester who never saw stock) is matched by
+    // the custodian, who may issue any available unit of its type even when
+    // the description happens to equal a stock item (2026-12-01). A line picked
+    // from the old catalogue (catalogueBrand set) still needs the exact item.
+    describe('matching a line to the unit issued', () => {
+      const unit = {
+        id: 'unit-lenovo',
+        assetType: AssetType.ICT,
+        assetClass: AssetClass.SEP,
+        itemDescription: 'Lenovo ThinkPad T14',
+        brand: 'Lenovo',
+        status: AssetStatus.AVAILABLE,
+        condition: AssetCondition.SERVICEABLE,
+        custodianId: null,
+      };
+      const arm = (
+        line: Partial<RequisitionItemEntity>,
+        recordHandover = true,
+      ) => {
+        const req = makeReq({
+          status: RequisitionStatus.PENDING_FULFILLMENT,
+          items: [
+            {
+              id: 'line-1',
+              assetType: AssetType.ICT,
+              assetClass: null,
+              itemDescription: 'Dell Latitude 5440',
+              quantity: 1,
+              fulfilledAssetId: null,
+              ...line,
+            },
+          ] as unknown as RequisitionItemEntity[],
+        });
+        mockReqRepo.findOne.mockResolvedValue(req);
+        mockApprovalRepo.find.mockResolvedValue([]);
+        mockReqRepo.save.mockImplementation((value) => Promise.resolve(value));
+        // Only the handover path re-reads the requisition under a lock; a
+        // queued value left unused would leak into the next test.
+        if (recordHandover) {
+          mockReqRepo.createQueryBuilder.mockReturnValueOnce({
+            setLock: jest.fn().mockReturnThis(),
+            where: jest.fn().mockReturnThis(),
+            getOne: jest.fn().mockResolvedValue(req),
+          });
+        }
+        mockAssetRepo.findOne.mockResolvedValue({ ...unit });
+        mockAssetRepo.save.mockImplementation((a: AssetEntity) =>
+          Promise.resolve(a),
+        );
+        return req;
+      };
+      const fulfil = (reqId: string, recordHandover: boolean) =>
+        service.fulfill(
+          reqId,
+          'custodian-1',
+          UserRole.ASSET_CUSTODIAN,
+          {
+            recordHandover,
+            fulfilledItems: [
+              { requisitionItemId: 'line-1', assetId: 'unit-lenovo' },
+            ],
+          },
+          '127.0.0.1',
+        );
+
+      it.each([true, false])(
+        'fulfils a described line with a non-matching unit (handover %s)',
+        async (recordHandover) => {
+          const req = arm(
+            { catalogueBrand: null, inInventory: true },
+            recordHandover,
+          );
+          await expect(fulfil(req.id, recordHandover)).resolves.toMatchObject({
+            status: RequisitionStatus.FULFILLED,
+          });
+        },
+      );
+
+      it('still refuses a non-matching unit for a line picked from the catalogue', async () => {
+        const req = arm({ catalogueBrand: 'Dell', inInventory: true });
+        await expect(fulfil(req.id, true)).rejects.toThrow(
+          'Select a matching inventory record for Dell Latitude 5440.',
+        );
+      });
+    });
+
     it('also fulfills ON_HOLD requisitions', async () => {
       const req = makeReq({ status: RequisitionStatus.ON_HOLD });
       mockReqRepo.findOne.mockResolvedValue(req);

@@ -1376,7 +1376,9 @@ export class RequisitionsService {
         !asset ||
         asset.assetType !== expectedType ||
         (asset.assetClass === AssetClass.IES) !== isSupply ||
-        ((line.catalogueBrand != null || line.inInventory) &&
+        // Only a line picked from the catalogue names an exact item. A described
+        // line (inInventory is only a hint) may take any unit of its type.
+        (line.catalogueBrand != null &&
           !matchesRequisitionCatalogueItem(line, asset))
       ) {
         throw new BadRequestException(
@@ -1569,7 +1571,7 @@ export class RequisitionsService {
           });
           if (
             req.requisitionType !== RequisitionType.REPLACEMENT &&
-            reqItem.inInventory &&
+            reqItem.catalogueBrand != null &&
             (!linkedAsset ||
               linkedAsset.assetType !== reqItem.assetType ||
               !matchesRequisitionCatalogueItem(reqItem, linkedAsset))

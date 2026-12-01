@@ -167,6 +167,58 @@ describe('Property roles file requisitions (e2e)', () => {
     });
   });
 
+  // CICC asked (2026-12-01) that requesters stop seeing what is in stock: no
+  // catalogue, and no "in inventory" hint on their own requisition.
+  describe('stock is hidden from requesters', () => {
+    type Line = Record<string, unknown>;
+    const noHint = (items: Line[]) =>
+      items.every((item) => !('inInventory' in item));
+    let requisitionId: string;
+
+    beforeAll(async () => {
+      requisitionId = (await file('EMP', 'standing desk').expect(201)).body.data
+        .id as string;
+    });
+
+    it.each([
+      ['EMP', '/api/v1/assets/catalogue/items'],
+      ['EMP', '/api/v1/assets/catalogue'],
+      ['APPROVER', '/api/v1/assets/catalogue/items'],
+      ['APPROVER', '/api/v1/assets/catalogue'],
+    ])('the %s cannot read %s (403)', async (who, path) => {
+      await request(server()).get(path).set(auth(who)).expect(403);
+    });
+
+    it("an employee's own requisition carries no inInventory, the custodian's view does", async () => {
+      const own = await request(server())
+        .get(`/api/v1/requisitions/${requisitionId}`)
+        .set(auth('EMP'))
+        .expect(200);
+      expect(own.body.data.items.length).toBeGreaterThan(0);
+      expect(noHint(own.body.data.items as Line[])).toBe(true);
+
+      const custodian = await request(server())
+        .get(`/api/v1/requisitions/${requisitionId}`)
+        .set(auth('PC'))
+        .expect(200);
+      expect(
+        (custodian.body.data.items as Line[]).every(
+          (item) => 'inInventory' in item,
+        ),
+      ).toBe(true);
+    });
+
+    it("the approver's queue carries no inInventory", async () => {
+      const queue = await request(server())
+        .get('/api/v1/requisitions?limit=100')
+        .set(auth('APPROVER'))
+        .expect(200);
+      const rows = queue.body.data.data as Array<{ id: string; items: Line[] }>;
+      expect(rows.some((r) => r.id === requisitionId)).toBe(true);
+      expect(rows.every((r) => noHint(r.items ?? []))).toBe(true);
+    });
+  });
+
   describe('fulfilling what a custodian filed', () => {
     let ownId: string;
     let employeeId: string;
