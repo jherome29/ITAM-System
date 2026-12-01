@@ -4,7 +4,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Not, Repository } from 'typeorm';
+import { EntityManager, In, Not, Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { UserEntity } from './entities/user.entity';
 import {
@@ -70,8 +70,9 @@ export class UsersService {
     return { data, total, page, limit };
   }
 
-  async findOne(id: string): Promise<UserEntity> {
-    const user = await this.userRepo.findOne({ where: { id } });
+  async findOne(id: string, manager?: EntityManager): Promise<UserEntity> {
+    const repo = manager?.getRepository(UserEntity) ?? this.userRepo;
+    const user = await repo.findOne({ where: { id } });
     if (!user) throw new NotFoundException(`User "${id}" not found`);
     return user;
   }
@@ -80,8 +81,12 @@ export class UsersService {
     return this.userRepo.findOne({ where: { employeeId } });
   }
 
-  async findByRole(role: UserRole): Promise<UserEntity[]> {
-    return this.userRepo.find({
+  async findByRole(
+    role: UserRole,
+    manager?: EntityManager,
+  ): Promise<UserEntity[]> {
+    const repo = manager?.getRepository(UserEntity) ?? this.userRepo;
+    return repo.find({
       where:
         role === UserRole.IT_PERSONNEL || role === UserRole.PROPERTY_CUSTODIAN
           ? [

@@ -93,6 +93,7 @@ export enum NotificationAlertType {
   ASSET_REQUEST         = 'asset_request',         // to custodians: new / cancelled return or incident
   ASSET_REQUEST_UPDATE  = 'asset_request_update',  // to the requester: approved / rejected / completed
   REPAIR_UPDATE         = 'repair_update',         // to the holder: repaired / not repairable
+  DISPOSAL_UPDATE       = 'disposal_update',       // disposal review, decision and completion
   REPAIR_OVERDUE        = 'repair_overdue',        // to custodians: repair past its expected completion
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { auditEventLabel, auditRecordText, auditUserText } from './audit-label';
+import { auditEventLabel, auditRecordText, auditUserText, disposalAuditEvent } from './audit-label';
 
 // A superseded session's rejected refresh is logged as `user_login_failed`
 // (the action column is a native enum with no value for it), so every audit
@@ -38,6 +38,26 @@ describe('auditEventLabel', () => {
 // 017fa908…" - accurate, and useless to the person reading them. The API now
 // sends the person's name and a label for the record; these fall back to the ids
 // only when it has none.
+describe('disposal audit labels', () => {
+  it('shows the committee recommendation and minutes reference from historical metadata', () => {
+    const event = { action: 'asset_updated', metadata: {
+      operation: 'disposal_recommendation_recorded',
+      recommendation: { recommendation: 'proceed', reviewDate: '2026-01-01', minutesReference: 'MIN-1' },
+    } };
+    expect(auditEventLabel(event)).toBe('Committee recommendation recorded');
+    expect(disposalAuditEvent(event)?.fields).toEqual([
+      ['Recommendation', 'Proceed'], ['Review date', '2026-01-01'], ['Minutes reference', 'MIN-1'],
+    ]);
+  });
+
+  it('recognizes the official decision and completed disposal', () => {
+    expect(auditEventLabel({ action: 'asset_updated', metadata: { operation: 'disposal_decision_recorded' } }))
+      .toBe('Official disposal decision recorded');
+    expect(auditEventLabel({ action: 'asset_disposed', metadata: { disposalCaseStatus: 'completed' } }))
+      .toBe('Disposal completed');
+  });
+});
+
 describe('auditUserText', () => {
   it('shows the name when there is one', () => {
     expect(auditUserText({ userId: 'u-1', userName: 'Jose Reyes' })).toBe('Jose Reyes');

@@ -485,13 +485,15 @@ export class AssetRepairsService {
     userRole: UserRole,
     ipAddress: string,
     ctx: RepairContext = {},
+    manager?: EntityManager,
   ) {
-    const r = await this.repo.findOne({
+    const repo = manager?.getRepository(AssetRepairEntity) ?? this.repo;
+    const r = await repo.findOne({
       where: { assetId: asset.id, completedAt: IsNull() },
       relations: { loaner: true },
     });
     if (!r) return null;
-    const loanerDueBy = await this.recallLoaner(r);
+    const loanerDueBy = await this.recallLoaner(r, manager);
     const outcome =
       target === AssetStatus.FLAGGED_FOR_DISPOSAL
         ? RepairOutcome.UNREPAIRABLE
@@ -505,24 +507,29 @@ export class AssetRepairsService {
         ? { actionTaken: ctx.actionTaken.trim() }
         : {}),
     };
-    await this.repo.update(r.id, changes);
+    await repo.update(r.id, changes);
     Object.assign(r, changes);
 
-    await this.auditService.log({
-      userId: closedById,
-      userRole,
-      action: AuditAction.REPAIR_COMPLETED,
-      affectedRecordId: r.id,
-      affectedRecordType: 'asset_repair',
-      ipAddress,
-      metadata: {
-        assetId: asset.id,
-        outcome,
-        resultingStatus: target,
-        ...(loanerDueBy ? { loanerAssetId: r.loanerAssetId, loanerDueBy } : {}),
+    await this.auditService.log(
+      {
+        userId: closedById,
+        userRole,
+        action: AuditAction.REPAIR_COMPLETED,
+        affectedRecordId: r.id,
+        affectedRecordType: 'asset_repair',
+        ipAddress,
+        metadata: {
+          assetId: asset.id,
+          outcome,
+          resultingStatus: target,
+          ...(loanerDueBy
+            ? { loanerAssetId: r.loanerAssetId, loanerDueBy }
+            : {}),
+        },
       },
-    });
-    await this.notifyHolder(r, asset, target, !!loanerDueBy);
+      ...(manager ? [manager] : []),
+    );
+    await this.notifyHolder(r, asset, target, !!loanerDueBy, manager);
     return r;
   }
 
@@ -532,7 +539,10 @@ export class AssetRepairsService {
    * watcher) unless it was already earlier. Returns the due date, or null
    * when there is nothing to bring back.
    */
-  private async recallLoaner(r: AssetRepairEntity): Promise<string | null> {
+  private async recallLoaner(
+    r: AssetRepairEntity,
+    manager = this.repo.manager,
+  ): Promise<string | null> {
     const loaner = r.loaner;
     if (
       !loaner ||
@@ -547,7 +557,7 @@ export class AssetRepairsService {
       ? String(loaner.expectedReturnDate).slice(0, 10)
       : null;
     if (!current || current > today) {
-      await this.repo.manager.update(AssetEntity, loaner.id, {
+      await manager.update(AssetEntity, loaner.id, {
         expectedReturnDate: today,
         overdueNotifiedAt: null,
       });
@@ -561,6 +571,7 @@ export class AssetRepairsService {
     asset: AssetEntity,
     target: AssetStatus,
     loanerDue = false,
+    manager?: EntityManager,
   ) {
     if (!r.holderId) return;
     const label = CUSTODIAN_LABEL;
@@ -569,7 +580,7 @@ export class AssetRepairsService {
     let message: string;
     if (r.outcome === RepairOutcome.UNREPAIRABLE) {
       const holder = await this.usersService
-        .findOne(r.holderId)
+        .findOne(r.holderId, ...(manager ? [manager] : []))
         .catch(() => null);
       title = 'Repair Not Possible';
       message =
@@ -596,6 +607,7 @@ export class AssetRepairsService {
       message,
       r.id,
       'asset_repair',
+      ...(manager ? [manager] : []),
     );
   }
 

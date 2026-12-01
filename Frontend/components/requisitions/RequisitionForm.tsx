@@ -9,11 +9,10 @@ import { localToday } from '@/lib/dates';
 import { DateField } from '@/components/ui/DateField';
 import { Chip } from '@/components/ui/Chip';
 import { Notice } from '@/components/ui/Notice';
+import { EmployeeItemPicker } from './EmployeeItemPicker';
 
-// Shared by every role that can submit a requisition (Employee, Approving
-// Officer, Asset Custodian). CICC asked (2026-12-01) that requesters stop
-// seeing what is in stock, so the requester describes what they need and why;
-// the Asset Custodian, who sees the registry, matches it to a real unit.
+// Shared by every requester. Employees can use catalogue names as a starting
+// point for non-ICT descriptions. The Asset Custodian matches the request.
 // Submits directly to POST /v1/requisitions with a single line item.
 export interface RequisitionFormValues {
   justification: string;
@@ -58,12 +57,22 @@ export function buildCreateRequisitionDto(v: RequisitionFormValues): CreateRequi
 
 export function RequisitionForm({
   onSubmit,
+  showEmployeeItemNames = false,
 }: Readonly<{
   onSubmit: (created: Requisition) => void;
+  showEmployeeItemNames?: boolean;
 }>) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [assetType, setAssetType] = useState<string>('ICT');
+  const [assetType, setAssetType] = useState(showEmployeeItemNames ? 'Fixed' : 'ICT');
+  const [itemDescription, setItemDescription] = useState('');
+  const [pickedName, setPickedName] = useState<string>();
+
+  const changeCategory = (category: string) => {
+    setAssetType(category);
+    if (itemDescription === pickedName) setItemDescription('');
+    setPickedName(undefined);
+  };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -92,12 +101,17 @@ export function RequisitionForm({
     {error && <Notice tone="red">{error}</Notice>}
 
     <Field label="Category">
-      <select name="assetType" value={assetType} onChange={(event) => setAssetType(event.target.value)} className={inputClass}>
+      <select name="assetType" value={assetType} onChange={(event) => changeCategory(event.target.value)} className={inputClass}>
         {REQUEST_CATEGORIES.map((category) => <option key={category.value} value={category.value}>{category.label}</option>)}
       </select>
     </Field>
+    {showEmployeeItemNames && (assetType === 'Fixed' || assetType === 'Supplies') &&
+      <EmployeeItemPicker key={assetType} assetType={assetType} itemDescription={itemDescription}
+        onPick={(name) => { setItemDescription(name); setPickedName(name); }} />}
     <Field label="What do you need?">
-      <input name="itemDescription" required className={inputClass} placeholder="e.g. 27-inch monitor, USB-C docking station" />
+      <input name="itemDescription" required className={inputClass} value={itemDescription}
+        onChange={(event) => setItemDescription(event.target.value)}
+        placeholder={assetType === 'ICT' ? 'e.g. 27-inch monitor, USB-C docking station' : 'Describe the item you need'} />
     </Field>
 
     <div className="flex items-center gap-2 text-xs">

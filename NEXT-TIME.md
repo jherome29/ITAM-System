@@ -6,6 +6,12 @@ properly, see `RUN-LOCAL.md` §11. Update this file at the end of every session.
 
 ---
 
+## Disposal handoffs
+
+Disposal notifications require schema `024`. Management receives alerts for
+flags, official decisions, and completion. The custodians receive an alert
+when a committee recommendation moves the case to Pending approval.
+
 ## 2026-12-01 — Disposal review and approval
 
 Management records the committee recommendation in **Disposal Review**.

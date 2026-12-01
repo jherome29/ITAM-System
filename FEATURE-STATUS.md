@@ -44,9 +44,10 @@ frontend contains no sample data, see below.)
   refused (repairs are Returns & Incidents).
 - **Requesters never see stock (2026-12-01)** — Employees and Supervisors
   describe what they need (category, what, quantity, date, reason); the Asset
-  Catalogue page, its menu item, dashboard link and search and the item picker
-  are gone, `/employee/catalogue` redirects to New requisition, the catalogue API
-  is Asset Custodian only (403 otherwise), and the "in inventory" hint is
+  Catalogue page redirects to New requisition. Employees can search names for
+  Furniture / office equipment and Office supplies in the form, including names
+  with zero stock. Computer / IT equipment uses free text. The stock catalogue
+  API is Asset Custodian only (403 otherwise), and the "in inventory" hint is
   stripped from their requisition answers. The custodian's Fulfill handover
   suggests units matching the description and allows any available unit of the
   type.
@@ -91,9 +92,11 @@ frontend contains no sample data, see below.)
   **Disposal Review** for Management and **Disposal** for the Asset Custodian record
   the committee review, official decision, and completion of the physical disposal.
 
-**Disposal cases** (schema `023`)
+**Disposal cases** (schemas `023`–`024`)
 - Management reviews all flagged assets and records the committee’s recommendation, proposed method, review date, and minutes reference. Proceed advances the case to **Pending approval**.
 - The Asset Custodian records the authorized official’s decision and, after approval, the completed disposal. AIMRS marks the asset disposed on completion. The audit trail identifies the account that recorded each step.
+
+- Management receives alerts for flags, official decisions, and completed disposal. A recommendation to proceed alerts the custodians who cover the asset type. Each alert opens the disposal case.
 
 **Returns & Incidents** (schemas 010–012)
 - The holder files return / repair / damage / loss / theft with up to 3

@@ -88,6 +88,7 @@ describe('AssetsService', () => {
 
   const mockNotifService = {
     notify: jest.fn(),
+    notifyMany: jest.fn(),
   };
 
   // Default to the shared-constant fallback (10) so every existing test is
@@ -131,6 +132,7 @@ describe('AssetsService', () => {
     service = module.get<AssetsService>(AssetsService);
     jest.clearAllMocks();
     mockDisposalRepo.findOneBy.mockResolvedValue(null);
+    mockUsersService.findByRole.mockResolvedValue([]);
     mockAssetRepo.manager.transaction.mockImplementation(
       (callback: (manager: EntityManager) => unknown) =>
         callback(disposalManager),

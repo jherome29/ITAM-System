@@ -464,9 +464,8 @@ export class AssetsService {
     }));
   }
 
-  // ── Catalogue — available assets for employee/supervisor browse ───────────
+  // Available inventory for custodians.
   async findCatalogue(page = 1, limit = 20) {
-    // SVC: Engage — employees see only available assets
     const [data, total] = await this.assetRepo.findAndCount({
       where: { status: AssetStatus.AVAILABLE },
       order: { itemDescription: 'ASC' },
@@ -476,11 +475,37 @@ export class AssetsService {
     return { data, total, page, limit, totalPages: Math.ceil(total / limit) };
   }
 
-  // ── Catalogue items — grouped requestable inventory for the requisition picker
-  // SVC: Engage — requesters choose from what CICC actually holds. Identical
-  // units collapse into one row with an availability count (IES supplies sum
-  // their quantity on hand). Per-unit identifiers and acquisition cost are
-  // deliberately not selected (CLAUDE.md §8.4 data minimisation).
+  // Employee suggestions include items regardless of quantity or availability.
+  async findEmployeeItemNames(
+    assetType: AssetType.FIXED | AssetType.SUPPLIES,
+    search?: string,
+  ): Promise<string[]> {
+    const name = 'BTRIM(a.itemDescription)';
+    const normalizedName = `LOWER(${name})`;
+    const query = this.assetRepo
+      .createQueryBuilder('a')
+      .select(`MIN(${name})`, 'name')
+      .where('a.assetType = :assetType', { assetType })
+      .andWhere('a.assetType IN (:...types)', {
+        types: [AssetType.FIXED, AssetType.SUPPLIES],
+      })
+      .andWhere('a.status <> :disposed', { disposed: AssetStatus.DISPOSED })
+      .andWhere(`${name} <> ''`);
+    const term = search?.trim();
+    if (term) {
+      query.andWhere(`STRPOS(${normalizedName}, LOWER(:term)) > 0`, { term });
+    }
+
+    const rows = await query
+      .groupBy(normalizedName)
+      .orderBy(normalizedName, 'ASC')
+      .limit(30)
+      .getRawMany<{ name: string }>();
+    return rows.map((row) => row.name);
+  }
+
+  // Identical items collapse into one row for custodians' stock checks.
+  // Supplies sum their quantity on hand, and asset identifiers stay private.
   async findCatalogueItems(opts: {
     search?: string;
     assetType?: string;
@@ -1341,6 +1366,20 @@ export class AssetsService {
         },
         manager,
       );
+      if (entry.status === 'pending_approval') {
+        // This lookup includes the unified role and the legacy role for the asset type.
+        const recipientRole =
+          asset.assetType === AssetType.ICT
+            ? UserRole.IT_PERSONNEL
+            : UserRole.PROPERTY_CUSTODIAN;
+        await this.notifyDisposal(
+          asset,
+          recipientRole,
+          'Disposal pending approval',
+          'Management recommends proceeding. Record the authorized official’s decision.',
+          manager,
+        );
+      }
       return entry;
     });
   }
@@ -1394,8 +1433,38 @@ export class AssetsService {
         },
         manager,
       );
+      await this.notifyDisposal(
+        asset,
+        UserRole.MANAGEMENT,
+        'Official disposal decision recorded',
+        dto.decision === 'approved'
+          ? 'The authorized official approved disposal.'
+          : 'The authorized official rejected disposal.',
+        manager,
+      );
       return entry;
     });
+  }
+
+  private async notifyDisposal(
+    asset: AssetEntity,
+    role: UserRole,
+    title: string,
+    message: string,
+    manager: EntityManager,
+  ) {
+    const recipients = await this.usersService.findByRole(role, manager);
+    await this.notificationsService.notifyMany(
+      recipients.map(({ id }) => id),
+      {
+        alertType: NotificationAlertType.DISPOSAL_UPDATE,
+        title,
+        message: `${asset.itemDescription} — ${message}`,
+        relatedRecordId: asset.id,
+        relatedRecordType: 'asset_disposal',
+      },
+      manager,
+    );
   }
 
   private activeDisposalCase(manager: EntityManager, assetId: string) {
@@ -1488,9 +1557,7 @@ export class AssetsService {
       !context.disposal &&
       (targetStatus === AssetStatus.DISPOSED ||
         restoring ||
-        (asset.status === AssetStatus.FLAGGED_FOR_DISPOSAL &&
-          targetStatus === AssetStatus.FLAGGED_FOR_DISPOSAL &&
-          !receipt))
+        (targetStatus === AssetStatus.FLAGGED_FOR_DISPOSAL && !receipt))
     ) {
       return this.assetRepo.manager.transaction(async (manager) => {
         const lockedAsset = await this.lockAssetForDisposal(
@@ -1498,7 +1565,12 @@ export class AssetsService {
           id,
           userRole,
         );
-        this.assertFlaggedForDisposal(lockedAsset);
+        if (
+          targetStatus === AssetStatus.DISPOSED ||
+          asset.status === AssetStatus.FLAGGED_FOR_DISPOSAL
+        ) {
+          this.assertFlaggedForDisposal(lockedAsset);
+        }
         return this.updateLifecycle(
           id,
           dto,
@@ -1665,6 +1737,7 @@ export class AssetsService {
           ...context,
           actionTaken: context.actionTaken ?? dto.notes,
         },
+        ...(manager ? [manager] : []),
       );
     }
 
@@ -1726,6 +1799,28 @@ export class AssetsService {
       },
       ...(manager ? [manager] : []),
     );
+
+    if (
+      manager &&
+      targetStatus === AssetStatus.FLAGGED_FOR_DISPOSAL &&
+      previousStatus !== targetStatus
+    ) {
+      await this.notifyDisposal(
+        saved,
+        UserRole.MANAGEMENT,
+        'Asset flagged for disposal',
+        'A committee recommendation is needed.',
+        manager,
+      );
+    } else if (manager && disposal) {
+      await this.notifyDisposal(
+        saved,
+        UserRole.MANAGEMENT,
+        'Disposal completed',
+        'The Asset Custodian recorded the completed disposal.',
+        manager,
+      );
+    }
 
     return saved;
   }
