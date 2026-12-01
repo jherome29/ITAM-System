@@ -91,9 +91,11 @@ frontend contains no sample data, see below.)
   **Disposal Review** for Management and **Disposal** for the Asset Custodian record
   the committee review, official decision, and completion of the physical disposal.
 
-**Disposal cases** (schema `023`)
+**Disposal cases** (schemas `023`–`024`)
 - Management reviews all flagged assets and records the committee’s recommendation, proposed method, review date, and minutes reference. Proceed advances the case to **Pending approval**.
 - The Asset Custodian records the authorized official’s decision and, after approval, the completed disposal. AIMRS marks the asset disposed on completion. The audit trail identifies the account that recorded each step.
+
+- Management receives alerts for flags, official decisions, and completed disposal. A recommendation to proceed alerts the custodians who cover the asset type. Each alert opens the disposal case.
 
 **Returns & Incidents** (schemas 010–012)
 - The holder files return / repair / damage / loss / theft with up to 3

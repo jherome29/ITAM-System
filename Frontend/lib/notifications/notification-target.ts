@@ -81,10 +81,17 @@ const repairTarget: Target = (basePath, id, alertType, openDetails) => {
 const assetTarget: Target = (basePath, id) =>
   CUSTODIAN_BASES.has(basePath) ? `${basePath}/assets/${encodeURIComponent(id)}` : null;
 
+const disposalTarget: Target = (basePath, id) => {
+  const open = openParam(id, true);
+  if (basePath === '/management-audit') return `/management-audit/disposal-review${open}`;
+  return CUSTODIAN_BASES.has(basePath) ? `/asset-custodian/disposal${open}` : null;
+};
+
 const TARGETS: Record<string, Target> = {
   requisition: requisitionTarget,
   asset_request: assetRequestTarget,
   asset_repair: repairTarget,
+  asset_disposal: disposalTarget,
   asset: assetTarget,
 };
 

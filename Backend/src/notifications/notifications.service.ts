@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { NotificationEntity } from './entities/notification.entity';
 import { NotificationAlertType } from '../../../packages/shared/src/enums';
 
@@ -48,8 +48,10 @@ export class NotificationsService {
     message: string,
     relatedRecordId?: string,
     relatedRecordType?: string,
+    manager?: EntityManager,
   ) {
-    const notif = this.notifRepo.create({
+    const repo = manager?.getRepository(NotificationEntity) ?? this.notifRepo;
+    const notif = repo.create({
       recipientId,
       alertType,
       title,
@@ -57,6 +59,24 @@ export class NotificationsService {
       relatedRecordId,
       relatedRecordType,
     });
-    return this.notifRepo.save(notif);
+    return repo.save(notif);
+  }
+
+  async notifyMany(
+    recipientIds: string[],
+    details: Pick<
+      NotificationEntity,
+      | 'alertType'
+      | 'title'
+      | 'message'
+      | 'relatedRecordId'
+      | 'relatedRecordType'
+    >,
+    manager: EntityManager,
+  ): Promise<void> {
+    if (recipientIds.length === 0) return;
+    await manager
+      .getRepository(NotificationEntity)
+      .insert(recipientIds.map((recipientId) => ({ ...details, recipientId })));
   }
 }

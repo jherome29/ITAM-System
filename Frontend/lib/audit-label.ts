@@ -13,7 +13,50 @@ const NAMED_EVENTS: Record<string, string> = {
   user_login_failed: 'Sign-in failed',
 };
 
-export function auditEventLabel(log: Pick<AuditLog, 'action' | 'metadata'>): string {
+type AuditEvent = Pick<AuditLog, 'action' | 'metadata'>;
+
+function auditFields(value: unknown, labels: Record<string, string>): [string, string][] {
+  if (!value || typeof value !== 'object') return [];
+  const fields = value as Record<string, unknown>;
+  return Object.entries(labels).flatMap(([key, label]) => {
+    const field = fields[key];
+    return typeof field === 'string' && field ? [[label, field]] : [];
+  });
+}
+
+export function disposalAuditEvent({ action, metadata }: AuditEvent) {
+  if (action === 'asset_updated' && metadata?.operation === 'disposal_recommendation_recorded') {
+    const fields = auditFields(metadata.recommendation, {
+      recommendation: 'Recommendation', proposedMethod: 'Proposed method',
+      reviewDate: 'Review date', minutesReference: 'Minutes reference',
+    });
+    return {
+      label: 'Committee recommendation recorded',
+      fields: fields.map(([label, value]) => [label, label === 'Recommendation'
+        ? (value === 'proceed' ? 'Proceed' : 'Do not proceed') : value] as const),
+    };
+  }
+  if (action === 'asset_updated' && metadata?.operation === 'disposal_decision_recorded') {
+    return {
+      label: 'Official disposal decision recorded',
+      fields: auditFields(metadata.decision, {
+        decision: 'Decision', official: 'Authorized official',
+        decisionDate: 'Decision date', decisionReference: 'Decision reference',
+      }),
+    };
+  }
+  if (action === 'asset_disposed' && metadata?.disposalCaseStatus === 'completed') {
+    return {
+      label: 'Disposal completed',
+      fields: auditFields(metadata.disposal, { date: 'Disposal date', method: 'Method', reference: 'Completion reference' }),
+    };
+  }
+  return null;
+}
+
+export function auditEventLabel(log: AuditEvent): string {
+  const disposal = disposalAuditEvent(log);
+  if (disposal) return disposal.label;
   if (log.action === 'user_login_failed' && log.metadata?.reason === 'refresh_token_reuse_detected') {
     return 'Session invalidated';
   }
