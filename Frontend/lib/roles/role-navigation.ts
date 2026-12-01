@@ -40,7 +40,6 @@ export interface RoleNavItem {
 export const roleNavigation: Record<ProposedUserRole, RoleNavItem[]> = {
   [ProposedUserRole.EMPLOYEE]: [
     { section: 'Overview', label: 'Dashboard', href: '/employee/dashboard', icon: LayoutDashboard },
-    { section: 'Request & Track', label: 'Asset Catalogue', href: '/employee/catalogue', icon: Package },
     { label: 'My Requisitions', href: '/employee/requisitions', icon: ClipboardList },
     { section: 'My Accountability', label: 'My Assigned Assets', href: '/employee/assigned-assets', icon: PackageCheck },
     { label: 'Returns & Incidents', href: '/employee/returns-incidents', icon: RefreshCcw },

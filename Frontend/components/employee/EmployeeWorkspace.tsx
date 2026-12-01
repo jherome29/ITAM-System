@@ -3,21 +3,19 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertTriangle, CalendarClock, CheckCircle2, ClipboardList, FileWarning, PackageCheck, Plus, Search } from 'lucide-react';
+import { CalendarClock, CheckCircle2, ClipboardList, FileWarning, Plus } from 'lucide-react';
 import { CenteredModal } from '@/components/ui/CenteredModal';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { Toast } from '@/components/ui/Toast';
 import { usePrintPrompt } from '@/components/shared/RecordPrints';
 import { AdminPageHeader, MetricCard, Panel, PrimaryButton, SearchToolbar, SecondaryButton, StatusChip, TableWrap, tdClass, tdNoWrapClass, thClass } from '@/components/admin/AdminUi';
-import { assetsApi, type Asset, type CatalogueItem } from '@/lib/api/assets';
+import { assetsApi, type Asset } from '@/lib/api/assets';
 import { requisitionsApi, type Requisition } from '@/lib/api/requisitions';
-import { catalogueItemKey } from '@/components/requisitions/CatalogueItemPicker';
 import { ClampText } from '@/components/ui/ClampText';
 import { Pager } from '@/components/ui/Pager';
 import { usePaged } from '@/lib/use-paged';
 import { collectAllPages } from '@/lib/api/collect-pages';
 import { RequisitionForm } from '@/components/requisitions/RequisitionForm';
-import { formatAvailability } from '@/lib/requisitions/catalogue-items';
 import { formatDate, formatDateTime, requisitionStatusLabel, requisitionTypeLabel } from '@/lib/requisitions/requisition-view';
 import { RequisitionDetailView } from '@/components/requisitions/RequisitionDetailView';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -28,15 +26,13 @@ import { AssetRequestDetail } from '@/components/asset-requests/AssetRequestDeta
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { MyAssignedAssets } from '@/components/assets/MyAssignedAssets';
 import { EmployeeDashboard } from './EmployeeDashboard';
-import { buttonClass } from '@/components/ui/buttons';
 import { Notice } from '@/components/ui/Notice';
 import { EmptyMessage, EmptyRow } from '@/components/ui/EmptyRow';
 
-type EmployeeSlug = 'dashboard' | 'catalogue' | 'requisitions' | 'new-requisition' | 'assigned-assets' | 'returns-incidents';
+type EmployeeSlug = 'dashboard' | 'requisitions' | 'new-requisition' | 'assigned-assets' | 'returns-incidents';
 
-export function EmployeeWorkspace({ slug, openId, returnAssetId, catalogueQuery }: Readonly<{ slug: EmployeeSlug; openId?: string; returnAssetId?: string; catalogueQuery?: string }>) {
+export function EmployeeWorkspace({ slug, openId, returnAssetId }: Readonly<{ slug: EmployeeSlug; openId?: string; returnAssetId?: string }>) {
   if (slug === 'dashboard') return <EmployeeDashboard />;
-  if (slug === 'catalogue') return <EmployeeCatalogue key={catalogueQuery ?? ''} initialSearch={catalogueQuery} />;
   if (slug === 'requisitions' || slug === 'new-requisition') return <EmployeeRequisitions initialCreateOpen={slug === 'new-requisition'} openId={openId} />;
   if (slug === 'assigned-assets') return <MyAssignedAssets eyebrow="Employee Workspace" centeredDialogs />;
   return <EmployeeIncidents openId={openId} returnAssetId={returnAssetId} />;
@@ -46,58 +42,11 @@ function EmployeeHeader({ title, action }: Readonly<{ title: string; action?: Re
   return <AdminPageHeader eyebrow="Employee Workspace" title={title} action={action} />;
 }
 
-// Conditions that genuinely warrant an employee's attention before requesting the item —
-// mirrors packages/shared/src/enums AssetCondition minus SERVICEABLE.
-const ATTENTION_CONDITIONS = new Set(['unserviceable', 'for_repair', 'for_disposal']);
-
-const CATALOGUE_FILTERS = ['All', 'ICT', 'Fixed', 'Supplies', 'PPE', 'SEP', 'IES'];
 const REQUISITION_FILTERS = [
   'All',
   ...['pending_supervisor', 'pending_fulfillment', 'on_hold', 'fulfilled', 'rejected', 'cancelled'].map((value) => ({ value, label: requisitionStatusLabel(value) })),
   ...['new', 'replacement', 'repair', 'supply'].map((value) => ({ value, label: requisitionTypeLabel(value) })),
 ];
-const TYPE_FILTERS = new Set(['ICT', 'Fixed', 'Supplies']);
-// The most grouped items the API returns in one answer (CATALOGUE_ITEMS_MAX in the backend); a full
-// answer means there may be more, so the page says so instead of claiming it is the whole list.
-const CATALOGUE_LIMIT = 100;
-
-function EmployeeCatalogue({ initialSearch = '' }: Readonly<{ initialSearch?: string }>) {
-  const [items, setItems] = useState<CatalogueItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState(initialSearch);
-  const [filter, setFilter] = useState('All');
-  const [selected, setSelected] = useState<CatalogueItem | null>(null);
-  const [requested, setRequested] = useState<string[]>([]);
-  const [toast, setToast] = useState('');
-  const { ask: askToPrint, prompt: printPrompt } = usePrintPrompt();
-
-  useEffect(() => {
-    // Grouped, available-only inventory; search and filter run server-side so
-    // the page stays correct at full inventory scale.
-    let cancelled = false;
-    const timer = window.setTimeout(() => {
-      assetsApi.catalogueItems({
-        search: search.trim() || undefined,
-        assetType: TYPE_FILTERS.has(filter) ? filter : undefined,
-        assetClass: filter !== 'All' && !TYPE_FILTERS.has(filter) ? filter : undefined,
-        limit: CATALOGUE_LIMIT,
-      })
-        .then((res) => !cancelled && setItems(res.data))
-        .catch(() => {})
-        .finally(() => !cancelled && setLoading(false));
-    }, 250);
-    return () => { cancelled = true; window.clearTimeout(timer); };
-  }, [search, filter]);
-
-  const paged = usePaged(items, `${search}|${filter}`);
-  const unitsOf = (type: string) => items.filter((i) => i.assetType === type).reduce((sum, i) => sum + i.available, 0);
-
-  return <div className="space-y-5"><EmployeeHeader title="Asset Catalogue" />
-    <div className="grid gap-3 sm:grid-cols-3"><MetricCard label="Requestable items" value={String(items.length)} detail="Distinct items matching your filters" tone="blue" icon={Search} /><MetricCard label="ICT units available" value={String(unitsOf('ICT'))} detail="Subject to fulfillment check" tone="green" icon={PackageCheck} /><MetricCard label="Needs attention" value={String(items.filter((i) => i.conditions.some((c) => ATTENTION_CONDITIONS.has(c))).length)} detail="Flagged condition — verify before requesting" tone="amber" icon={AlertTriangle} /></div>
-    <SearchToolbar value={search} onChange={setSearch} filterLabel="All catalogue items" filterValue={filter} filterOptions={CATALOGUE_FILTERS} onFilterChange={setFilter} />
-    {loading ? <Panel title="Request Catalogue" detail="Loading catalogue…"><div className="p-4"><LoadingSkeleton rows={8} /></div></Panel> : items.length === 0 ? <Panel title="Request Catalogue" detail="0 items match your filters"><EmptyMessage>No catalogue items are currently available for requisition.</EmptyMessage></Panel> : <Panel title="Request Catalogue" detail={items.length >= CATALOGUE_LIMIT ? `Showing the first ${CATALOGUE_LIMIT} items — search to narrow the list` : `${items.length} items match your filters`}><TableWrap><table className="min-w-[900px] w-full"><thead><tr><th className={thClass}>Item</th><th className={thClass}>Class</th><th className={thClass}>Type</th><th className={thClass}>Availability</th><th className={thClass}>Location</th><th className={thClass}>Condition</th><th className={`${thClass} text-right`}>Request</th></tr></thead><tbody>{paged.pageItems.map((item) => { const key = catalogueItemKey(item); return <tr key={key} className="hover:bg-slate-50"><td className={tdClass}><p className="font-bold text-slate-950"><ClampText lines={2}>{item.itemDescription}</ClampText></p><p className="text-xs text-slate-500"><ClampText lines={1}>{[item.brand, item.itemCode].filter(Boolean).join(' · ')}</ClampText></p></td><td className={tdClass}>{item.assetClass}</td><td className={tdClass}>{item.assetType}</td><td className={tdClass}><span className="font-semibold text-emerald-700">{formatAvailability(item)}</span></td><td className={tdClass}><ClampText lines={2}>{item.locations.join(' · ')}</ClampText></td><td className={tdClass}>{item.conditions.length ? <span className="flex flex-wrap gap-1">{item.conditions.map((c) => <StatusBadge key={c} status={c} />)}</span> : <StatusChip status="Unspecified" />}</td><td className={`${tdClass} text-right`}><button type="button" disabled={requested.includes(key)} onClick={() => setSelected(item)} className={buttonClass({ variant: requested.includes(key) ? 'success' : 'primary', size: 'sm' })}>{requested.includes(key) ? 'Requested' : 'Request item'}</button></td></tr>; })}</tbody></table></TableWrap><Pager page={paged.page} total={paged.total} pageSize={paged.size} onPage={paged.setPage} noun="items" /></Panel>}
-    <CenteredModal open={Boolean(selected)} title={selected ? `Request ${selected.itemDescription}` : 'Request item'} description="Complete the details below to submit this item for approval." onClose={() => setSelected(null)}>{selected && <RequisitionForm onSubmit={(created) => { setRequested((current) => [...current, catalogueItemKey(selected)]); setSelected(null); setToast(`${selected.itemDescription} request ${created.requestNumber} was submitted for approval.`); askToPrint('requisition', created.id, created.requestNumber); }} />}</CenteredModal><Toast message={toast} />{printPrompt}</div>;
-}
 
 function EmployeeRequisitions({ initialCreateOpen = false, openId }: Readonly<{ initialCreateOpen?: boolean; openId?: string }>) {
   const router = useRouter();
