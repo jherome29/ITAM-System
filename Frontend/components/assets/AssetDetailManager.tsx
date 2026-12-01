@@ -388,7 +388,7 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
                   onClick={() => setShowLifecycle(true)}
                   className={buttonClass()}
                 >
-                  Update Lifecycle
+                  Asset Actions
                 </button>
               )}
             </>
