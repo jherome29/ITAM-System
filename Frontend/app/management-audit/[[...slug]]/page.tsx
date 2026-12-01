@@ -1,3 +1,4 @@
+import { DisposalReview } from '@/components/assets/DisposalReview';
 import { MyAssignedAssets } from '@/components/assets/MyAssignedAssets';
 import { ReportsContent } from '@/components/shared/ReportsContent';
 import { FormsWorkspaceContent } from '@/components/shared/FormsWorkspaceContent';
@@ -20,6 +21,7 @@ export default async function ManagementAuditPage({
   if (segment === 'assigned-assets') return <MyAssignedAssets eyebrow="Management" showRequestHistory openId={typeof open === 'string' ? open : undefined} />;
   if (segment === 'asset-reports') return <ReportsContent eyebrow="Management" reportTypes={['ASSET_MASTER_LIST', 'ASSET_ISSUANCE', 'ASSET_RETURN']} pageTitle="Asset Reports" panelTitle="Asset Reports" />;
   if (segment === 'requisition-reports') return <ReportsContent eyebrow="Management" reportTypes={['REQUISITION_HISTORY']} pageTitle="Requisition Reports" panelTitle="Requisition Reports" />;
+  if (segment === 'disposal-review') return <DisposalReview mode="management" assetId={typeof open === 'string' ? open : undefined} />;
   if (segment === 'maintenance-disposal') return <ReportsContent eyebrow="Management" reportTypes={['REPAIR_HISTORY', 'DISPOSAL']} pageTitle="Maintenance & Disposal Reports" panelTitle="Repair & Disposal Reports" />;
   if (segment === 'physical-count') return <ReportsContent eyebrow="Management" reportTypes={['PHYSICAL_COUNT']} pageTitle="Physical Count Reports" panelTitle="Physical Count Summary" />;
   if (segment === 'forms') return <FormsWorkspaceContent eyebrow="Management" canGenerate={false} />;

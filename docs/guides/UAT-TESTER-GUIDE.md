@@ -118,7 +118,7 @@ CICC asked for a printed proof after every step. You can print a copy of any **r
 | Maintenance | Items being repaired. Update progress, lend a spare, close as repaired or not repairable |
 | Barcode Scanner | Scan an asset's QR label to open its record |
 | Physical Count | The count sheet: what the system expects to find in each location |
-| Disposal | Flag unusable items for disposal, with a written reason |
+| Disposal | Record the authorized official’s decision. After approval, record the date, method, and document reference for completed disposal. |
 | Reports & Forms | Make the official forms (PAR, ICS, PTR and others) and see the archive |
 | Management Reports | Master list, issuance, returns and repair reports (PDF or Excel) |
 
@@ -165,6 +165,7 @@ CICC asked for a printed proof after every step. You can print a copy of any **r
 | Menu | What it does |
 |---|---|
 | Dashboard | Key figures: requests, approvals and how fast they are, asset status |
+| Disposal Review | Open a flagged asset and record the committee’s recommendation, proposed method, review date, and minutes reference. A recommendation to proceed moves the case to Pending approval. |
 | Asset Reports, Requisition Reports, Repair & Disposal, Physical Count | Make reports as PDF or Excel |
 | Audit Log | The full history, read-only |
 | Forms Archive | Every official form made so far |

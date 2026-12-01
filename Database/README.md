@@ -2,13 +2,13 @@
 
 This directory contains all database-related files for the Asset Inventory Management and Requisition System.
 
-> Last reviewed 2026-11-29. Schemas **001–022** (020 is a numbering gap — see below). If you add a file, update this table, the init list in `docker-compose.yml`, and `PATH-TO-DONE.md` §D.
+> Last reviewed 2026-11-29. Schemas **001–023** (020 is a numbering gap — see below). If you add a file, update this table, the init list in `docker-compose.yml`, and `PATH-TO-DONE.md` §D.
 
 ## Structure
 
 ```
 Database/
-├── schemas/          # SQL schema files — applied in name order (001…022)
+├── schemas/          # SQL schema files — applied in name order (001…023)
 └── seeds/            # Development seed data only — never run in production
     └── 001_dev_seed.sql
 ```
@@ -47,8 +47,9 @@ file once it has been applied anywhere: add the next number. A database built by
 | `019_asset_custodian_inventory.sql` | the Asset Custodian role merge ¹: adds `asset_custodian` to `user_role` (`it_personnel` and `property_custodian` stay, same pattern as `property_officer`); also adds the device-photo columns (`assets.photo_data`, `photo_mime_type`, `photo_file_name`) |
 | `021_optional_requisition_asset_class.sql` | `requisition_items.asset_class` becomes nullable — inventory, not the requester, now decides the classification of a manually-entered line |
 | `022_requisition_catalogue_brand.sql` | Saves the selected catalogue brand on a requisition line for handover validation |
+| `023_asset_disposal_cases.sql` | Stores committee recommendations, official decisions, and completion records for flagged assets. Existing flags start awaiting review. |
 
-**There is no `020_*.sql`.** It's a genuine numbering gap (confirmed: no file by that name was ever added then removed — `git log` has no trace of one), not a typo in this table. Per the rule below, a gap is never filled retroactively once `021` may already be applied somewhere under its current name — the next new file is `023`.
+**There is no `020_*.sql`.** It's a genuine numbering gap (confirmed: no file by that name was ever added then removed — `git log` has no trace of one), not a typo in this table. Per the rule below, a gap is never filled retroactively once `021` may already be applied somewhere under its current name — the next new file is `024`.
 
 ¹ Uses `ALTER TYPE … ADD VALUE`, which cannot run inside a transaction: apply these with plain `psql -f` (no `--single-transaction`), or statement by statement in the Supabase SQL editor. Every file is idempotent and safe to re-run.
 
@@ -73,7 +74,7 @@ The files only run on the **first** boot of an empty volume. For a database that
 # Paste the file into the Supabase SQL editor, or:
 psql $DATABASE_URL -f schemas/016_document_numbers.sql
 ```
-**Status of the shared dev Supabase database (checked 2026-11-29)**. The migration runner recorded the existing schemas through 019 and applied 021. The requisition item asset class column now accepts null. Migration 022 adds the selected catalogue brand to requisition items. 018 (2026-10-18) added `generated_forms.related_asset_repair_id`, `generated_forms.verification_code` and one index; 017 (2026-10-16) moved the one Property Officer account (`property.officer@cicc.gov.ph`, renamed `property.custodian2@cicc.gov.ph` the same day) to Property Custodian and left the 23 old audit rows that say `property_officer` untouched, recorded as `017_retire_property_officer`; 019 (2026-11-25) added the `asset_custodian` role and the device-photo columns, and deactivated rather than migrated the one `it_personnel` account. No production database exists yet: when CICC provides one, apply `001…022` in order (skip the nonexistent `020`).
+**Status of the shared dev Supabase database (checked 2026-12-01)**. Schema `023` is recorded in `schema_migrations` with a verified checksum. RLS is enabled on `asset_disposal_cases` and direct grants to Supabase API roles are revoked. The migration runner recorded the existing schemas through 019 and applied 021. The requisition item asset class column now accepts null. Migration 022 adds the selected catalogue brand to requisition items. 018 (2026-10-18) added `generated_forms.related_asset_repair_id`, `generated_forms.verification_code` and one index; 017 (2026-10-16) moved the one Property Officer account (`property.officer@cicc.gov.ph`, renamed `property.custodian2@cicc.gov.ph` the same day) to Property Custodian and left the 23 old audit rows that say `property_officer` untouched, recorded as `017_retire_property_officer`; 019 (2026-11-25) added the `asset_custodian` role and the device-photo columns, and deactivated rather than migrated the one `it_personnel` account. No production database exists yet: when CICC provides one, apply `001…023` in order (skip the nonexistent `020`).
 
 ### The e2e suite does not use these files
 `NODE_ENV=test` builds the schema from the TypeORM entities (`synchronize: true`) on a throwaway Postgres, so a missing or wrong schema file does **not** fail CI. A table that is written only with raw SQL (like `document_counters`) still needs an entity declaring it.

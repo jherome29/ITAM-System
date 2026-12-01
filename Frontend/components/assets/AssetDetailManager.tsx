@@ -135,7 +135,6 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
   // Arrival of a transferred asset: where it now sits, so the registry matches.
   const [lifecycleOffice, setLifecycleOffice] = useState('');
   const [lifecycleRoom, setLifecycleRoom] = useState('');
-  const [disposal, setDisposal] = useState({ date: '', method: '', reference: '', confirmed: false });
   const [photoSaving, setPhotoSaving] = useState(false);
   const [photoVersion, setPhotoVersion] = useState(0);
   const [tagAction, setTagAction] = useState<'generate' | 'barcode' | null>(null);
@@ -230,12 +229,6 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
         // Only an arrival (transferred → available) takes a new office/location.
         officeOrSection: arriving ? lifecycleOffice.trim() || undefined : undefined,
         officeLocation: arriving ? lifecycleRoom.trim() || undefined : undefined,
-        ...(statusSnapshot === 'disposed' ? {
-          disposalDate: disposal.date,
-          disposalMethod: disposal.method,
-          disposalReference: disposal.reference,
-          disposalConfirmed: disposal.confirmed,
-        } : {}),
       });
       setAsset(res.data);
       setShowLifecycle(false);
@@ -246,7 +239,6 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
       setLifecycleExpectedReturnDate('');
       setLifecycleOffice('');
       setLifecycleRoom('');
-      setDisposal({ date: '', method: '', reference: '', confirmed: false });
       // Refresh audit and repair history after lifecycle change
       auditApi.byRecord(assetId).then((r) => setTransactions(r.data ?? [])).catch(() => {});
       void loadRepairs();
@@ -320,7 +312,7 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
   const needsDisposalAssessment = asset.status === 'flagged_for_disposal' && asset.condition !== 'unserviceable';
   const nextStates = (NEXT_TRANSITIONS[asset.status] ?? []).filter((s) =>
     (s !== 'issued' || asset.status !== 'under_repair' || handBack) &&
-    (s !== 'disposed' || !needsDisposalAssessment));
+    s !== 'disposed');
   if (needsDisposalAssessment) nextStates.push('flagged_for_disposal');
   const notesRequired = targetStatus === 'flagged_for_disposal' || lifecycleNotesRequired(asset.status, targetStatus);
   const restoring = asset.status === 'flagged_for_disposal' && targetStatus === 'available';
@@ -337,7 +329,6 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
     setLifecycleEmployeeId('');
     setLifecycleToLocation('');
     setLifecycleExpectedReturnDate('');
-    setDisposal({ date: '', method: '', reference: '', confirmed: false });
   };
 
   return (
@@ -407,10 +398,11 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
       />
       </div>
 
-      {needsDisposalAssessment && (
-        <p className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          This asset was flagged earlier. It enters Disposal Recommendations only after an assessment confirms it is unserviceable.
-        </p>
+      {(asset.status === 'flagged_for_disposal' || asset.status === 'disposed') && (
+        <div className="space-y-2">
+          <Link href={`/asset-custodian/disposal?open=${asset.id}`} className={buttonClass({ variant: 'secondary' })}>Open disposal case</Link>
+          {needsDisposalAssessment && <p className="text-sm text-amber-900">Assess the asset as Unserviceable before recording disposal completion.</p>}
+        </div>
       )}
       <BarcodeCard
         barcodeValue={asset.barcodeValue}
@@ -697,22 +689,6 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
                 </>
               )}
 
-              {targetStatus === 'disposed' && (
-                <div className="space-y-3">
-                  <label className={labelClass}>Disposal date
-                    <DateField value={disposal.date} onChange={(e) => setDisposal({ ...disposal, date: e.target.value })} />
-                  </label>
-                  <label className={labelClass}>Disposal method
-                    <input className={controlClass} maxLength={100} value={disposal.method} onChange={(e) => setDisposal({ ...disposal, method: e.target.value })} />
-                  </label>
-                  <label className={labelClass}>Document reference
-                    <input className={controlClass} maxLength={200} value={disposal.reference} onChange={(e) => setDisposal({ ...disposal, reference: e.target.value })} />
-                  </label>
-                  <label className="flex items-center gap-2 text-sm">
-                    <input type="checkbox" checked={disposal.confirmed} onChange={(e) => setDisposal({ ...disposal, confirmed: e.target.checked })} /> Disposal is complete
-                  </label>
-                </div>
-              )}
               {/* Notes field — required for FLAGGED_FOR_DISPOSAL, optional for others */}
               <div>
                 <label htmlFor="asset-field-5" className={labelClass}>
@@ -734,7 +710,7 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
                   className={`${textareaClass} resize-none`}
                 />
                 {targetStatus === 'flagged_for_disposal' && (
-                  <p className="mt-1 text-xs text-slate-500">This sets the condition to Unserviceable and sends the asset to Disposal Recommendations.</p>
+                  <p className="mt-1 text-xs text-slate-500">This sets the condition to Unserviceable and makes it eligible for disposal after approval.</p>
                 )}
               </div>
 
@@ -751,7 +727,6 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
                   !targetStatus ||
                   (targetStatus === 'issued' && !handBack && !lifecycleEmployeeId.trim()) ||
                   (targetStatus === 'transferred' && !lifecycleToLocation.trim()) ||
-                  (targetStatus === 'disposed' && (!disposal.date || !disposal.method.trim() || !disposal.reference.trim() || !disposal.confirmed)) ||
                   (notesRequired && !lifecycleNotes.trim())
                 }
                 className={`${buttonClass()} flex-1`}

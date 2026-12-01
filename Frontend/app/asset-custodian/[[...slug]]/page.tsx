@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { DisposalReview } from '@/components/assets/DisposalReview';
 import { AssetDetailManager } from '@/components/assets/AssetDetailManager';
 import { AssetRegistryList } from '@/components/assets/AssetRegistryList';
 import { BarcodeLookup } from '@/components/assets/BarcodeLookup';
@@ -88,6 +89,7 @@ export default async function AssetCustodianPage({ params, searchParams }: Reado
   if (segment === 'physical-inventory') return <PhysicalInventorySheet eyebrow={eyebrow} formsPath={formsPath} />;
   if (segment === 'replacements' || segment === 'replacement-validation') redirect('/asset-custodian/fulfillment');
   if (segment === 'disposal-review') redirect('/asset-custodian/disposal');
+  if (segment === 'disposal') return <DisposalReview mode="custodian" assetId={openId} />;
   if (segment === 'disposed-assets') {
     if (!child) redirect(`${basePath}/it`);
     if (!Object.hasOwn(disposedTypes, child) || (slug?.length ?? 0) > 3) notFound();

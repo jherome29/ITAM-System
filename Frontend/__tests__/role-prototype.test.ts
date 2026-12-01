@@ -48,13 +48,16 @@ describe('role-based sidebar navigation', () => {
     expect(hasUiPermission(ProposedUserRole.SYSTEM_ADMIN, 'approve_requisition')).toBe(false);
   });
 
-  it('marks management and audit viewer controls as read-only', () => {
-    // Oversight pages are read-only; the one exception is the viewer's own
-    // accountability — they hold property too and must be able to return it.
-    const nav = roleNavigation[ProposedUserRole.MANAGEMENT_AUDIT_VIEWER];
-    expect(nav.filter((item) => !item.readOnly).map((item) => item.href)).toEqual(['/management-audit/assigned-assets']);
-    expect(hasUiPermission(ProposedUserRole.MANAGEMENT_AUDIT_VIEWER, 'read_only')).toBe(true);
-    expect(hasUiPermission(ProposedUserRole.MANAGEMENT_AUDIT_VIEWER, 'issue_property')).toBe(false);
+  it('gives Management disposal review and personal asset actions alongside oversight', () => {
+    const role = ProposedUserRole.MANAGEMENT_AUDIT_VIEWER;
+    const nav = roleNavigation[role];
+    expect(nav.filter((item) => !item.readOnly).map((item) => item.href)).toEqual([
+      '/management-audit/disposal-review',
+      '/management-audit/assigned-assets',
+    ]);
+    expect(hasUiPermission(role, 'recommend_disposal')).toBe(true);
+    expect(hasUiPermission(role, 'record_disposal')).toBe(false);
+    expect(hasUiPermission(role, 'issue_property')).toBe(false);
   });
 });
 

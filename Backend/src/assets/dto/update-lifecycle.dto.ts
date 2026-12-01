@@ -83,4 +83,8 @@ export class UpdateLifecycleDto {
   @IsOptional()
   @IsBoolean()
   disposalConfirmed?: boolean;
+
+  @IsOptional()
+  @IsUUID()
+  disposalCaseId?: string;
 }

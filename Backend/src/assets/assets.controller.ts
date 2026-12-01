@@ -10,6 +10,9 @@ import {
   UseGuards,
   Req,
   ParseUUIDPipe,
+  ParseIntPipe,
+  DefaultValuePipe,
+  BadRequestException,
   HttpCode,
   HttpStatus,
   UploadedFile,
@@ -22,6 +25,10 @@ import { AssetsService, type UploadedAssetPhoto } from './assets.service';
 import { CreateAssetDto } from './dto/create-asset.dto';
 import { UpdateAssetDto } from './dto/update-asset.dto';
 import { UpdateLifecycleDto } from './dto/update-lifecycle.dto';
+import {
+  DisposalDecisionDto,
+  DisposalRecommendationDto,
+} from './dto/disposal.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
@@ -84,6 +91,28 @@ export class AssetsController {
       view === 'inventory',
     );
     return { message: 'Assets retrieved successfully', data: result };
+  }
+
+  @Get('disposal-cases')
+  @Roles(UserRole.MANAGEMENT, UserRole.ASSET_CUSTODIAN)
+  async listDisposalCases(
+    @Req() req: AuthenticatedRequest,
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query('limit', new DefaultValuePipe(20), ParseIntPipe) limit: number,
+    @Query('search') search?: string,
+  ) {
+    if (page < 1 || limit < 1 || limit > 200) {
+      throw new BadRequestException(
+        'Provide a positive page and a limit from 1 to 200.',
+      );
+    }
+    const data = await this.assetsService.listDisposalCases(
+      page,
+      limit,
+      req.user.role,
+      search,
+    );
+    return { message: 'Disposal cases retrieved', data };
   }
 
   /**
@@ -379,6 +408,48 @@ export class AssetsController {
     return { message: 'Asset updated successfully', data: asset };
   }
 
+  @Get(':id/disposal-case')
+  @Roles(UserRole.MANAGEMENT, UserRole.ASSET_CUSTODIAN)
+  async getDisposalCase(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const data = await this.assetsService.getDisposalCase(id, req.user.role);
+    return { message: 'Disposal case retrieved', data };
+  }
+
+  @Patch(':id/disposal-case/recommendation')
+  @Roles(UserRole.MANAGEMENT)
+  async recordDisposalRecommendation(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: DisposalRecommendationDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const data = await this.assetsService.recordDisposalRecommendation(
+      id,
+      dto,
+      req.user,
+      req.ip,
+    );
+    return { message: 'Committee recommendation recorded', data };
+  }
+
+  @Patch(':id/disposal-case/decision')
+  @Roles(UserRole.ASSET_CUSTODIAN)
+  async recordDisposalDecision(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: DisposalDecisionDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const data = await this.assetsService.recordDisposalDecision(
+      id,
+      dto,
+      req.user,
+      req.ip,
+    );
+    return { message: 'Official decision recorded', data };
+  }
+
   /**
    * PATCH /api/v1/assets/:id/lifecycle
    * Update asset lifecycle status.
@@ -394,7 +465,7 @@ export class AssetsController {
    *   returned    → available | under_repair
    *   transferred → available
    *   under_repair→ available | flagged_for_disposal
-   *   flagged_for_disposal → disposed
+   *   flagged_for_disposal → available | disposed (recorded approval required)
    *   disposed    → (terminal — no transitions)
    */
   @Patch(':id/lifecycle')
