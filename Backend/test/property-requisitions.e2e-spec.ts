@@ -1,4 +1,4 @@
-﻿import { Test, TestingModule } from '@nestjs/testing';
+import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -9,8 +9,10 @@ import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 import { createTestApp } from './create-test-app';
 import { UserEntity } from '../src/users/entities/user.entity';
+import { AssetEntity } from '../src/assets/entities/asset.entity';
 import {
   AssetClass,
+  AssetStatus,
   AssetType,
   UserRole,
 } from '../../packages/shared/src/enums';
@@ -25,6 +27,7 @@ import { BCRYPT_ROUNDS } from '../../packages/shared/src/constants';
 describe('Property roles file requisitions (e2e)', () => {
   let app: INestApplication<App>;
   let userRepo: Repository<UserEntity>;
+  let assetRepo: Repository<AssetEntity>;
 
   const tag = randomUUID().slice(0, 8);
   const password = 'E2eTest@Password123!';
@@ -89,6 +92,7 @@ describe('Property roles file requisitions (e2e)', () => {
     }).compile();
     app = await createTestApp(moduleFixture);
     userRepo = moduleFixture.get(getRepositoryToken(UserEntity));
+    assetRepo = moduleFixture.get(getRepositoryToken(AssetEntity));
 
     const hash = await bcrypt.hash(password, BCRYPT_ROUNDS);
     const psm = `Property and Supply ${tag}`;
@@ -167,8 +171,91 @@ describe('Property roles file requisitions (e2e)', () => {
     });
   });
 
-  // CICC asked (2026-12-01) that requesters stop seeing what is in stock: no
-  // catalogue, and no "in inventory" hint on their own requisition.
+  describe('employee item names', () => {
+    const path = '/api/v1/assets/catalogue/item-names';
+    const desk = `Desk 100% ${tag}`;
+    const chair = `Chair ${tag}`;
+    const paper = `Paper ${tag}`;
+
+    beforeAll(async () => {
+      const fixed = { assetClass: AssetClass.SEP, assetType: AssetType.FIXED };
+      await assetRepo.save([
+        { ...fixed, itemDescription: desk, status: AssetStatus.AVAILABLE },
+        { ...fixed, itemDescription: ` ${desk} `, status: AssetStatus.ISSUED },
+        { ...fixed, itemDescription: chair, status: AssetStatus.ISSUED },
+        {
+          ...fixed,
+          itemDescription: `Retired ${tag}`,
+          status: AssetStatus.DISPOSED,
+        },
+        {
+          assetClass: AssetClass.IES,
+          assetType: AssetType.SUPPLIES,
+          itemDescription: paper,
+          status: AssetStatus.AVAILABLE,
+          quantity: 0,
+        },
+        {
+          ...fixed,
+          assetType: AssetType.ICT,
+          itemDescription: `Laptop ${tag}`,
+          status: AssetStatus.AVAILABLE,
+        },
+      ]);
+    });
+
+    it('returns distinct furniture names, including issued items, without stock fields', async () => {
+      const result = await request(server())
+        .get(path)
+        .set(auth('EMP'))
+        .query({ assetType: AssetType.FIXED, search: tag.toUpperCase() })
+        .expect(200);
+      expect(result.body.data).toEqual([chair, desk]);
+    });
+
+    it('includes zero-stock supplies and treats search symbols literally', async () => {
+      const supply = await request(server())
+        .get(path)
+        .set(auth('EMP'))
+        .query({ assetType: AssetType.SUPPLIES, search: tag })
+        .expect(200);
+      expect(supply.body.data).toEqual([paper]);
+
+      const fixed = await request(server())
+        .get(path)
+        .set(auth('EMP'))
+        .query({ assetType: AssetType.FIXED, search: `% ${tag}` })
+        .expect(200);
+      expect(fixed.body.data).toEqual([desk]);
+    });
+
+    it.each([
+      {},
+      { assetType: AssetType.ICT },
+      { assetType: [AssetType.FIXED, AssetType.ICT] },
+    ])(
+      'rejects catalogue requests outside a single allowed category (%j)',
+      async (query) => {
+        await request(server())
+          .get(path)
+          .set(auth('EMP'))
+          .query(query)
+          .expect(400);
+      },
+    );
+
+    it.each(['APPROVER', 'PC', 'MGMT', 'ADMIN'])(
+      'is employee-only (%s)',
+      async (who) => {
+        await request(server())
+          .get(path)
+          .set(auth(who))
+          .query({ assetType: AssetType.FIXED })
+          .expect(403);
+      },
+    );
+  });
+
   describe('stock is hidden from requesters', () => {
     type Line = Record<string, unknown>;
     const noHint = (items: Line[]) =>

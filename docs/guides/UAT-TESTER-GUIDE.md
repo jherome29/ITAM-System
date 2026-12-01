@@ -70,7 +70,7 @@ CICC asked for a printed proof after every step. You can print a copy of any **r
 | Employee 5 | uat.employee5@cicc.gov.ph | Employee5@CICC2026! | A chair. A requisition for a laptop is **approved and waiting for the Asset Custodian** (REQ-2026-0055). **Try:** watch it get issued |
 | Employee (older account) | employee@cicc.gov.ph | Employee@CICC2026! | Many items and past requests (27 items, 48 requisitions): good for seeing a full history |
 
-**Try this:** open **New requisition**, describe what you need and why, then follow it in My Requisitions as the other roles act on it. You will not see what is in stock: that is on purpose (CICC asked for it); the custodian matches your request to an item. When you send it, the **"Keep a paper copy?"** box appears: print it and check the number, the steps and the signature lines. Open the same request later and use **Paper copy** to print a second one: it says **REPRINT**.
+**Try this:** open **New requisition**, describe what you need and why, then follow it in My Requisitions as the other roles act on it. The form opens with Furniture / office equipment selected and a list of names below it. Change Category to Office supplies to see its list. Search or select a name, then edit the description as needed. Check that stock counts and availability are hidden. For Computer / IT equipment, type the description directly. The custodian matches your request to an item. When you send it, the **"Keep a paper copy?"** box appears: print it and check the number, the steps and the signature lines. Open the same request later and use **Paper copy** to print a second one: it says **REPRINT**.
 
 ---
 

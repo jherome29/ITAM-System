@@ -175,7 +175,15 @@ export interface UpdateAssetDto {
   reorderLevel?: number; // IES only — low-stock alert threshold
 }
 
+export type EmployeeItemType = 'Fixed' | 'Supplies';
+
 export const assetsApi = {
+  employeeItemNames: (assetType: EmployeeItemType, search: string, signal: AbortSignal) =>
+    client.get<ApiResponse<string[]>>('/v1/assets/catalogue/item-names', {
+      params: { assetType, search },
+      signal,
+    }).then((r) => r.data),
+
   list: (
     page = 1,
     limit = 15,
