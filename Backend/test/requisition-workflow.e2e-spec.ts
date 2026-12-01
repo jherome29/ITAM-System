@@ -215,7 +215,7 @@ describe('Requisition workflow (e2e)', () => {
         propertyNumber: 'E2E-CUSTODY-MONITOR',
       }),
     );
-    const wrongBrand = await assetRepo.save(
+    const otherBrand = await assetRepo.save(
       assetRepo.create({
         assetType: unit.assetType,
         assetClass: unit.assetClass,
@@ -250,8 +250,12 @@ describe('Requisition workflow (e2e)', () => {
     const req = created.body.data as {
       id: string;
       requestNumber: string;
-      items: Array<{ id: string }>;
+      items: Array<{ id: string; catalogueBrand: string | null }>;
     };
+    // Requesters no longer pick from the stock catalogue (2026-12-01): the
+    // brand an employee sends is ignored, so the line is a description the
+    // custodian may match with any available unit of its type.
+    expect(req.items[0].catalogueBrand).toBeNull();
     await request(app.getHttpServer())
       .post('/api/v1/requisitions/' + req.id + '/approve')
       .set('Authorization', 'Bearer ' + supervisorToken)
@@ -261,24 +265,15 @@ describe('Requisition workflow (e2e)', () => {
       .post('/api/v1/requisitions/' + req.id + '/fulfill')
       .set('Authorization', 'Bearer ' + custodianToken)
       .send({
-        fulfilledItems: [
-          { requisitionItemId: req.items[0].id, assetId: wrongBrand.id },
-        ],
-      })
-      .expect(400);
-    expect(
-      (await assetRepo.findOneByOrFail({ id: wrongBrand.id })).status,
-    ).toBe(AssetStatus.AVAILABLE);
-    await request(app.getHttpServer())
-      .post('/api/v1/requisitions/' + req.id + '/fulfill')
-      .set('Authorization', 'Bearer ' + custodianToken)
-      .send({
         recordHandover: true,
         fulfilledItems: [
-          { requisitionItemId: req.items[0].id, assetId: unit.id },
+          { requisitionItemId: req.items[0].id, assetId: otherBrand.id },
         ],
       })
       .expect(200);
+    expect((await assetRepo.findOneByOrFail({ id: unit.id })).status).toBe(
+      AssetStatus.AVAILABLE,
+    );
     const custody = await request(app.getHttpServer())
       .get('/api/v1/assets?view=custody')
       .set('Authorization', 'Bearer ' + custodianToken)
@@ -286,7 +281,7 @@ describe('Requisition workflow (e2e)', () => {
     expect(custody.body.data.data).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          id: unit.id,
+          id: otherBrand.id,
           status: AssetStatus.ISSUED,
           custodianId: employeeId,
           lastIssuedRequisitionId: req.id,
@@ -302,7 +297,7 @@ describe('Requisition workflow (e2e)', () => {
     });
     expect(form).toMatchObject({
       formType: 'ICS',
-      relatedAssetId: unit.id,
+      relatedAssetId: otherBrand.id,
     });
     expect(form?.documentNumber).toMatch(/^ICS-\d{4}-\d{4}$/);
   });

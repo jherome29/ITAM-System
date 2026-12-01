@@ -35,14 +35,14 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  A["Employee opens Asset Catalogue<br/>and picks an item"] --> B["Fills in how many, why, and by when<br/>then submits"]
+  A["Employee opens New requisition<br/>and describes what they need"] --> B["Fills in how many, why, and by when<br/>then submits"]
   B --> C{"Approving Officer<br/>reviews it"}
   C -->|"Rejects with a reason"| X["Employee is told why<br/>Request ends"]
   C -->|"Approves"| D["Goes to the Asset Custodian"]
   D --> E{"Is the item<br/>in stock?"}
   E -->|"No"| H["Custodian puts it ON HOLD<br/>Employee is notified"]
   H --> E
-  E -->|"Yes"| F["Custodian fulfils it and<br/>issues the asset to the employee"]
+  E -->|"Yes"| F["Custodian picks a matching unit<br/>(any available unit of the type)<br/>and issues it to the employee"]
   F --> G["Form is made automatically<br/>Asset now shows in<br/>My Assigned Assets"]
 
   C -. "waiting more than 12 hours" .-> W1["Reminder to the officer"]
@@ -145,7 +145,7 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-  CAT["Employee: Asset Catalogue"] --> REQ["Employee: My Requisitions"]
+  CAT["Employee: New requisition"] --> REQ["Employee: My Requisitions"]
   REQ --> QUEUE["Approving Officer: Approval Queue"]
   QUEUE --> HIST["Approving Officer: Approval History"]
   QUEUE --> FULF["Custodian: Requisition Fulfillment"]

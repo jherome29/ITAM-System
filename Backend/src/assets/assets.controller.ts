@@ -117,16 +117,13 @@ export class AssetsController {
 
   /**
    * GET /api/v1/assets/catalogue
-   * Available assets only — for Employee/Supervisor browse.
-   * Roles: Employee, Supervisor, IT Personnel
+   * Available assets only.
+   * Roles: Asset Custodian only (and the legacy custodian values, which
+   * RolesGuard treats as the same role). Requesters describe what they need
+   * instead of browsing stock (CICC, 2026-12-01).
    */
   @Get('catalogue')
-  @Roles(
-    UserRole.EMPLOYEE,
-    UserRole.SUPERVISOR,
-    UserRole.IT_PERSONNEL,
-    UserRole.PROPERTY_CUSTODIAN,
-  )
+  @Roles(UserRole.ASSET_CUSTODIAN)
   async findCatalogue(@Query('page') page = 1, @Query('limit') limit = 20) {
     const result = await this.assetsService.findCatalogue(+page, +limit);
     return { message: 'Available assets retrieved', data: result };
@@ -134,18 +131,14 @@ export class AssetsController {
 
   /**
    * GET /api/v1/assets/catalogue/items?search=&assetType=&assetClass=&limit=
-   * Grouped requestable inventory for the requisition item picker — one row
-   * per item with an availability count. No cost / serial / property numbers.
-   * Roles: every role that can submit a requisition (matches POST /requisitions).
-   * SVC: Engage
+   * Grouped requestable inventory — one row per item with an availability
+   * count. No cost / serial / property numbers.
+   * Roles: Asset Custodian only. Employees and Approving Officers no longer see
+   * stock (403): they describe what they need and the custodian matches it.
+   * SVC: Design & Transition — least privilege
    */
   @Get('catalogue/items')
-  @Roles(
-    UserRole.EMPLOYEE,
-    UserRole.SUPERVISOR,
-    UserRole.IT_PERSONNEL,
-    UserRole.PROPERTY_CUSTODIAN,
-  )
+  @Roles(UserRole.ASSET_CUSTODIAN)
   async findCatalogueItems(
     @Query('search') search?: string,
     @Query('assetType') assetType?: string,

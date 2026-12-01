@@ -41,8 +41,15 @@ frontend contains no sample data, see below.)
   Requisition Fulfilment).
 - **Request type is derived, never picked** — `supply` for an IES item, `new`
   otherwise, `replacement` only from My Assigned Assets; a `repair` requisition is
-  refused (repairs are Returns & Incidents). Items are picked from live
-  inventory; "Not in inventory" lines are flagged.
+  refused (repairs are Returns & Incidents).
+- **Requesters never see stock (2026-12-01)** — Employees and Supervisors
+  describe what they need (category, what, quantity, date, reason); the Asset
+  Catalogue page, its menu item, dashboard link and search and the item picker
+  are gone, `/employee/catalogue` redirects to New requisition, the catalogue API
+  is Asset Custodian only (403 otherwise), and the "in inventory" hint is
+  stripped from their requisition answers. The custodian's Fulfill handover
+  suggests units matching the description and allows any available unit of the
+  type.
 - **Replacement validation** — accepted only if the requester holds the asset and
   it is unserviceable, repaired too often (default 3 in 12 months, configurable),
   past its useful life, or held while flagged for disposal. One open replacement
