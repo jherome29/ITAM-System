@@ -115,7 +115,6 @@ CICC asked for a printed proof after every step. You can print a copy of any **r
 | IT Assets / Fixed Assets / Supplies | Every asset, by kind, with its history. Add new ones here |
 | Fulfillment | Approved requests waiting for you. **Fulfil** (and pick the unit to issue) or put **on hold** if out of stock |
 | Custody & Issuance | Who holds what. Issue, transfer or take back an item |
-| Asset record → Asset Actions | Choose a step for the current status, such as Confirm arrival, Send for repair, or Restore to stock |
 | Maintenance | Items being repaired. Update progress, lend a spare, close as repaired or not repairable |
 | Barcode Scanner | Scan an asset's QR label to open its record |
 | Physical Count | The count sheet: what the system expects to find in each location |

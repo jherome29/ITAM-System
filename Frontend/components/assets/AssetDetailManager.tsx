@@ -11,9 +11,9 @@ import { formatDate } from '@/lib/requisitions/requisition-view';
 import { historyEntries, lastTransfer } from '@/lib/assets/asset-history';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
-import { lifecycleActionsForAsset, lifecycleNotesRequired } from '@/lib/assets/lifecycle-transitions';
+import { ASSET_LIFECYCLE_TRANSITIONS as NEXT_TRANSITIONS, lifecycleNotesRequired } from '@/lib/assets/lifecycle-transitions';
 import { formatDateTime, formatPeso } from '@/lib/dates';
-import { ActionMenu, tdClass, thClass } from '@/components/admin/AdminUi';
+import { tdClass, thClass } from '@/components/admin/AdminUi';
 import { buttonClass } from '@/components/ui/buttons';
 import { controlClass, labelClass, surfaceClass, textareaClass } from '@/components/ui/controls';
 import { DateField } from '@/components/ui/DateField';
@@ -124,6 +124,7 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
 
   const [asset, setAsset] = useState<Asset | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showLifecycle, setShowLifecycle] = useState(false);
   const [targetStatus, setTargetStatus] = useState('');
   const [lifecycleNotes, setLifecycleNotes] = useState('');
   const [updating, setUpdating] = useState(false);
@@ -212,7 +213,7 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
 
   const handleLifecycleUpdate = async () => {
     const statusSnapshot = targetStatus;
-    if (!asset || !statusSnapshot || updating) return;
+    if (!asset || !statusSnapshot) return;
     const arriving = asset.status === 'transferred' && statusSnapshot === 'available';
     setUpdating(true);
     setLifecycleError('');
@@ -230,6 +231,7 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
         officeLocation: arriving ? lifecycleRoom.trim() || undefined : undefined,
       });
       setAsset(res.data);
+      setShowLifecycle(false);
       setTargetStatus('');
       setLifecycleNotes('');
       setLifecycleEmployeeId('');
@@ -308,29 +310,25 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
   // offered only when there is one, and needs no recipient ID.
   const handBack = asset.status === 'under_repair' && Boolean(asset.custodianId);
   const needsDisposalAssessment = asset.status === 'flagged_for_disposal' && asset.condition !== 'unserviceable';
-  const actions = lifecycleActionsForAsset(asset);
-  const activeAction = actions.find(({ target }) => target === targetStatus);
-  const notesRequired = lifecycleNotesRequired(asset.status, targetStatus);
+  const nextStates = (NEXT_TRANSITIONS[asset.status] ?? []).filter((s) =>
+    (s !== 'issued' || asset.status !== 'under_repair' || handBack) &&
+    s !== 'disposed');
+  if (needsDisposalAssessment) nextStates.push('flagged_for_disposal');
+  const notesRequired = targetStatus === 'flagged_for_disposal' || lifecycleNotesRequired(asset.status, targetStatus);
   const restoring = asset.status === 'flagged_for_disposal' && targetStatus === 'available';
+  const stateLabel = (s: string) => (handBack && s === 'issued' ? 'Repaired — return to holder' : optionLabel(s));
   // While transferred the registry still shows the place it left; say where it went.
   const transfer = asset.status === 'transferred' ? lastTransfer(asset.locationHistory) : null;
   const history = historyEntries(transactions);
 
-  const openLifecycle = (target: string) => {
-    setLifecycleOffice(asset.status === 'transferred' && target === 'available' ? (transfer?.to ?? '') : '');
-    setTargetStatus(target);
-  };
-
   const closeLifecycle = () => {
-    if (updating) return;
+    setShowLifecycle(false);
     setLifecycleError('');
     setTargetStatus('');
     setLifecycleNotes('');
     setLifecycleEmployeeId('');
     setLifecycleToLocation('');
     setLifecycleExpectedReturnDate('');
-    setLifecycleOffice('');
-    setLifecycleRoom('');
   };
 
   return (
@@ -385,11 +383,13 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
               >
                 <Pencil className="h-5 w-5" /> Edit
               </button>
-              {actions.length > 0 && (
-                <ActionMenu label="Asset Actions" actions={actions.map(({ label, target }) => ({
-                  label,
-                  onClick: () => openLifecycle(target),
-                }))} />
+              {nextStates.length > 0 && (
+                <button type="button"
+                  onClick={() => setShowLifecycle(true)}
+                  className={buttonClass()}
+                >
+                  Asset Actions
+                </button>
               )}
             </>
           )}
@@ -418,7 +418,7 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
 
       {transfer && (
         <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          <strong>Transferred to {transfer.to}</strong> on {formatDate(transfer.at)}. The location below is where it came from. When it arrives, choose <em>Asset Actions → Confirm arrival</em> and confirm its new office and location.
+          <strong>Transferred to {transfer.to}</strong> on {formatDate(transfer.at)}. The location below is where it came from. When it arrives, choose <em>Update Lifecycle → Available</em> and confirm its new office and location.
         </div>
       )}
 
@@ -576,10 +576,36 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
         )}
       </Panel>
 
-      <CenteredModal open={Boolean(activeAction)} title={activeAction?.label ?? ''} size="sm" onClose={closeLifecycle}>
+      <CenteredModal open={showLifecycle} title="Update Lifecycle" size="sm" onClose={closeLifecycle}>
             <div className="space-y-5">
+              {/* Status selector */}
+              <div>
+                <label htmlFor="asset-field-1" className={labelClass}>
+                  New Status
+                </label>
+                <select id="asset-field-1"
+                  value={targetStatus}
+                  onChange={(e) => {
+                    setTargetStatus(e.target.value);
+                    setLifecycleError('');
+                    setLifecycleEmployeeId('');
+                    setLifecycleToLocation('');
+                    setLifecycleExpectedReturnDate('');
+                    // Arrival: suggest the office it was sent to; the custodian confirms or corrects it.
+                    setLifecycleOffice(asset.status === 'transferred' && e.target.value === 'available' ? (transfer?.to ?? '') : '');
+                    setLifecycleRoom('');
+                  }}
+                  className={controlClass}
+                >
+                  <option value="">— select status —</option>
+                  {nextStates.map((s) => (
+                    <option key={s} value={s}>{stateLabel(s)}</option>
+                  ))}
+                </select>
+              </div>
+
               {targetStatus === 'issued' && handBack && (
-                <p className="rounded-md bg-blue-50 px-3 py-2 text-xs text-blue-900">The repaired item goes back to its current holder, who is notified to collect it. To give it to someone else, return it to stock first.</p>
+                <p className="rounded-md bg-blue-50 px-3 py-2 text-xs text-blue-900">The repaired item goes back to its current holder, who is notified to collect it. To give it to someone else, make it Available first.</p>
               )}
 
               {/* ISSUED: Employee ID input */}
@@ -676,9 +702,7 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
                     restoring
                       ? 'Required: why is this asset being restored to stock? (e.g. found, flagged in error) and its condition'
                       : targetStatus === 'flagged_for_disposal'
-                      ? (needsDisposalAssessment
-                        ? 'Required: describe why the asset is unserviceable'
-                        : 'Required: describe condition, reason for disposal, and recommended action')
+                      ? 'Required: describe condition, reason for disposal, and recommended action'
                       : targetStatus === 'under_repair'
                       ? 'Optional: describe the issue or defect'
                       : 'Optional notes'
@@ -707,11 +731,10 @@ export function AssetDetailManager({ assetId, basePath, formsPath }: Readonly<{ 
                 }
                 className={`${buttonClass()} flex-1`}
               >
-                {updating ? 'Updating…' : activeAction?.label}
+                {updating ? 'Updating…' : 'Confirm'}
               </button>
               <button type="button"
                 onClick={closeLifecycle}
-                disabled={updating}
                 className={`${buttonClass({ variant: 'secondary' })} flex-1`}
               >
                 Cancel

@@ -86,7 +86,6 @@ frontend contains no sample data, see below.)
 - Supply stock: quantity + reorder level; supply lines are stock, not units (they
   cannot be issued or transferred as a unit).
 - Custody & Issuance shows who holds each asset; the asset list says who holds it.
-- **Asset Actions** on the custodian asset record shows the steps available for the current status. Each step opens its own form.
 - **My Assigned Assets** for every role, with replacement eligibility per item.
 - **Physical Inventory** count sheet (read-only against live assets) and
   **Disposal Review** for Management and **Disposal** for the Asset Custodian record
