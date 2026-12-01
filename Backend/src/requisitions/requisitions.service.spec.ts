@@ -475,6 +475,78 @@ describe('RequisitionsService', () => {
       );
     });
 
+    // Requesters no longer pick from the stock catalogue (2026-12-01). A
+    // `catalogueBrand` they send by hand would make fulfilment demand that exact
+    // item, so it is ignored for a role that cannot see stock.
+    describe('a catalogueBrand sent with the request', () => {
+      const brandedDto = {
+        requisitionType: RequisitionType.NEW,
+        justification: 'Need a laptop for field work',
+        requiredDate: '2026-07-01',
+        items: [
+          {
+            assetType: AssetType.ICT,
+            assetClass: AssetClass.SEP,
+            itemDescription: 'Latitude 5420',
+            catalogueBrand: 'Dell',
+            quantity: 1,
+          },
+        ],
+      };
+
+      beforeEach(() => {
+        mockReqRepo.count.mockResolvedValue(0);
+        const saved = makeReq();
+        mockReqRepo.create.mockReturnValue(saved);
+        mockReqRepo.save.mockResolvedValue(saved);
+        mockItemRepo.create.mockImplementation((x: unknown) => x);
+        mockItemRepo.save.mockImplementation((x: unknown) =>
+          Promise.resolve(x),
+        );
+      });
+
+      it('drops catalogueBrand sent by a requester who cannot see stock', async () => {
+        await service.create(
+          brandedDto,
+          'emp-uuid-1',
+          UserRole.EMPLOYEE,
+          '127.0.0.1',
+        );
+
+        expect(mockAssetsService.isInCatalogue).toHaveBeenCalledWith(
+          'Latitude 5420',
+          AssetType.ICT,
+          AssetClass.SEP,
+          undefined,
+        );
+        expect(mockItemRepo.create).toHaveBeenCalledWith(
+          expect.objectContaining({
+            itemDescription: 'Latitude 5420',
+            catalogueBrand: null,
+          }),
+        );
+      });
+
+      it('keeps catalogueBrand for an asset custodian', async () => {
+        await service.create(
+          brandedDto,
+          'emp-uuid-1',
+          UserRole.ASSET_CUSTODIAN,
+          '127.0.0.1',
+        );
+
+        expect(mockAssetsService.isInCatalogue).toHaveBeenCalledWith(
+          'Latitude 5420',
+          AssetType.ICT,
+          AssetClass.SEP,
+          'Dell',
+        );
+        expect(mockItemRepo.create).toHaveBeenCalledWith(
+          expect.objectContaining({ catalogueBrand: 'Dell' }),
+        );
+      });
+    });
+
     // Numbering used to be `count()+1` over ALL years with no lock or
     // transaction: simultaneous submissions drew the same number, the UNIQUE
     // constraint rejected the loser, and the user got a 500 (6 of 8 simultaneous
