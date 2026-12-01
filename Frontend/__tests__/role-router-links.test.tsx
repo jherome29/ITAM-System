@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import ManagementAuditPage from '@/app/management-audit/[[...slug]]/page';
 import ItAssetCustodianPage from '@/app/asset-custodian/[[...slug]]/page';
 import PropertyCustodianPage from '@/app/property-custodian/[[...slug]]/page';
 import { roleNavigation } from '@/lib/roles/role-navigation';
@@ -65,6 +66,25 @@ describe('Property Custodian workspace', () => {
 
   it('still answers an address with no screen with not-found', async () => {
     expect(await routeDigest(PropertyCustodianPage as RouterPage, ['no-such-page'])).toContain('/asset-custodian/no-such-page');
+  });
+});
+
+describe('Disposal workspaces', () => {
+  it('opens the Management recommendation case from its workspace', async () => {
+    const element = await ManagementAuditPage({
+      params: Promise.resolve({ slug: ['disposal-review'] }),
+      searchParams: Promise.resolve({ open: 'asset-id' }),
+    });
+    expect(element.props).toMatchObject({ mode: 'management', assetId: 'asset-id' });
+    expect(Object.values(roleNavigation).flat().map((item) => item.href)).toContain('/management-audit/disposal-review');
+  });
+
+  it('opens the Custodian decision and completion case from the existing route', async () => {
+    const element = await ItAssetCustodianPage({
+      params: Promise.resolve({ slug: ['disposal'] }),
+      searchParams: Promise.resolve({ open: 'asset-id' }),
+    });
+    expect(element.props).toMatchObject({ mode: 'custodian', assetId: 'asset-id' });
   });
 });
 

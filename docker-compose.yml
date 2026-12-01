@@ -43,6 +43,7 @@ services:
       - ./Database/schemas/019_asset_custodian_inventory.sql:/docker-entrypoint-initdb.d/19_asset_custodian_inventory.sql:ro
       - ./Database/schemas/021_optional_requisition_asset_class.sql:/docker-entrypoint-initdb.d/21_optional_requisition_asset_class.sql:ro
       - ./Database/schemas/022_requisition_catalogue_brand.sql:/docker-entrypoint-initdb.d/22_requisition_catalogue_brand.sql:ro
+      - ./Database/schemas/023_asset_disposal_cases.sql:/docker-entrypoint-initdb.d/23_asset_disposal_cases.sql:ro
       - ./Database/seeds/001_dev_seed.sql:/docker-entrypoint-initdb.d/99_seed.sql:ro
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U aimrs_user -d aimrs_dev']

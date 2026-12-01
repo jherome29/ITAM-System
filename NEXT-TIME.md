@@ -6,6 +6,15 @@ properly, see `RUN-LOCAL.md` §11. Update this file at the end of every session.
 
 ---
 
+## 2026-12-01 — Disposal review and approval
+
+Management records the committee recommendation in **Disposal Review**.
+Proceed moves the case to **Pending approval**. The Asset Custodian records
+the official decision and then the completed disposal. Schema `023` was applied
+to shared Supabase dev on 2026-12-01. Its migration checksum, RLS, and unique
+index were verified. The Railway rollout is pending. Verify the backend’s
+pre-deploy runner before the release reaches `main`.
+
 ## 0. This session, in order
 
 1. Continued functional testing across modules (asset lifecycle, requisitions, returns,

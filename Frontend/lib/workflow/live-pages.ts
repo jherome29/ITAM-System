@@ -29,7 +29,7 @@ export function normalizeWorkflowSlug(slug: string): string {
  */
 const LIVE_WORKFLOW_PAGES: Partial<Record<ProposedUserRole, readonly string[]>> = {
   [ProposedUserRole.APPROVING_OFFICER]: ['approvals', 'requisitions'],
-  [ProposedUserRole.ASSET_CUSTODIAN]: ['fulfillment', 'custody', 'disposal', 'requisitions'],
+  [ProposedUserRole.ASSET_CUSTODIAN]: ['fulfillment', 'custody', 'requisitions'],
   // A custodian cannot fulfil their own requisition; the administrator does.
   [ProposedUserRole.SYSTEM_ADMIN]: ['fulfillment'],
 };

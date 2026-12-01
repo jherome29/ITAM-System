@@ -185,7 +185,7 @@ Full system access. Manages user accounts, roles, and system configuration. Also
 ### Management
 **Dashboard:** `/management-audit/dashboard`
 
-Read-only oversight role. Management accesses dashboards and reports for monitoring and audit-readiness but cannot perform any operational actions.
+Management oversees dashboards, reports, and the audit trail. Every Management user can review flagged assets and record the disposal committee’s recommendation in **Disposal Review**.
 
 **Can do:**
 - Log in and view the executive KPI dashboard
@@ -207,7 +207,7 @@ Read-only oversight role. Management accesses dashboards and reports for monitor
 
 ---
 
-> The Asset Custodian files requisitions like any employee: the request routes to the active Approving Officer of their section, otherwise their division (here, `psm.approver@cicc.gov.ph`, whose own requests go to its alternate). If the division has none, submitting fails with "No supervisor is configured for your section". **The read-only Replacement Validation and Disposal Review lists are currently not reachable from any screen** — `/asset-custodian/replacements` and `/disposal-review` redirect into Fulfillment and Disposal Recommendations instead, which don't show the one thing those lists were for: held items that already qualify for replacement but have no open request yet. See CLAUDE.md Module 2 and "The Asset Custodian merge" below.
+> The Asset Custodian files requisitions like any employee: the request routes to the active Approving Officer of their section, otherwise their division (here, `psm.approver@cicc.gov.ph`, whose own requests go to its alternate). If the division has none, submitting fails with "No supervisor is configured for your section". **Replacement Validation is currently not reachable from the custodian menu.** The old `/asset-custodian/replacements` route redirects to Fulfillment, which shows open requisitions. Management’s Disposal Review and the Custodian’s Disposal queue show flagged assets. See CLAUDE.md Module 2 and "The Asset Custodian merge" below.
 
 ---
 
@@ -221,6 +221,12 @@ Read-only oversight role. Management accesses dashboards and reports for monitor
 | Management, System Administrator | — cannot file — | — |
 
 ---
+
+## Disposal review and approval
+
+Management records whether the committee recommends proceeding, the proposed method, review date, and minutes reference. A recommendation to proceed puts the case in **Pending approval**. A recommendation against proceeding remains on the flagged asset.
+
+The Asset Custodian records the authorized official’s approval or rejection, the official’s name or title, decision date, and reference. After approval, the custodian records the actual method, date, and completion document reference for an unserviceable asset. AIMRS then marks the asset **Disposed**. Each action identifies the signed-in recorder in the asset’s audit trail.
 
 ## Quick Reference — Feature Access Matrix
 
@@ -244,6 +250,9 @@ Read-only oversight role. Management accesses dashboards and reports for monitor
 | View the asset registry and inventory dashboard | — | — | ✓ ³ | ✓ | ✓ |
 | View an asset's transaction history | — | — | ✓ ³ | ✓ | ✓ |
 | See the replacement-validation list and assets flagged for disposal (read-only) | — | — | ✓ ³ ⁵ | ✓ ⁵ | ✓ ⁵ |
+| Review assets flagged for disposal | — | — | ✓ ³ | — | ✓ |
+| Record the disposal committee recommendation | — | — | — | — | ✓ |
+| Record the authorized official’s disposal decision and completed disposal | — | — | ✓ ³ | — | — |
 | Generate official forms (PAR, ICS, RIS…) | — | — | ✓ | ✓ | — |
 | View / download the forms archive (COA forms; paper-copy printouts are read through their own record, never from here) | — | — | ✓ | ✓ | ✓ |
 | Generate management reports | — | — | ✓ | ✓ | ✓ |
@@ -263,7 +272,7 @@ Read-only oversight role. Management accesses dashboards and reports for monitor
 | **Supervisor** (Approving Officer) | `/login`, `/approving-officer/{dashboard, approvals, approval-history, requisitions, assigned-assets, notifications, settings}` |
 | **Asset Custodian** | `/login`, `/asset-custodian/{dashboard, it-inventory, fixed-assets, supplies, disposed-assets, assets/new, assets/[id], fulfillment, custody, qr-scanner, maintenance, physical-inventory, disposal, reports, management-reports, requisitions, assigned-assets, notifications}`, plus `returns-incidents` (reachable, not in the menu) |
 | **System Admin** (System Administrator) | `/login`, `/system-admin/{dashboard, users, roles, configuration, audit, returns-incidents, repairs, fulfillment, assigned-assets, notifications}` |
-| **Management** (Management & Audit Viewer) | `/login`, `/management-audit/{dashboard, asset-reports, requisition-reports, maintenance-disposal, physical-count, audit, forms, assigned-assets, notifications}` |
+| **Management** (Management & Audit Viewer) | `/login`, `/management-audit/{dashboard, asset-reports, requisition-reports, disposal-review, maintenance-disposal, physical-count, audit, forms, assigned-assets, notifications}` |
 
 Every role also has **My Assigned Assets** and **Notifications**. The menu for each role is `Frontend/lib/roles/role-navigation.ts`; an address with no screen behind it is a 404. `/it-asset-custodian/*` and `/property-custodian/*` still resolve (every address under either redirects into the matching `/asset-custodian/*` one), so an old bookmark keeps working.
 
@@ -278,7 +287,7 @@ IT Personnel (ICT) and Property Custodian (Fixed + Supplies) did the same job on
 - `resolveAssetTypeScope()` still differs by the literal value held: `asset_custodian` → no restriction; legacy `it_personnel` → ICT only; legacy `property_custodian` / `property_officer` → Fixed + Supplies only. So a pre-merge account keeps its old, narrower view until someone changes its role.
 - In the shared dev database: `property.custodian@cicc.gov.ph` (Roberto Villanueva) had its role changed to `asset_custodian` and is the one live, full-scope account; `itpersonnel@cicc.gov.ph` (Jose Reyes) was **deactivated** rather than migrated — CICC wants one custodian, not two accounts with overlapping scope; `property.custodian2@cicc.gov.ph` (Carmela Bautista, the former Property Officer) is still active on the legacy `property_custodian` value, Fixed + Supplies only.
 - The separate `/it-asset-custodian/*` and `/property-custodian/*` workspaces were replaced by one `/asset-custodian/*` catch-all; the old paths now redirect into it.
-- **Regression found while writing this doc, not yet fixed:** the dedicated **Replacement Validation** and **Disposal Review** screens were dropped on 2026-11-26 ("Retire redundant Asset Custodian navigation") — `/asset-custodian/replacements` and `/disposal-review` now just redirect to Fulfillment and Disposal Recommendations. Those two screens show items with an open requisition or an existing disposal flag; the thing the retired screens showed that neither replacement shows is **held items that already qualify but have no open request yet**. The backend endpoint (`GET /requisitions/replacement-review`) and its frontend component (`ReplacementReview.tsx`) both still exist, just unreachable from any page. Worth a product decision: restore a screen, or confirm the loss is acceptable.
+- **Replacement Validation** was retired from navigation on 2026-11-26. Its redirect to Fulfillment leaves held items that qualify for replacement with no open request without a screen. Its backend endpoint still exists. The legacy Custodian disposal-review route redirects to Disposal, and Management has its own Disposal Review.
 
 ## The retired Property Officer role
 

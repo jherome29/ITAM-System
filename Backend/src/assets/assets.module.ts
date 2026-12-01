@@ -5,6 +5,7 @@ import { AssetsService } from './assets.service';
 import { AssetEntity } from './entities/asset.entity';
 import { AssetTransactionEntity } from './entities/asset-transaction.entity';
 import { AssetRepairEntity } from './entities/asset-repair.entity';
+import { AssetDisposalEntity } from './entities/asset-disposal.entity';
 import { AssetRepairsService } from './asset-repairs.service';
 import { RepairsController } from './repairs.controller';
 import { AuditModule } from '../audit/audit.module';
@@ -21,6 +22,7 @@ import { ReportsModule } from '../reports/reports.module';
       AssetEntity,
       AssetTransactionEntity,
       AssetRepairEntity, // repair records — opened/closed by updateLifecycle
+      AssetDisposalEntity,
     ]),
     AuditModule,
     UsersModule, // Required — employeeId lookup for ISSUED transitions

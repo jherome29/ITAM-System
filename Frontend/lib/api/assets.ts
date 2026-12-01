@@ -84,6 +84,39 @@ export interface CatalogueItem {
   locations: string[];
 }
 
+export interface DisposalRecommendation {
+  recommendation: 'proceed' | 'do_not_proceed';
+  proposedMethod: string;
+  reviewDate: string;
+  minutesReference: string;
+}
+
+export interface DisposalDecision {
+  decision: 'approved' | 'rejected';
+  official: string;
+  decisionDate: string;
+  decisionReference: string;
+}
+
+type Recorded<T> = T & { recordedById: string; recordedAt: string };
+
+export type DisposalQueueStatus = 'awaiting_review' | 'pending_approval' | 'not_recommended' | 'approved' | 'rejected';
+export type DisposalQueueAsset = Asset & { disposalStatus: DisposalQueueStatus };
+
+export interface DisposalCase {
+  id: string;
+  status: Exclude<DisposalQueueStatus, 'awaiting_review'> | 'completed';
+  recommendation: Recorded<DisposalRecommendation>;
+  decision: Recorded<DisposalDecision> | null;
+  completion: Recorded<{ date: string; method: string; reference: string }> | null;
+}
+
+export interface DisposalCaseDetail {
+  asset: Asset;
+  reason: string | null;
+  disposalCase: DisposalCase | null;
+}
+
 export interface AssetStats {
   inventoryByType: Record<string, number>;
   total: number;
@@ -132,6 +165,7 @@ export interface UpdateLifecycleDto {
   disposalMethod?: string;
   disposalReference?: string;
   disposalConfirmed?: boolean;
+  disposalCaseId?: string;
 }
 
 export interface UpdateAssetDto {
@@ -184,9 +218,9 @@ export const assetsApi = {
       params: { page, limit, view: "custody" },
     }).then((r) => r.data),
 
-  disposalQueue: (page: number, limit: number) =>
-    client.get<ApiResponse<PaginatedResponse<Asset>>>("/v1/assets", {
-      params: { page, limit, view: "disposal" },
+  disposalCases: (page: number, limit: number, search?: string) =>
+    client.get<ApiResponse<PaginatedResponse<DisposalQueueAsset>>>('/v1/assets/disposal-cases', {
+      params: { page, limit, search },
     }).then((r) => r.data),
 
   catalogue: () =>
@@ -204,6 +238,15 @@ export const assetsApi = {
       .get<ApiResponse<CatalogueItem[]>>("/v1/assets/catalogue/items", { params: query })
       .then((r) => r.data);
   },
+
+  disposalCase: (id: string) =>
+    client.get<ApiResponse<DisposalCaseDetail>>(`/v1/assets/${id}/disposal-case`).then((r) => r.data),
+
+  recordDisposalRecommendation: (id: string, dto: DisposalRecommendation) =>
+    client.patch<ApiResponse<DisposalCase>>(`/v1/assets/${id}/disposal-case/recommendation`, dto).then((r) => r.data),
+
+  recordDisposalDecision: (id: string, dto: DisposalDecision & { caseId: string }) =>
+    client.patch<ApiResponse<DisposalCase>>(`/v1/assets/${id}/disposal-case/decision`, dto).then((r) => r.data),
 
   /** Assets currently assigned to the logged-in user (custodianId = me). */
   mine: () =>

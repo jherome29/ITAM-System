@@ -91,6 +91,7 @@ export const roleNavigation: Record<ProposedUserRole, RoleNavItem[]> = {
     { section: 'Overview', label: 'Dashboard', href: '/management-audit/dashboard', icon: LayoutDashboard, readOnly: true },
     { section: 'Reports', label: 'Asset Reports', href: '/management-audit/asset-reports', icon: FileBarChart, readOnly: true },
     { label: 'Requisition Reports', href: '/management-audit/requisition-reports', icon: ClipboardList, readOnly: true },
+    { label: 'Disposal Review', href: '/management-audit/disposal-review', icon: Archive },
     { label: 'Repair & Disposal', href: '/management-audit/maintenance-disposal', icon: Wrench, readOnly: true },
     { label: 'Physical Count', href: '/management-audit/physical-count', icon: ScanLine, readOnly: true },
     { section: 'Audit & Records', label: 'Audit Log', href: '/management-audit/audit', icon: FileClock, readOnly: true },

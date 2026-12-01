@@ -109,7 +109,20 @@ stateDiagram-v2
   Disposed --> [*]
 ```
 
-"Disposed" is the end: AIMRS only records and flags disposal. The real disposal is done by CICC through the COA process.
+AIMRS records disposal. CICC carries out the physical disposal through its authorized process.
+
+```mermaid
+flowchart LR
+  F["Asset flagged"] --> R["Management records committee recommendation"]
+  R -->|Proceed| P["Case pending approval"]
+  R -->|Do not proceed| N["Disposal not recommended"]
+  P --> D["Custodian records authorized official's decision"]
+  D -->|Approve| C["Custodian records completed disposal"]
+  D -->|Reject| J["Case rejected"]
+  C --> X["Asset marked Disposed"]
+```
+
+The asset stays **Flagged for disposal** while the case progresses. Restoring it to stock withdraws the active case. A later flag starts a fresh review.
 
 ---
 
@@ -141,7 +154,8 @@ flowchart TB
   MY --> RI["Employee: Returns and Incidents"]
   RI --> CRI["Custodian: Returns and Incidents"]
   CRI --> MAINT["Custodian: Maintenance and Repair"]
-  CRI --> DISP["Custodian: Disposal Recommendations"]
+  CRI --> DR["Management: Disposal Review"]
+  DR --> DISP["Custodian: Disposal"]
   FULF --> FORMS["Custodian: Reports and Forms"]
   CRI --> FORMS
   FORMS --> ARCH["Management: Forms Archive"]

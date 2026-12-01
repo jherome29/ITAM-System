@@ -83,9 +83,6 @@ const pageCopy: Record<string, PageCopy> = {
   custody: {
     title: 'Custody & Issuance',
   },
-  disposal: {
-    title: 'Disposal Recommendations',
-  },
 };
 
 function requisitionApiToRow(request: Requisition): Row {
@@ -121,12 +118,11 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
   const isFulfillmentPage = (isCustodian || isAdminFulfilment) && normalizedSlug === 'fulfillment';
   const isCustodyPage = isCustodian && normalizedSlug === 'custody';
   const [custodyTab, setCustodyTab] = useState<'ICT' | 'Fixed' | 'Supplies'>('ICT');
-  const isDisposalPage = isCustodian && normalizedSlug === 'disposal';
   // "My Requisitions": the header button opens the shared RequisitionForm
   // (POST /v1/requisitions).
   const isMyRequisitions = normalizedSlug === 'requisitions';
   const isRequisitionPage = isApprovalsPage || isFulfillmentPage || isMyRequisitions;
-  const isAssetPage = isCustodyPage || isDisposalPage;
+  const isAssetPage = isCustodyPage;
   const isCustodianFulfillment = isCustodian && isFulfillmentPage;
   const usesCenteredRecord = isAssetPage || isCustodianFulfillment;
   const RecordDialog = usesCenteredRecord ? CenteredModal : DetailDrawer;
@@ -160,16 +156,6 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
         setLiveFetchTruncated(false);
       });
     }
-    if (isDisposalPage) {
-      return assetsApi.disposalQueue(1, LIVE_FETCH_LIMIT).then(async ({ data: first }) => {
-        const assets = [...first.data];
-        for (let page = 2; page <= (first.totalPages ?? 1); page++) {
-          assets.push(...(await assetsApi.disposalQueue(page, LIVE_FETCH_LIMIT)).data.data);
-        }
-        setRows(assets.map(assetApiToRow));
-        setLiveFetchTruncated(false);
-      });
-    }
     // Fulfillment is not narrowed to 'pending_fulfillment': the backend already
     // scopes custodians to pending_fulfillment + on_hold, and filtering further
     // made on-hold requests vanish from the only page that can fulfil them.
@@ -183,7 +169,7 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
       setRows(res.data.data.map(requisitionApiToRow));
       setLiveFetchTruncated(res.data.data.length >= LIVE_FETCH_LIMIT);
     });
-  }, [isCustodyPage, isDisposalPage, isFulfillmentPage, isApprovalsPage, isAdminFulfilment]);
+  }, [isCustodyPage, isFulfillmentPage, isApprovalsPage, isAdminFulfilment]);
 
   const [liveFetchError, setLiveFetchError] = useState('');
 
@@ -219,22 +205,6 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
   }, [openId, isRequisitionPage, loading]);
   const [confirmAction, setConfirmAction] = useState<string | null>(null);
   const [manageAsset, setManageAsset] = useState(false);
-  const [disposal, setDisposal] = useState({ date: '', method: '', reference: '', confirmed: false });
-  const disposalAssetId = isDisposalPage && selected ? String(selected.id) : null;
-  const [assessment, setAssessment] = useState<{ id: string; reason: string }>();
-
-  useEffect(() => {
-    if (!disposalAssetId) return;
-    let current = true;
-    assetsApi.getOne(disposalAssetId).then(({ data }) => {
-      const latest = data.locationHistory?.filter((entry) => entry.action === 'asset_flagged_disposal')
-        .sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp))[0];
-      if (current) setAssessment({ id: disposalAssetId, reason: latest?.notes || 'No assessment reason recorded.' });
-    }).catch(() => {
-      if (current) setAssessment({ id: disposalAssetId, reason: 'Could not load the assessment reason.' });
-    });
-    return () => { current = false; };
-  }, [disposalAssetId]);
   const [toast, setToast] = useState('');
   const [remarks, setRemarks] = useState('');
   const [issueEmployeeId, setIssueEmployeeId] = useState('');
@@ -447,41 +417,6 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
     }
   };
 
-  const submitDisposal = async () => {
-    if (!disposalAssetId || actionSubmitting) return;
-    const method = disposal.method.trim();
-    const reference = disposal.reference.trim();
-    if (!disposal.date || !method || !reference || !disposal.confirmed) {
-      setErrors({ disposal: 'Enter all three details and confirm disposal is complete.' });
-      return;
-    }
-    setActionSubmitting(true);
-    try {
-      await assetsApi.updateLifecycle(disposalAssetId, {
-        status: 'disposed',
-        disposalDate: disposal.date,
-        disposalMethod: method,
-        disposalReference: reference,
-        disposalConfirmed: disposal.confirmed,
-      });
-      closeDisposalConfirmation();
-      setSelected(null);
-      notify('Disposal recorded.');
-      await fetchLiveRows().catch(() => notify('Saved, but the list failed to refresh. Reload the page to see the latest queue.'));
-    } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      setErrors({ disposal: Array.isArray(msg) ? msg.join(' · ') : msg ?? 'Could not record disposal. Please try again.' });
-    } finally {
-      setActionSubmitting(false);
-    }
-  };
-
-  const closeDisposalConfirmation = () => {
-    setConfirmAction(null);
-    setErrors({});
-    setDisposal({ date: '', method: '', reference: '', confirmed: false });
-  };
-
   // Nobody approves their own request - the backend refuses it, so don't offer it.
   const selectedIsSelfApproval = isApprovalsPage && selected?.requesterId === currentUser?.id;
 
@@ -541,7 +476,7 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
         onChange={(value) => { setSearch(value); setPage(1); }}
         placeholder="Search records"
         filters={[
-          ...(!isDisposalPage ? [{ label: 'All statuses', value: statusFilter, options: statuses.map((status) => (status === 'All' ? status : { value: status, label: requisitionStatusLabel(status) })), onChange: (value: string) => { setStatusFilter(value); setPage(1); } }] : []),
+          { label: 'All statuses', value: statusFilter, options: statuses.map((status) => (status === 'All' ? status : { value: status, label: requisitionStatusLabel(status) })), onChange: (value: string) => { setStatusFilter(value); setPage(1); } },
           {
             label: 'Sort by',
             value: sortKey,
@@ -559,7 +494,7 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
                 {isCustodyPage && <th className={thClass}>Requisition no.</th>}
                 <th className={thClass}>{isRequisitionPage ? 'Request' : 'Asset'}</th>
                 {isCustodianFulfillment && <th className={thClass}>Requested item</th>}
-                <th className={thClass}>{isRequisitionPage ? 'Requested by' : isDisposalPage ? 'Condition' : 'Held by'}</th>
+                <th className={thClass}>{isRequisitionPage ? 'Requested by' : 'Held by'}</th>
                 {isCustodyPage && <th className={thClass}>Issued date</th>}
                 <th className={thClass}>{isRequisitionPage ? 'Required by' : 'Location'}</th>
                 <th className={thClass}>Status</th>
@@ -581,7 +516,6 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
                     </p>}
                   </td>
                   {isCustodianFulfillment && <td className={tdClass}><ClampText lines={2}>{String(row.item ?? '—')}</ClampText></td>}
-                  {isDisposalPage && <td className={tdClass}>{row.condition ? humanize(String(row.condition)) : '—'}</td>}
                   {isCustodyPage && (
                     <td className={tdClass}>
                       <p className="font-semibold text-slate-800">{String(row.heldBy)}</p>
@@ -658,20 +592,12 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
             {isCustodyPage && manageAsset && (selected.lastIssuedRequisitionId
               ? <RecordPrints key={String(selected.lastIssuedRequisitionId)} kind="requisition" recordId={String(selected.lastIssuedRequisitionId)} stacked />
               : <RecordPrints key={String(selected.id)} kind="custody" recordId={String(selected.id)} stacked />)}
-            {disposalAssetId && (
-              <section className="rounded-lg border border-slate-200 p-3">
-                <h3 className="text-sm font-semibold text-slate-950">Assessment reason</h3>
-                <p className="mt-1 whitespace-pre-wrap text-sm text-slate-700">
-                  {assessment?.id === disposalAssetId ? assessment.reason : 'Loading assessment…'}
-                </p>
-              </section>
-            )}
             {selectedIsSelfApproval && (
               <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-amber-800">
                 This is your own request, so you can&apos;t approve or reject it. It is routed to another approver.
               </p>
             )}
-            {!selectedIsSelfApproval && (!isDisposalPage || manageAsset) && (
+            {!selectedIsSelfApproval && (
               <div className="flex flex-wrap gap-2">
                 {detailActions(normalizedSlug, String(selected.status ?? ''), String(selected.condition ?? '')).map((action) => (
                   <button key={action} type="button" onClick={() => setConfirmAction(action)} className={buttonClass()}>
@@ -699,8 +625,8 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
 
       <ConfirmDialog
         open={Boolean(confirmAction) && !handover}
-        title={isDisposalPage ? 'Record Disposal' : `${confirmAction} record`}
-        detail={isDisposalPage ? 'Enter the details of the completed, authorized disposal.' : 'The change is saved immediately and written to the audit trail.'}
+        title={`${confirmAction} record`}
+        detail="The change is saved immediately and written to the audit trail."
         confirmLabel={actionSubmitting ? 'Processing…' : (confirmAction ?? 'Confirm')}
         confirmDisabled={actionSubmitting || (supplyLines.length > 0 && (supplyOptions === null || Boolean(supplyBlockedReason)))}
         onConfirm={() => {
@@ -711,11 +637,9 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
             void submitFulfillmentDecision(confirmAction);
           } else if (isCustodyPage && (confirmAction === 'Issue' || confirmAction === 'Transfer' || confirmAction === 'Return')) {
             void submitCustodyDecision(confirmAction);
-          } else if (isDisposalPage && confirmAction === 'Record Disposal') {
-            void submitDisposal();
           }
         }}
-        onCancel={isDisposalPage ? () => { if (!actionSubmitting) closeDisposalConfirmation(); } : () => { setConfirmAction(null); setRemarks(''); setErrors({}); setIssueEmployeeId(''); setIssueExpectedReturnDate(''); setTransferToLocation(''); setReplacementUnitId(''); setStockPicks({}); }}
+        onCancel={() => { setConfirmAction(null); setRemarks(''); setErrors({}); setIssueEmployeeId(''); setIssueExpectedReturnDate(''); setTransferToLocation(''); setReplacementUnitId(''); setStockPicks({}); }}
       >
         {supplyLines.map((line) => {
           const options = supplyOptions?.[line.id];
@@ -767,27 +691,6 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
             <textarea value={remarks} onChange={(event) => setRemarks(event.target.value)} className={`${textareaClass} mt-2`} />
             {errors.remarks && <span className="mt-1 block text-xs text-red-600">{errors.remarks}</span>}
           </label>
-        )}
-        {isDisposalPage && confirmAction === 'Record Disposal' && (
-          <div className="space-y-3">
-            <label className="block text-sm font-semibold text-slate-700">
-              Disposal date
-              <DateField value={disposal.date} onChange={(event) => setDisposal({ ...disposal, date: event.target.value })} className="mt-2 w-full" />
-            </label>
-            <label className="block text-sm font-semibold text-slate-700">
-              Disposal method
-              <input value={disposal.method} onChange={(event) => setDisposal({ ...disposal, method: event.target.value })} maxLength={100} className={controlClass} />
-            </label>
-            <label className="block text-sm font-semibold text-slate-700">
-              Document reference
-              <input value={disposal.reference} onChange={(event) => setDisposal({ ...disposal, reference: event.target.value })} maxLength={200} className={controlClass} />
-            </label>
-            <label className="flex items-start gap-2 text-sm text-slate-700">
-              <input type="checkbox" className="mt-1" checked={disposal.confirmed} onChange={(event) => setDisposal({ ...disposal, confirmed: event.target.checked })} />
-              The disposal was authorized and has been completed.
-            </label>
-            {errors.disposal && <p role="alert" className="text-sm text-red-700">{errors.disposal}</p>}
-          </div>
         )}
         {isCustodyPage && confirmAction === 'Issue' && (
           <label className="block text-sm font-semibold text-slate-700">

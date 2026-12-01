@@ -1,7 +1,10 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
+import type { EntityManager } from 'typeorm';
+import { AssetDisposalEntity } from './entities/asset-disposal.entity';
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
@@ -54,7 +57,7 @@ describe('AssetsService', () => {
     count: jest.fn(),
     find: jest.fn(),
     createQueryBuilder: jest.fn(),
-    manager: { createQueryBuilder: jest.fn() },
+    manager: { createQueryBuilder: jest.fn(), transaction: jest.fn() },
   };
 
   const mockTxRepo = {
@@ -62,6 +65,15 @@ describe('AssetsService', () => {
     save: jest.fn(),
     find: jest.fn(),
   };
+
+  const mockDisposalRepo = { findOneBy: jest.fn(), save: jest.fn() };
+  const disposalManager = {
+    getRepository: (entity: unknown) => {
+      if (entity === AssetEntity) return mockAssetRepo;
+      if (entity === AssetDisposalEntity) return mockDisposalRepo;
+      return mockTxRepo;
+    },
+  } as unknown as EntityManager;
 
   const mockAuditService = {
     log: jest.fn().mockResolvedValue(undefined),
@@ -118,6 +130,11 @@ describe('AssetsService', () => {
 
     service = module.get<AssetsService>(AssetsService);
     jest.clearAllMocks();
+    mockDisposalRepo.findOneBy.mockResolvedValue(null);
+    mockAssetRepo.manager.transaction.mockImplementation(
+      (callback: (manager: EntityManager) => unknown) =>
+        callback(disposalManager),
+    );
 
     // clearAllMocks() clears call history but not implementations; re-assert
     // the default so a per-test mockReturnValue override never leaks.
@@ -448,7 +465,6 @@ describe('AssetsService', () => {
       [AssetStatus.RETURNED, AssetStatus.AVAILABLE],
       [AssetStatus.TRANSFERRED, AssetStatus.AVAILABLE],
       [AssetStatus.UNDER_REPAIR, AssetStatus.AVAILABLE],
-      [AssetStatus.FLAGGED_FOR_DISPOSAL, AssetStatus.DISPOSED],
     ];
     // UNDER_REPAIR → ISSUED is valid only as a hand-back to the holder —
     // covered by its own describe below.
@@ -456,9 +472,6 @@ describe('AssetsService', () => {
     test.each(validPairs)('%s → %s should succeed', async (from, to) => {
       const asset = makeAsset({
         status: from,
-        ...(to === AssetStatus.DISPOSED
-          ? { condition: AssetCondition.UNSERVICEABLE }
-          : {}),
       });
       mockAssetRepo.findOne.mockResolvedValue(asset);
       mockAssetRepo.save.mockResolvedValue({ ...asset, status: to });
@@ -471,15 +484,7 @@ describe('AssetsService', () => {
         // Disposal flags require a justification (CLAUDE.md §6 Module 1).
         to === AssetStatus.FLAGGED_FOR_DISPOSAL
           ? { status: to, notes: 'Beyond economical repair' }
-          : to === AssetStatus.DISPOSED
-            ? {
-                status: to,
-                disposalDate: '2026-01-01',
-                disposalMethod: 'Sale',
-                disposalReference: 'DOC-1',
-                disposalConfirmed: true,
-              }
-            : { status: to },
+          : { status: to },
         'user-1',
         UserRole.IT_PERSONNEL,
         '127.0.0.1',
@@ -837,6 +842,7 @@ describe('AssetsService', () => {
             notes: 'Found in the field office storeroom',
           }),
         }),
+        disposalManager,
       );
     });
 
@@ -852,24 +858,76 @@ describe('AssetsService', () => {
       },
     );
 
-    it('records completed disposal without a separate free-text note', async () => {
-      flagged();
+    const complete = () =>
+      service.updateLifecycle(
+        'asset-uuid-1',
+        {
+          status: AssetStatus.DISPOSED,
+          disposalDate: '2026-01-01',
+          disposalMethod: 'Sale',
+          disposalReference: 'DOC-1',
+          disposalConfirmed: true,
+          disposalCaseId: 'case-1',
+        },
+        'it-1',
+        UserRole.IT_PERSONNEL,
+        '127.0.0.1',
+      );
 
-      await expect(
-        service.updateLifecycle(
-          'asset-uuid-1',
-          {
-            status: AssetStatus.DISPOSED,
-            disposalDate: '2026-01-01',
-            disposalMethod: 'Sale',
-            disposalReference: 'DOC-1',
-            disposalConfirmed: true,
-          },
-          'it-1',
-          UserRole.IT_PERSONNEL,
-          '127.0.0.1',
-        ),
-      ).resolves.toMatchObject({ status: AssetStatus.DISPOSED });
+    it('requires a matching approved case before completing disposal', async () => {
+      flagged();
+      mockDisposalRepo.findOneBy.mockResolvedValueOnce({
+        id: 'old-case',
+        status: 'approved',
+        decision: { decisionDate: '2026-01-01' },
+      });
+      await expect(complete()).rejects.toThrow(ConflictException);
+      expect(mockAssetRepo.save).not.toHaveBeenCalled();
+    });
+
+    it('completes the approved case and audits the asset transition together', async () => {
+      flagged();
+      mockDisposalRepo.findOneBy.mockResolvedValueOnce({
+        id: 'case-1',
+        status: 'approved',
+        decision: { decisionDate: '2026-01-01' },
+      });
+
+      await expect(complete()).resolves.toMatchObject({
+        status: AssetStatus.DISPOSED,
+      });
+      expect(mockDisposalRepo.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: 'completed',
+          completion: expect.objectContaining({
+            reference: 'DOC-1',
+            recordedById: 'it-1',
+          }),
+        }),
+      );
+      expect(mockAuditService.log).toHaveBeenCalledWith(
+        expect.objectContaining({
+          action: AuditAction.ASSET_DISPOSED,
+          metadata: expect.objectContaining({ disposalCaseId: 'case-1' }),
+        }),
+        disposalManager,
+      );
+    });
+
+    it('withdraws the active case when a flagged asset is restored', async () => {
+      flagged();
+      mockDisposalRepo.findOneBy.mockResolvedValueOnce({
+        id: 'case-1',
+        status: 'approved',
+      });
+      await restore('Found in the storeroom');
+      expect(mockDisposalRepo.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: 'case-1',
+          status: 'withdrawn',
+          closedAt: expect.any(Date),
+        }),
+      );
     });
 
     it('conditionAfter: a restored asset is serviceable; a disposed one keeps its condition', () => {

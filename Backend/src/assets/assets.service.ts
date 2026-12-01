@@ -9,6 +9,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, In, IsNull, Repository } from 'typeorm';
 import { AssetEntity } from './entities/asset.entity';
 import { AssetTransactionEntity } from './entities/asset-transaction.entity';
+import { AssetDisposalEntity } from './entities/asset-disposal.entity';
+import type {
+  DisposalDecisionDto,
+  DisposalRecommendationDto,
+} from './dto/disposal.dto';
 import { AuditService } from '../audit/audit.service';
 import { HolderSummary, UsersService } from '../users/users.service';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -1230,6 +1235,203 @@ export class AssetsService {
 
   // ── Lifecycle transition (IT Personnel only) ───────────────────────────────
   // SVC: Deliver and Support — controlled state transitions with audit trail
+  async listDisposalCases(
+    page: number,
+    limit: number,
+    role: UserRole,
+    search?: string,
+  ) {
+    const result = await this.findAll(
+      page,
+      limit,
+      search,
+      AssetStatus.FLAGGED_FOR_DISPOSAL,
+      resolveAssetTypeScope(role),
+    );
+    const cases = await this.assetRepo.manager
+      .getRepository(AssetDisposalEntity)
+      .findBy({
+        assetId: In(result.data.map(({ id }) => id)),
+        closedAt: IsNull(),
+      });
+    const statusByAsset = new Map(
+      cases.map((entry) => [entry.assetId, entry.status]),
+    );
+    return {
+      ...result,
+      data: result.data.map((asset) => ({
+        ...asset,
+        disposalStatus: statusByAsset.get(asset.id) ?? 'awaiting_review',
+      })),
+    };
+  }
+
+  async getDisposalCase(id: string, role: UserRole) {
+    const asset = await this.findOne(id, resolveAssetTypeScope(role));
+    if (asset.status !== AssetStatus.DISPOSED)
+      this.assertFlaggedForDisposal(asset);
+    const [disposalCase, flag] = await Promise.all([
+      asset.status === AssetStatus.DISPOSED
+        ? this.assetRepo.manager.getRepository(AssetDisposalEntity).findOneBy({
+            assetId: id,
+            status: 'completed',
+          })
+        : this.activeDisposalCase(this.assetRepo.manager, id),
+      this.txRepo.findOne({
+        where: { assetId: id, action: AuditAction.ASSET_FLAGGED_DISPOSAL },
+        order: { timestamp: 'DESC' },
+        select: { notes: true },
+      }),
+    ]);
+    return { asset, reason: flag?.notes ?? null, disposalCase };
+  }
+
+  async recordDisposalRecommendation(
+    id: string,
+    dto: DisposalRecommendationDto,
+    user: UserEntity,
+    ipAddress: string,
+  ) {
+    return this.assetRepo.manager.transaction(async (manager) => {
+      const asset = await this.lockAssetForDisposal(manager, id, user.role);
+      this.assertFlaggedForDisposal(asset);
+      if (await this.activeDisposalCase(manager, id)) {
+        throw new ConflictException(
+          'A recommendation has already been recorded for this flag.',
+        );
+      }
+      if (dto.reviewDate > disposalCalendar.format(new Date())) {
+        throw new BadRequestException(
+          'The review date cannot be in the future.',
+        );
+      }
+      const repo = manager.getRepository(AssetDisposalEntity);
+      const entry = await repo.save(
+        repo.create({
+          assetId: id,
+          status:
+            dto.recommendation === 'proceed'
+              ? 'pending_approval'
+              : 'not_recommended',
+          recommendation: {
+            recommendation: dto.recommendation,
+            proposedMethod: dto.proposedMethod.trim(),
+            reviewDate: dto.reviewDate,
+            minutesReference: dto.minutesReference.trim(),
+            recordedById: user.id,
+            recordedAt: new Date().toISOString(),
+          },
+          closedAt: null,
+        }),
+      );
+      await this.auditService.log(
+        {
+          userId: user.id,
+          userRole: user.role,
+          action: AuditAction.ASSET_UPDATED,
+          affectedRecordId: id,
+          affectedRecordType: 'asset',
+          ipAddress,
+          metadata: {
+            operation: 'disposal_recommendation_recorded',
+            disposalCaseId: entry.id,
+            status: entry.status,
+            recommendation: entry.recommendation,
+          },
+        },
+        manager,
+      );
+      return entry;
+    });
+  }
+
+  async recordDisposalDecision(
+    id: string,
+    dto: DisposalDecisionDto,
+    user: UserEntity,
+    ipAddress: string,
+  ) {
+    return this.assetRepo.manager.transaction(async (manager) => {
+      const asset = await this.lockAssetForDisposal(manager, id, user.role);
+      this.assertFlaggedForDisposal(asset);
+      const entry = await this.activeDisposalCase(manager, id);
+      if (entry?.status !== 'pending_approval' || entry.id !== dto.caseId) {
+        throw new ConflictException(
+          'The disposal case must be pending approval.',
+        );
+      }
+      if (
+        dto.decisionDate < entry.recommendation.reviewDate ||
+        dto.decisionDate > disposalCalendar.format(new Date())
+      ) {
+        throw new BadRequestException(
+          'The decision date must be between the review date and today.',
+        );
+      }
+      entry.status = dto.decision;
+      entry.decision = {
+        decision: dto.decision,
+        official: dto.official.trim(),
+        decisionDate: dto.decisionDate,
+        decisionReference: dto.decisionReference.trim(),
+        recordedById: user.id,
+        recordedAt: new Date().toISOString(),
+      };
+      await manager.getRepository(AssetDisposalEntity).save(entry);
+      await this.auditService.log(
+        {
+          userId: user.id,
+          userRole: user.role,
+          action: AuditAction.ASSET_UPDATED,
+          affectedRecordId: id,
+          affectedRecordType: 'asset',
+          ipAddress,
+          metadata: {
+            operation: 'disposal_decision_recorded',
+            disposalCaseId: entry.id,
+            decision: entry.decision,
+          },
+        },
+        manager,
+      );
+      return entry;
+    });
+  }
+
+  private activeDisposalCase(manager: EntityManager, assetId: string) {
+    return manager.getRepository(AssetDisposalEntity).findOneBy({
+      assetId,
+      closedAt: IsNull(),
+    });
+  }
+
+  private assertFlaggedForDisposal(asset: AssetEntity) {
+    if (asset.status !== AssetStatus.FLAGGED_FOR_DISPOSAL) {
+      throw new ConflictException(
+        'The asset is no longer flagged for disposal.',
+      );
+    }
+  }
+
+  private async lockAssetForDisposal(
+    manager: EntityManager,
+    id: string,
+    role: UserRole,
+  ) {
+    const asset = await manager.getRepository(AssetEntity).findOne({
+      where: { id },
+      lock: { mode: 'pessimistic_write' },
+    });
+    if (!asset) throw new NotFoundException('Asset not found.');
+    const scope = resolveAssetTypeScope(role);
+    if (scope && !scope.includes(asset.assetType)) {
+      throw new ForbiddenException(
+        'This asset is outside your inventory scope.',
+      );
+    }
+    return asset;
+  }
+
   async updateLifecycle(
     id: string,
     dto: UpdateLifecycleDto,
@@ -1242,6 +1444,7 @@ export class AssetsService {
     context: RepairContext & {
       condition?: AssetCondition;
       issuance?: { manager: EntityManager; requisitionId: string };
+      disposal?: { manager: EntityManager; asset: AssetEntity };
       returnReceipt?: {
         manager: EntityManager;
         holderId: string;
@@ -1261,7 +1464,7 @@ export class AssetsService {
           },
           lock: { mode: 'pessimistic_write' },
         })
-      : await this.findOne(id, assetTypeScope);
+      : (context.disposal?.asset ?? (await this.findOne(id, assetTypeScope)));
     if (!asset)
       throw new ConflictException(
         receipt?.received
@@ -1278,6 +1481,38 @@ export class AssetsService {
       );
     }
     const targetStatus = dto.status;
+    const restoring =
+      asset.status === AssetStatus.FLAGGED_FOR_DISPOSAL &&
+      targetStatus === AssetStatus.AVAILABLE;
+    if (
+      !context.disposal &&
+      (targetStatus === AssetStatus.DISPOSED ||
+        restoring ||
+        (asset.status === AssetStatus.FLAGGED_FOR_DISPOSAL &&
+          targetStatus === AssetStatus.FLAGGED_FOR_DISPOSAL &&
+          !receipt))
+    ) {
+      return this.assetRepo.manager.transaction(async (manager) => {
+        const lockedAsset = await this.lockAssetForDisposal(
+          manager,
+          id,
+          userRole,
+        );
+        this.assertFlaggedForDisposal(lockedAsset);
+        return this.updateLifecycle(
+          id,
+          dto,
+          performedById,
+          userRole,
+          ipAddress,
+          assetTypeScope,
+          {
+            ...context,
+            disposal: { manager, asset: lockedAsset },
+          },
+        );
+      });
+    }
 
     // ── Business rule: validate state machine transition ──────────────────
     const allowedTargets = VALID_TRANSITIONS[asset.status];
@@ -1348,6 +1583,38 @@ export class AssetsService {
         'Confirm the asset is Unserviceable before recording disposal.',
       );
     }
+    const disposalManager = context.disposal?.manager;
+    const entry = disposalManager
+      ? await this.activeDisposalCase(disposalManager, id)
+      : null;
+    if (disposal) {
+      if (
+        entry?.status !== 'approved' ||
+        !entry.decision ||
+        entry.id !== dto.disposalCaseId
+      ) {
+        throw new ConflictException(
+          'Record the authorized official’s approval before completing disposal.',
+        );
+      }
+      if (disposal.date < entry.decision.decisionDate) {
+        throw new BadRequestException(
+          'The disposal date cannot precede the approval date.',
+        );
+      }
+    }
+    if (disposalManager && entry && (disposal || restoring)) {
+      entry.status = disposal ? 'completed' : 'withdrawn';
+      entry.closedAt = new Date();
+      if (disposal) {
+        entry.completion = {
+          ...disposal,
+          recordedById: performedById,
+          recordedAt: entry.closedAt.toISOString(),
+        };
+      }
+      await disposalManager.getRepository(AssetDisposalEntity).save(entry);
+    }
     const notes = disposal
       ? `Disposal date: ${disposal.date}. Method: ${disposal.method}. Document reference: ${disposal.reference}.`
       : dto.notes;
@@ -1369,7 +1636,8 @@ export class AssetsService {
     this.applyCustody(asset, dto, targetStatus, backToHolder);
     const arrival = this.applyArrival(asset, previousStatus, dto);
 
-    const manager = context.issuance?.manager ?? receipt?.manager;
+    const manager =
+      disposalManager ?? context.issuance?.manager ?? receipt?.manager;
     const saved = await (
       manager?.getRepository(AssetEntity) ?? this.assetRepo
     ).save(asset);
@@ -1434,6 +1702,9 @@ export class AssetsService {
           ...(dto.toLocation ? { toLocation: dto.toLocation } : {}),
           ...(dto.fromLocation ? { fromLocation: dto.fromLocation } : {}),
           ...arrival,
+          ...(entry
+            ? { disposalCaseId: entry.id, disposalCaseStatus: entry.status }
+            : {}),
           ...(disposal ? { disposal } : {}),
           ...(targetStatus === AssetStatus.RETURNED
             ? {
