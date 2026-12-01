@@ -1,7 +1,7 @@
 'use client';
 
 import type { LucideIcon } from 'lucide-react';
-import { MoreHorizontal } from 'lucide-react';
+import { ChevronDown, MoreHorizontal } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -71,27 +71,43 @@ export function StatusChip({ status, tone }: Readonly<{ status: string; tone?: A
   return <Chip tone={inferred}>{status}</Chip>;
 }
 
-export function ActionMenu({ actions }: Readonly<{ actions: Array<{ label: string; onClick: () => void; danger?: boolean }> }>) {
+export function ActionMenu({ actions, label }: Readonly<{
+  actions: Array<{ label: string; onClick: () => void; danger?: boolean }>;
+  label?: string;
+}>) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    if (!open) return;
     const close = (event: MouseEvent) => {
       if (!ref.current?.contains(event.target as Node)) setOpen(false);
     };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || !ref.current?.contains(document.activeElement)) return;
+      setOpen(false);
+      trigger.current?.focus();
+    };
     document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
-  }, []);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [open]);
 
   return (
     <div ref={ref} className="relative inline-flex">
-      <button type="button" onClick={() => setOpen((value) => !value)} className="grid h-10 w-10 place-items-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="Open row actions" aria-expanded={open}>
-        <MoreHorizontal className="h-5 w-5" />
+      <button ref={trigger} type="button" onClick={() => setOpen((value) => !value)}
+        className={label ? buttonClass() : 'grid h-10 w-10 place-items-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50'}
+        aria-label={label ? undefined : 'Open row actions'} aria-expanded={open}>
+        {label ? <>{label}<ChevronDown className="size-4" aria-hidden="true" /></> : <MoreHorizontal className="h-5 w-5" aria-hidden="true" />}
       </button>
       {open && (
-        <div className="absolute right-0 top-11 z-20 w-52 rounded-md border border-slate-200 bg-white py-1 shadow-xl">
+        <div className={`absolute top-full z-20 mt-1 w-52 rounded-md border border-slate-200 bg-white py-1 shadow-xl ${label ? 'left-0 sm:left-auto sm:right-0' : 'right-0'}`}>
           {actions.map((action) => (
-            <button key={action.label} type="button" onClick={() => { action.onClick(); setOpen(false); }} className={`block w-full px-3 py-2 text-left text-sm hover:bg-slate-50 ${action.danger ? 'text-red-700' : 'text-slate-700'}`}>
+            <button key={action.label} type="button" onClick={() => { setOpen(false); trigger.current?.focus(); action.onClick(); }} className={`block w-full px-3 py-2 text-left text-sm hover:bg-slate-50 ${action.danger ? 'text-red-700' : 'text-slate-700'}`}>
               {action.label}
             </button>
           ))}

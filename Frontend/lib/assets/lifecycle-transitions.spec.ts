@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { ASSET_LIFECYCLE_TRANSITIONS, lifecycleNotesRequired } from './lifecycle-transitions';
+import { ASSET_LIFECYCLE_TRANSITIONS, lifecycleActionsForAsset, lifecycleNotesRequired } from './lifecycle-transitions';
 
-// Mirrors the backend's VALID_TRANSITIONS (assets.service.ts); the API refuses
-// anything else, this table only decides which choices the modal offers.
+// Mirrors the backend's VALID_TRANSITIONS (assets.service.ts). The asset actions
+// further narrow the list when a transition belongs to a separate workflow.
 describe('ASSET_LIFECYCLE_TRANSITIONS', () => {
   it('lets a flagged asset be disposed or restored to stock — and nothing else', () => {
     expect([...ASSET_LIFECYCLE_TRANSITIONS.flagged_for_disposal].sort()).toEqual(['available', 'disposed']);
@@ -10,6 +10,42 @@ describe('ASSET_LIFECYCLE_TRANSITIONS', () => {
 
   it('keeps disposed terminal', () => {
     expect(ASSET_LIFECYCLE_TRANSITIONS.disposed).toEqual([]);
+  });
+});
+
+describe('lifecycleActionsForAsset', () => {
+  const asset = { status: 'available', condition: 'serviceable', assetClass: 'PPE', custodianId: null };
+
+  it('offers action labels while keeping the existing API targets', () => {
+    expect(lifecycleActionsForAsset(asset)).toEqual([
+      { target: 'issued', label: 'Issue asset' },
+      { target: 'transferred', label: 'Transfer asset' },
+      { target: 'under_repair', label: 'Send for repair' },
+      { target: 'flagged_for_disposal', label: 'Flag for disposal' },
+    ]);
+    expect(lifecycleActionsForAsset({ ...asset, status: 'transferred' })).toEqual([
+      { target: 'available', label: 'Confirm arrival' },
+    ]);
+  });
+
+  it('omits unit actions for supplies and hand-back for unassigned repairs', () => {
+    expect(lifecycleActionsForAsset({ ...asset, assetClass: 'IES' }).map(({ target }) => target))
+      .toEqual(['under_repair', 'flagged_for_disposal']);
+    expect(lifecycleActionsForAsset({ ...asset, status: 'under_repair' }).map(({ target }) => target))
+      .toEqual(['available', 'flagged_for_disposal']);
+    expect(lifecycleActionsForAsset({ ...asset, status: 'under_repair', custodianId: 'holder' })[0])
+      .toEqual({ target: 'issued', label: 'Return to holder' });
+  });
+
+  it('keeps completion in the disposal case and offers assessment only when needed', () => {
+    const flagged = { ...asset, status: 'flagged_for_disposal' };
+    const restore = { target: 'available', label: 'Restore to stock' };
+    expect(lifecycleActionsForAsset(flagged)).toEqual([
+      restore,
+      { target: 'flagged_for_disposal', label: 'Assess as unserviceable' },
+    ]);
+    expect(lifecycleActionsForAsset({ ...flagged, condition: 'unserviceable' })).toEqual([restore]);
+    expect(lifecycleActionsForAsset({ ...asset, status: 'disposed' })).toEqual([]);
   });
 });
 
