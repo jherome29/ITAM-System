@@ -62,7 +62,8 @@ The service requester. Employees submit asset or supply requisitions and track t
 - View other users' requests
 - Register, update, or manage assets
 - Access inventory dashboards
-- See available stock: no catalogue (403 on `GET /assets/catalogue*`), and no "in inventory" hint on their own requisition (since 2026-12-01)
+- Search item names in New requisition for Furniture / office equipment and Office supplies via `GET /assets/catalogue/item-names`. Computer / IT equipment uses free text.
+- Available stock and the "in inventory" hint are hidden. `GET /assets/catalogue` and `GET /assets/catalogue/items` return 403 for employees.
 - Generate reports or official forms
 - View the audit trail
 - Manage user accounts
@@ -236,7 +237,8 @@ The Asset Custodian records the authorized official’s approval or rejection, t
 | Login | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Submit requisition / replacement | ✓ | ✓ | ✓ | — | — |
 | Track own requests | ✓ | ✓ | ✓ | — | — |
-| Browse the stock catalogue (requesters describe what they need instead, 2026-12-01) | — | — | ✓ | — | — |
+| Search names for furniture and office supplies in New requisition | ✓ | — | — | — | — |
+| Browse the stock catalogue | — | — | ✓ | — | — |
 | See assets I hold; file return / repair / damage / loss / theft on them | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Receive notifications | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Print a numbered paper copy of a record I can see (requisition, return / incident request, repair) | ✓ ⁴ | ✓ ⁴ | ✓ ³ | ✓ | ✓ |

@@ -23,6 +23,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
 import { AssetsService, type UploadedAssetPhoto } from './assets.service';
 import { CreateAssetDto } from './dto/create-asset.dto';
+import { EmployeeItemNamesDto } from './dto/employee-item-names.dto';
 import { UpdateAssetDto } from './dto/update-asset.dto';
 import { UpdateLifecycleDto } from './dto/update-lifecycle.dto';
 import {
@@ -152,6 +153,16 @@ export class AssetsController {
       limit: limit ? +limit : undefined,
     });
     return { message: 'Catalogue items retrieved', data: items };
+  }
+
+  @Get('catalogue/item-names')
+  @Roles(UserRole.EMPLOYEE)
+  async findEmployeeItemNames(@Query() query: EmployeeItemNamesDto) {
+    const data = await this.assetsService.findEmployeeItemNames(
+      query.assetType,
+      query.search,
+    );
+    return { message: 'Item names retrieved', data };
   }
 
   /**

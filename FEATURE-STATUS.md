@@ -44,9 +44,10 @@ frontend contains no sample data, see below.)
   refused (repairs are Returns & Incidents).
 - **Requesters never see stock (2026-12-01)** — Employees and Supervisors
   describe what they need (category, what, quantity, date, reason); the Asset
-  Catalogue page, its menu item, dashboard link and search and the item picker
-  are gone, `/employee/catalogue` redirects to New requisition, the catalogue API
-  is Asset Custodian only (403 otherwise), and the "in inventory" hint is
+  Catalogue page redirects to New requisition. Employees can search names for
+  Furniture / office equipment and Office supplies in the form, including names
+  with zero stock. Computer / IT equipment uses free text. The stock catalogue
+  API is Asset Custodian only (403 otherwise), and the "in inventory" hint is
   stripped from their requisition answers. The custodian's Fulfill handover
   suggests units matching the description and allows any available unit of the
   type.
