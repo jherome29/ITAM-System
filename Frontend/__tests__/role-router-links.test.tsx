@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import ManagementAuditPage from '@/app/management-audit/[[...slug]]/page';
 import ItAssetCustodianPage from '@/app/asset-custodian/[[...slug]]/page';
 import PropertyCustodianPage from '@/app/property-custodian/[[...slug]]/page';
 import { roleNavigation } from '@/lib/roles/role-navigation';
+import EmployeeCataloguePage from '@/app/employee/catalogue/page';
 
 // The pre-redesign shells (/admin, /supervisor, /it-personnel, /management) are gone, so
 // nothing may send anyone there. Their one capability with no equivalent was the IT
@@ -68,9 +70,43 @@ describe('Property Custodian workspace', () => {
   });
 });
 
+describe('Disposal workspaces', () => {
+  it('opens the Management recommendation case from its workspace', async () => {
+    const element = await ManagementAuditPage({
+      params: Promise.resolve({ slug: ['disposal-review'] }),
+      searchParams: Promise.resolve({ open: 'asset-id' }),
+    });
+    expect(element.props).toMatchObject({ mode: 'management', assetId: 'asset-id' });
+    expect(Object.values(roleNavigation).flat().map((item) => item.href)).toContain('/management-audit/disposal-review');
+  });
+
+  it('opens the Custodian decision and completion case from the existing route', async () => {
+    const element = await ItAssetCustodianPage({
+      params: Promise.resolve({ slug: ['disposal'] }),
+      searchParams: Promise.resolve({ open: 'asset-id' }),
+    });
+    expect(element.props).toMatchObject({ mode: 'custodian', assetId: 'asset-id' });
+  });
+});
+
 describe('navigation', () => {
   it('never links to a pre-redesign shell', () => {
     const hrefs = Object.values(roleNavigation).flatMap((items) => items.map((i) => i.href));
     expect(hrefs.filter((h) => /^\/(admin|supervisor|it-personnel|management)(\/|$)/.test(h))).toEqual([]);
+  });
+});
+
+// The Asset Catalogue is gone for requesters (2026-12-01): an old link or bookmark lands
+// on the new-requisition screen instead of a 404.
+describe('Employee catalogue', () => {
+  it('redirects the retired /employee/catalogue to the new requisition screen', () => {
+    let digest = '';
+    try {
+      // Next passes the old ?q= along; the page ignores it and always redirects.
+      EmployeeCataloguePage();
+    } catch (error) {
+      digest = String((error as { digest?: string }).digest ?? '');
+    }
+    expect(digest).toContain('/employee/requisitions/new');
   });
 });

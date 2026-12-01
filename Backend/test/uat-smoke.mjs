@@ -80,7 +80,6 @@ for (const [role, [email, password]] of Object.entries(ACCOUNTS)) {
 console.log('== 2. each role reads its own pages');
 await expectOk('employee', '/v1/assets/mine', 'my assigned assets');
 await expectOk('employee', '/v1/requisitions/mine', 'my requisitions');
-const cat = await expectOk('employee', '/v1/assets/catalogue/items?limit=5', 'catalogue');
 await expectOk('employee', '/v1/notifications', 'notifications');
 await expectOk('supervisor', '/v1/requisitions', 'approval queue');
 await expectOk('supervisor', '/v1/requisitions/decided', 'approval history');
@@ -103,17 +102,20 @@ await expectDenied('employee', 'POST', '/v1/reports/generate', { reportType: 'AS
 await expectDenied('it', 'GET', '/v1/users', undefined, 'the user directory');
 await expectDenied('management', 'POST', '/v1/requisitions', { requisitionType: 'new', justification: 'x', requiredDate: '2030-01-01', items: [] }, 'filing a requisition');
 await expectDenied('supervisor', 'GET', '/v1/system-config', undefined, 'system settings');
+// Requesters describe what they need; they never see stock (CICC, 2026-12-01).
+await expectDenied('employee', 'GET', '/v1/assets/catalogue/items?limit=5', undefined, 'the stock catalogue');
+await expectDenied('supervisor', 'GET', '/v1/assets/catalogue/items?limit=5', undefined, 'the stock catalogue');
 
 console.log('== 4. requisition workflow: employee files, officer approves, custodian fulfils');
-const item = (cat.data || []).find((i) => i.assetType === 'ICT') || (cat.data || [])[0];
-if (!item) check('employee can pick a catalogue item', false, 'catalogue empty');
-else {
+{
+  // The employee describes the item; no catalogue lookup (requesters cannot see stock).
+  const item = { assetType: 'ICT', itemDescription: '[UAT-SMOKE] laptop for field work' };
   const when = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
   const created = await call('employee', 'POST', '/v1/requisitions', {
-    requisitionType: item.assetClass === 'IES' ? 'supply' : 'new',
+    requisitionType: 'new',
     justification: '[UAT-SMOKE] deployment check, safe to ignore',
     requiredDate: when,
-    items: [{ assetType: item.assetType, assetClass: item.assetClass, itemDescription: item.itemDescription, quantity: 1 }],
+    items: [{ assetType: item.assetType, itemDescription: item.itemDescription, quantity: 1 }],
   });
   const reqId = created.data?.id;
   check('employee files a requisition', (created.status === 201 || created.status === 200) && !!reqId, `HTTP ${created.status} ${created.data?.requestNumber || created.message || ''}`);
@@ -125,6 +127,7 @@ else {
     check(`${owner === 'it' ? 'IT' : 'Property'} custodian fulfils it`, fu.status === 200, `HTTP ${fu.status} ${fu.message || ''}`);
     const done = await call('employee', 'GET', `/v1/requisitions/${reqId}`);
     check('employee sees it fulfilled', done.data?.status === 'fulfilled', `status ${done.data?.status}`);
+    check('employee sees no stock hint', !(done.data?.items ?? []).some((i) => 'inInventory' in i), '');
 
     // Paper copies (CLAUDE.md Module 8): whoever can see the record prints it; each print is a new number.
     const first = await call('employee', 'POST', `/v1/requisitions/${reqId}/print`);

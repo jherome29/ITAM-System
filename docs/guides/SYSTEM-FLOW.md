@@ -35,14 +35,14 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  A["Employee opens Asset Catalogue<br/>and picks an item"] --> B["Fills in how many, why, and by when<br/>then submits"]
+  A["Employee opens New requisition<br/>and describes what they need"] --> B["Fills in how many, why, and by when<br/>then submits"]
   B --> C{"Approving Officer<br/>reviews it"}
   C -->|"Rejects with a reason"| X["Employee is told why<br/>Request ends"]
   C -->|"Approves"| D["Goes to the Asset Custodian"]
   D --> E{"Is the item<br/>in stock?"}
   E -->|"No"| H["Custodian puts it ON HOLD<br/>Employee is notified"]
   H --> E
-  E -->|"Yes"| F["Custodian fulfils it and<br/>issues the asset to the employee"]
+  E -->|"Yes"| F["Custodian picks a matching unit<br/>(any available unit of the type)<br/>and issues it to the employee"]
   F --> G["Form is made automatically<br/>Asset now shows in<br/>My Assigned Assets"]
 
   C -. "waiting more than 12 hours" .-> W1["Reminder to the officer"]
@@ -109,7 +109,20 @@ stateDiagram-v2
   Disposed --> [*]
 ```
 
-"Disposed" is the end: AIMRS only records and flags disposal. The real disposal is done by CICC through the COA process.
+AIMRS records disposal. CICC carries out the physical disposal through its authorized process.
+
+```mermaid
+flowchart LR
+  F["Asset flagged"] --> R["Management records committee recommendation"]
+  R -->|Proceed| P["Case pending approval"]
+  R -->|Do not proceed| N["Disposal not recommended"]
+  P --> D["Custodian records authorized official's decision"]
+  D -->|Approve| C["Custodian records completed disposal"]
+  D -->|Reject| J["Case rejected"]
+  C --> X["Asset marked Disposed"]
+```
+
+The asset stays **Flagged for disposal** while the case progresses. Restoring it to stock withdraws the active case. A later flag starts a fresh review.
 
 ---
 
@@ -132,7 +145,7 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-  CAT["Employee: Asset Catalogue"] --> REQ["Employee: My Requisitions"]
+  CAT["Employee: New requisition"] --> REQ["Employee: My Requisitions"]
   REQ --> QUEUE["Approving Officer: Approval Queue"]
   QUEUE --> HIST["Approving Officer: Approval History"]
   QUEUE --> FULF["Custodian: Requisition Fulfillment"]
@@ -141,7 +154,8 @@ flowchart TB
   MY --> RI["Employee: Returns and Incidents"]
   RI --> CRI["Custodian: Returns and Incidents"]
   CRI --> MAINT["Custodian: Maintenance and Repair"]
-  CRI --> DISP["Custodian: Disposal Recommendations"]
+  CRI --> DR["Management: Disposal Review"]
+  DR --> DISP["Custodian: Disposal"]
   FULF --> FORMS["Custodian: Reports and Forms"]
   CRI --> FORMS
   FORMS --> ARCH["Management: Forms Archive"]

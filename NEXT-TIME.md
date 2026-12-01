@@ -6,7 +6,35 @@ properly, see `RUN-LOCAL.md` §11. Update this file at the end of every session.
 
 ---
 
-## 0. This session, in order
+## 2026-12-01 — Disposal review and approval
+
+Management records the committee recommendation in **Disposal Review**.
+Proceed moves the case to **Pending approval**. The Asset Custodian records
+the official decision and then the completed disposal. Schema `023` was applied
+to shared Supabase dev on 2026-12-01. Its migration checksum, RLS, and unique
+index were verified. The Railway rollout is pending. Verify the backend’s
+pre-deploy runner before the release reaches `main`.
+
+## 2026-12-01: requesters no longer see stock (branch `feature/requisition-describe-only`)
+
+CICC asked that requesters stop seeing what is in stock. Design and plan:
+`docs/superpowers/specs/2026-12-01-requisition-describe-only-design.md`,
+`docs/superpowers/plans/2026-12-01-requisition-describe-only.md`. Built and checked:
+
+- Employees and Supervisors describe what they need (one describe-only form for every
+  requester, custodians included); the catalogue page, menu item, dashboard link and
+  search and the picker are gone; `/employee/catalogue` redirects to New requisition.
+- `GET /assets/catalogue*` is Asset Custodian only; `inInventory` is stripped from
+  requisition answers to roles that cannot see stock (`stock-visibility.ts`); a requester's
+  `catalogueBrand` is ignored.
+- Fulfillment: only an old catalogue-picked line needs the exact item; the handover lists
+  matching units first and allows any available unit of the type.
+- Verified on a throwaway Postgres in a real browser (form, redirect, 403s, hidden hint,
+  handover with a different unit). **Next:** the UAT smoke (`uat-smoke.mjs`) now expects
+  the 403s; it runs after the PR merges to `develop`. Tell the UAT testers the catalogue is
+  gone on purpose.
+
+## 0. Previous session (2026-11-25 → 2026-11-28), in order
 
 1. Continued functional testing across modules (asset lifecycle, requisitions, returns,
    repairs, disposal) as the Employee/Supervisor/custodian roles via Playwright + the shared

@@ -8,6 +8,7 @@ export type UiPermission =
   | 'scan_qr'
   | 'record_maintenance'
   | 'recommend_disposal'
+  | 'record_disposal'
   | 'reconcile_inventory'
   | 'manage_users'
   | 'view_reports'
@@ -23,12 +24,12 @@ export const rolePermissions: Record<ProposedUserRole, UiPermission[]> = {
     'issue_property',
     'scan_qr',
     'record_maintenance',
-    'recommend_disposal',
+    'record_disposal',
     'reconcile_inventory',
     'view_reports',
   ],
   [ProposedUserRole.SYSTEM_ADMIN]: ['manage_users', 'view_audit'],
-  [ProposedUserRole.MANAGEMENT_AUDIT_VIEWER]: ['view_reports', 'view_audit', 'read_only'],
+  [ProposedUserRole.MANAGEMENT_AUDIT_VIEWER]: ['view_reports', 'view_audit', 'read_only', 'recommend_disposal'],
 };
 
 export function hasUiPermission(role: ProposedUserRole, permission: UiPermission) {

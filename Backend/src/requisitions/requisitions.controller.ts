@@ -25,6 +25,7 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { UserRole } from '../../../packages/shared/src/enums';
 import { UserEntity } from '../users/entities/user.entity';
+import { withoutStockHints } from './stock-visibility';
 
 interface AuthReq {
   user: UserEntity;
@@ -70,7 +71,10 @@ export class RequisitionsController {
       status,
       view === 'fulfillment',
     );
-    return { message: 'Requisitions retrieved', data: result };
+    return {
+      message: 'Requisitions retrieved',
+      data: withoutStockHints(result, req.user.role),
+    };
   }
 
   /**
@@ -110,7 +114,10 @@ export class RequisitionsController {
     @Query('limit') limit = 20,
   ) {
     const result = await this.svc.findMine(req.user.id, +page, +limit);
-    return { message: 'My requisitions retrieved', data: result };
+    return {
+      message: 'My requisitions retrieved',
+      data: withoutStockHints(result, req.user.role),
+    };
   }
 
   /**
@@ -127,7 +134,10 @@ export class RequisitionsController {
     @Query('limit') limit = 20,
   ) {
     const result = await this.svc.findDecidedBy(req.user.id, +page, +limit);
-    return { message: 'Decided requisitions retrieved', data: result };
+    return {
+      message: 'Decided requisitions retrieved',
+      data: withoutStockHints(result, req.user.role),
+    };
   }
 
   /**
@@ -202,7 +212,10 @@ export class RequisitionsController {
       req.user.id,
       req.user.role,
     );
-    return { message: 'Requisition retrieved', data: result };
+    return {
+      message: 'Requisition retrieved',
+      data: withoutStockHints(result, req.user.role),
+    };
   }
 
   /**
@@ -315,7 +328,7 @@ export class RequisitionsController {
     );
     return {
       message: `Requisition ${result.requestNumber} submitted successfully`,
-      data: result,
+      data: withoutStockHints(result, req.user.role),
     };
   }
 
@@ -339,7 +352,10 @@ export class RequisitionsController {
       dto,
       req.ip,
     );
-    return { message: 'Requisition approved', data: result };
+    return {
+      message: 'Requisition approved',
+      data: withoutStockHints(result, req.user.role),
+    };
   }
 
   /**
@@ -362,7 +378,10 @@ export class RequisitionsController {
       dto,
       req.ip,
     );
-    return { message: 'Requisition rejected', data: result };
+    return {
+      message: 'Requisition rejected',
+      data: withoutStockHints(result, req.user.role),
+    };
   }
 
   /**

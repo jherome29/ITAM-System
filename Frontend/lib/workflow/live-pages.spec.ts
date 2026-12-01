@@ -35,11 +35,9 @@ describe('isLiveWorkflowPage — pages that read real records', () => {
     [Role.APPROVING_OFFICER, 'requisitions'],
     [Role.ASSET_CUSTODIAN, 'fulfillment'],
     [Role.ASSET_CUSTODIAN, 'custody'],
-    [Role.ASSET_CUSTODIAN, 'disposal'],
     [Role.ASSET_CUSTODIAN, 'requisitions'],
     [Role.ASSET_CUSTODIAN, 'fulfillment'],
     [Role.ASSET_CUSTODIAN, 'custody'],
-    [Role.ASSET_CUSTODIAN, 'disposal'],
     // The Property Custodian files requisitions like any other holder.
     [Role.ASSET_CUSTODIAN, 'requisitions'],
     // The System Administrator fulfils a custodian's own requisition (the
@@ -59,7 +57,9 @@ describe('isLiveWorkflowPage — the sample-data screens, and pages with their o
     [Role.ASSET_CUSTODIAN, 'physical-inventory'],
     [Role.ASSET_CUSTODIAN, 'corrections'],
     [Role.ASSET_CUSTODIAN, 'reconciliation'],
-    [Role.ASSET_CUSTODIAN, 'disposal-review'], // its own component, not a WorkflowPage table
+    [Role.ASSET_CUSTODIAN, 'disposal'], // its own component
+    [Role.MANAGEMENT_AUDIT_VIEWER, 'disposal-review'],
+    [Role.ASSET_CUSTODIAN, 'disposal-review'], // legacy redirect
     [Role.ASSET_CUSTODIAN, 'replacements'], // likewise
     [Role.ASSET_CUSTODIAN, 'audit'],
     [Role.ASSET_CUSTODIAN, 'audit-history'],

@@ -40,7 +40,6 @@ export interface RoleNavItem {
 export const roleNavigation: Record<ProposedUserRole, RoleNavItem[]> = {
   [ProposedUserRole.EMPLOYEE]: [
     { section: 'Overview', label: 'Dashboard', href: '/employee/dashboard', icon: LayoutDashboard },
-    { section: 'Request & Track', label: 'Asset Catalogue', href: '/employee/catalogue', icon: Package },
     { label: 'My Requisitions', href: '/employee/requisitions', icon: ClipboardList },
     { section: 'My Accountability', label: 'My Assigned Assets', href: '/employee/assigned-assets', icon: PackageCheck },
     { label: 'Returns & Incidents', href: '/employee/returns-incidents', icon: RefreshCcw },
@@ -91,6 +90,7 @@ export const roleNavigation: Record<ProposedUserRole, RoleNavItem[]> = {
     { section: 'Overview', label: 'Dashboard', href: '/management-audit/dashboard', icon: LayoutDashboard, readOnly: true },
     { section: 'Reports', label: 'Asset Reports', href: '/management-audit/asset-reports', icon: FileBarChart, readOnly: true },
     { label: 'Requisition Reports', href: '/management-audit/requisition-reports', icon: ClipboardList, readOnly: true },
+    { label: 'Disposal Review', href: '/management-audit/disposal-review', icon: Archive },
     { label: 'Repair & Disposal', href: '/management-audit/maintenance-disposal', icon: Wrench, readOnly: true },
     { label: 'Physical Count', href: '/management-audit/physical-count', icon: ScanLine, readOnly: true },
     { section: 'Audit & Records', label: 'Audit Log', href: '/management-audit/audit', icon: FileClock, readOnly: true },

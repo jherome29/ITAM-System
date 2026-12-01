@@ -47,6 +47,7 @@ import {
 import { matchesRequisitionCatalogueItem } from '../../../packages/shared/src/catalogue-match';
 import { resolveAssetTypeScope } from '../common/utils/asset-type-scope.util';
 import { SystemConfigService } from '../system-config/system-config.service';
+import { seesStock } from './stock-visibility';
 
 // SVC: Engage & Design and Transition — multi-level approval workflow
 // Approval routing (CLAUDE.md section 6, Module 2):
@@ -880,20 +881,27 @@ export class RequisitionsService {
     );
 
     // Resolve catalogue matches server-side before acquiring the numbering lock.
+    // A requester who cannot see stock describes what they need; a brand they
+    // send by hand would make fulfilment demand that exact item, so it is ignored.
+    const requesterSeesStock = seesStock(userRole);
     const items = await Promise.all(
       dto.items.map(async (item) => {
         const assetClass =
           item.assetType === AssetType.SUPPLIES
             ? AssetClass.IES
             : item.assetClass;
+        const catalogueBrand = requesterSeesStock
+          ? item.catalogueBrand
+          : undefined;
         return {
           ...item,
           assetClass: assetClass ?? null,
+          catalogueBrand: catalogueBrand ?? null,
           inInventory: await this.assetsService.isInCatalogue(
             item.itemDescription,
             item.assetType,
             assetClass,
-            item.catalogueBrand,
+            catalogueBrand,
           ),
         };
       }),
@@ -1368,7 +1376,9 @@ export class RequisitionsService {
         !asset ||
         asset.assetType !== expectedType ||
         (asset.assetClass === AssetClass.IES) !== isSupply ||
-        ((line.catalogueBrand != null || line.inInventory) &&
+        // Only a line picked from the catalogue names an exact item. A described
+        // line (inInventory is only a hint) may take any unit of its type.
+        (line.catalogueBrand != null &&
           !matchesRequisitionCatalogueItem(line, asset))
       ) {
         throw new BadRequestException(
@@ -1561,7 +1571,7 @@ export class RequisitionsService {
           });
           if (
             req.requisitionType !== RequisitionType.REPLACEMENT &&
-            reqItem.inInventory &&
+            reqItem.catalogueBrand != null &&
             (!linkedAsset ||
               linkedAsset.assetType !== reqItem.assetType ||
               !matchesRequisitionCatalogueItem(reqItem, linkedAsset))

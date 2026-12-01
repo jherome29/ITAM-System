@@ -41,8 +41,15 @@ frontend contains no sample data, see below.)
   Requisition Fulfilment).
 - **Request type is derived, never picked** — `supply` for an IES item, `new`
   otherwise, `replacement` only from My Assigned Assets; a `repair` requisition is
-  refused (repairs are Returns & Incidents). Items are picked from live
-  inventory; "Not in inventory" lines are flagged.
+  refused (repairs are Returns & Incidents).
+- **Requesters never see stock (2026-12-01)** — Employees and Supervisors
+  describe what they need (category, what, quantity, date, reason); the Asset
+  Catalogue page, its menu item, dashboard link and search and the item picker
+  are gone, `/employee/catalogue` redirects to New requisition, the catalogue API
+  is Asset Custodian only (403 otherwise), and the "in inventory" hint is
+  stripped from their requisition answers. The custodian's Fulfill handover
+  suggests units matching the description and allows any available unit of the
+  type.
 - **Replacement validation** — accepted only if the requester holds the asset and
   it is unserviceable, repaired too often (default 3 in 12 months, configurable),
   past its useful life, or held while flagged for disposal. One open replacement
@@ -81,8 +88,12 @@ frontend contains no sample data, see below.)
 - Custody & Issuance shows who holds each asset; the asset list says who holds it.
 - **My Assigned Assets** for every role, with replacement eligibility per item.
 - **Physical Inventory** count sheet (read-only against live assets) and
-  **Disposal Recommendations** / **Disposal Review** (documented justification,
-  condition and recommended action; the disposal itself stays a manual COA step).
+  **Disposal Review** for Management and **Disposal** for the Asset Custodian record
+  the committee review, official decision, and completion of the physical disposal.
+
+**Disposal cases** (schema `023`)
+- Management reviews all flagged assets and records the committee’s recommendation, proposed method, review date, and minutes reference. Proceed advances the case to **Pending approval**.
+- The Asset Custodian records the authorized official’s decision and, after approval, the completed disposal. AIMRS marks the asset disposed on completion. The audit trail identifies the account that recorded each step.
 
 **Returns & Incidents** (schemas 010–012)
 - The holder files return / repair / damage / loss / theft with up to 3
@@ -159,12 +170,9 @@ editable at runtime (System Admin only, audited, with "last changed … by …")
 
 ## 🟡 Works but has a caveat
 
-- **Replacement Validation and Disposal Review have no screen.** The backend endpoint
-  and the `ReplacementReview.tsx` component both still exist, but `/asset-custodian/replacements`
-  and `/disposal-review` now redirect into Fulfillment and Disposal Recommendations
-  instead (2026-11-26, "retire redundant navigation"), which don't show the one thing
-  those screens were for — held items that already qualify for replacement with no
-  open request yet. Likely an unintended regression of the Asset Custodian merge.
+- **Replacement Validation has no screen.** The backend endpoint and component still
+  exist. The old custodian route redirects to Fulfillment, which shows replacements
+  that already have an open requisition.
 
 - **COA form templates** — all 18 render with correct data and layout, but several
   still differ from CICC's official forms: an extra unofficial third signatory
