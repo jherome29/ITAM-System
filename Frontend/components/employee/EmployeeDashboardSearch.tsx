@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CenteredModal } from '@/components/ui/CenteredModal';
 import { searchControlClass } from '@/components/ui/controls';
-import { assetsApi, type CatalogueItem } from '@/lib/api/assets';
 import { assetRequestsApi, type AssetRequest } from '@/lib/api/asset-requests';
 import { requisitionsApi, type Requisition } from '@/lib/api/requisitions';
 import { collectAllPages } from '@/lib/api/collect-pages';
@@ -28,7 +27,7 @@ export function EmployeeDashboardSearch() {
       <button type="button" onClick={() => setOpen(true)} aria-label="Search employee workspace"
         className="inline-flex h-10 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-xs text-slate-600 transition hover:bg-slate-50 xl:w-88">
         <Search className="size-4 shrink-0" aria-hidden="true" />
-        <span className="hidden flex-1 truncate text-left xl:block">Search assets, requisitions, or incidents</span>
+        <span className="hidden flex-1 truncate text-left xl:block">Search requisitions or incidents</span>
         <kbd className="hidden shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold xl:block">Ctrl K</kbd>
       </button>
       {open && createPortal(
@@ -45,7 +44,6 @@ function WorkspaceSearchResults({ onOpen }: Readonly<{ onOpen: () => void }>) {
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [history, setHistory] = useState<{ requisitions: Requisition[]; incidents: AssetRequest[]; incomplete: boolean }>();
-  const [catalogue, setCatalogue] = useState<{ term: string; items: CatalogueItem[]; unavailable: boolean }>();
   const term = query.trim().toLowerCase();
 
   useEffect(() => {
@@ -64,29 +62,8 @@ function WorkspaceSearchResults({ onOpen }: Readonly<{ onOpen: () => void }>) {
     return () => { current = false; cancelAnimationFrame(frame); };
   }, []);
 
-  useEffect(() => {
-    if (term.length < 2) return;
-    let current = true;
-    const timer = window.setTimeout(() => {
-      assetsApi.catalogueItems({ search: term, limit: 5 })
-        .then(({ data }) => { if (current) setCatalogue({ term, items: data, unavailable: false }); })
-        .catch(() => { if (current) setCatalogue({ term, items: [], unavailable: true }); });
-    }, 250);
-    return () => { current = false; window.clearTimeout(timer); };
-  }, [term]);
-
   const matches = (...parts: (string | null | undefined)[]) => parts.join(' ').toLowerCase().includes(term);
-  const catalogueResults = catalogue?.term === term ? catalogue : undefined;
   const groups = [
-    {
-      label: 'Asset catalogue',
-      rows: (catalogueResults?.items ?? []).map((item) => ({
-        key: JSON.stringify([item.itemDescription, item.assetType, item.assetClass, item.brand]),
-        label: item.itemDescription,
-        detail: [item.assetType, item.brand].filter(Boolean).join(' · '),
-        href: `/employee/catalogue?q=${encodeURIComponent(item.itemDescription)}`,
-      })),
-    },
     {
       label: 'My requisitions',
       rows: (history?.requisitions ?? []).filter((req) => matches(req.requestNumber, ...req.items.map((item) => item.itemDescription))).slice(0, 5)
@@ -98,15 +75,16 @@ function WorkspaceSearchResults({ onOpen }: Readonly<{ onOpen: () => void }>) {
         .map((req) => ({ key: req.id, label: req.asset?.itemDescription ?? req.requestNumber, detail: req.requestNumber, href: `/employee/returns-incidents?open=${encodeURIComponent(req.id)}` })),
     },
   ];
-  const loading = !history || !catalogueResults;
-  const incomplete = history?.incomplete || catalogueResults?.unavailable;
+  // Requesters do not search stock (CICC, 2026-12-01): only their own history.
+  const loading = !history;
+  const incomplete = history?.incomplete;
 
   return (
     <div className="space-y-4">
       <label className="relative block">
         <Search className="pointer-events-none absolute top-3.5 left-3 size-4 text-slate-500" aria-hidden="true" />
         <input ref={input} className={searchControlClass} type="search" value={query} onChange={(event) => setQuery(event.target.value)}
-          aria-label="Search assets, requisitions, or incidents" placeholder="Item name or request number" />
+          aria-label="Search requisitions or incidents" placeholder="Item name or request number" />
       </label>
       {term.length < 2 ? <p className="text-sm text-slate-600">Enter at least two characters.</p> : (
         <div className="space-y-4">

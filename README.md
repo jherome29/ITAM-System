@@ -117,7 +117,7 @@ Every route is role-guarded (CLAUDE.md §4 has the permission matrix). All under
 | Module | Prefix | Key Endpoints |
 |---|---|---|
 | Auth | `/auth` | POST /login, /refresh, /logout; GET /profile |
-| Assets | `/assets` | GET (scoped by asset type), GET /mine, GET /catalogue, POST, PATCH /:id, PATCH /:id/lifecycle, POST /:id/qr, GET\|POST\|DELETE /:id/photo |
+| Assets | `/assets` | GET (scoped by asset type), GET /mine, GET /catalogue and /catalogue/items (Asset Custodian only), POST, PATCH /:id, PATCH /:id/lifecycle, POST /:id/qr, GET\|POST\|DELETE /:id/photo |
 | Requisitions | `/requisitions` | GET, GET /mine, POST, POST /:id/approve\|reject\|hold\|fulfill, GET /decided, GET /replacement-review, GET /fulfilment-fallback (System Admin), GET /:id/documents/:formId, POST /:id/print, GET /:id/prints |
 | Asset requests (Returns & Incidents) | `/asset-requests` | POST (multipart, up to 3 attachments), GET /mine, PATCH /:id/approve\|reject\|complete\|cancel, GET /:id/documents/:formId, POST /:id/print, GET /:id/prints |
 | Repairs | `/repairs` | GET, GET /asset/:assetId, PATCH /:id, POST /:id/loaner, POST /:id/complete, POST /:id/print, GET /:id/prints, GET /:id/prints/:formId |

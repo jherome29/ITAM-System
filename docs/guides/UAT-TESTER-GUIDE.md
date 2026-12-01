@@ -52,8 +52,7 @@ CICC asked for a printed proof after every step. You can print a copy of any **r
 | Menu | What it does |
 |---|---|
 | Dashboard | A quick summary: what you hold, what is waiting |
-| Asset Catalogue | Browse what is in stock and start a request |
-| My Requisitions | Your requests and where each one is (waiting for approval, approved, issued) |
+| My Requisitions | Your requests and where each one is (waiting for approval, approved, issued). **New requisition** is here: describe what you need and why |
 | My Assigned Assets | The items you hold. Start a return, repair, damage, loss or theft report from here |
 | Returns & Incidents | Your reports and what the custodian decided |
 | Notifications | Messages when something needs you or has changed |
@@ -71,7 +70,7 @@ CICC asked for a printed proof after every step. You can print a copy of any **r
 | Employee 5 | uat.employee5@cicc.gov.ph | Employee5@CICC2026! | A chair. A requisition for a laptop is **approved and waiting for the Asset Custodian** (REQ-2026-0055). **Try:** watch it get issued |
 | Employee (older account) | employee@cicc.gov.ph | Employee@CICC2026! | Many items and past requests (27 items, 48 requisitions): good for seeing a full history |
 
-**Try this:** open the Asset Catalogue, request something, then follow it in My Requisitions as the other roles act on it. When you send it, the **"Keep a paper copy?"** box appears: print it and check the number, the steps and the signature lines. Open the same request later and use **Paper copy** to print a second one: it says **REPRINT**.
+**Try this:** open **New requisition**, describe what you need and why, then follow it in My Requisitions as the other roles act on it. You will not see what is in stock: that is on purpose (CICC asked for it); the custodian matches your request to an item. When you send it, the **"Keep a paper copy?"** box appears: print it and check the number, the steps and the signature lines. Open the same request later and use **Paper copy** to print a second one: it says **REPRINT**.
 
 ---
 

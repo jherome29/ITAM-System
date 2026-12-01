@@ -811,7 +811,7 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
         )}
       </ConfirmDialog>
 
-      <CenteredModal open={creatingRequisition} title="New requisition" description="Choose an item from inventory and provide the justification for approval." onClose={() => setCreatingRequisition(false)}>
+      <CenteredModal open={creatingRequisition} title="New requisition" description="Describe what you need and why. Your Approving Officer reviews it first." onClose={() => setCreatingRequisition(false)}>
         {creatingRequisition && (
           <RequisitionForm
             onSubmit={(created) => {

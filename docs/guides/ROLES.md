@@ -54,7 +54,7 @@ The service requester. Employees submit asset or supply requisitions and track t
 - Ask for a **replacement** of an asset they hold once it qualifies (My Assigned Assets → Request replacement)
 - See the assets they hold (**My Assigned Assets**) and file a **return, repair, damage, loss or theft** request for one (**Returns & Incidents**, with up to 3 photo/PDF attachments)
 - View the status of their own requests (timeline view) and download the documents generated for them
-- Browse the asset catalogue
+- Describe what they need on a requisition (category, what, how many, by when, why)
 - Receive notifications about their requests
 
 **Cannot do:**
@@ -62,6 +62,7 @@ The service requester. Employees submit asset or supply requisitions and track t
 - View other users' requests
 - Register, update, or manage assets
 - Access inventory dashboards
+- See available stock: no catalogue (403 on `GET /assets/catalogue*`), and no "in inventory" hint on their own requisition (since 2026-12-01)
 - Generate reports or official forms
 - View the audit trail
 - Manage user accounts
@@ -81,12 +82,12 @@ The first-level approver. Supervisors review and act on requisitions submitted b
 - Submit their own requisitions (as a requester); these go to their designated alternate approver
 - Mark themselves unavailable (with an optional end date) and designate an alternate approver — its own **Settings** page (`/approving-officer/settings`), not the dashboard
 - Track the status of their own requests, and see/file requests for assets they hold
-- Browse the asset catalogue
 - Receive notifications (pending approvals, SLA breach alerts)
 
 **Cannot do:**
 - Register, update, or manage assets
 - Fulfill requisitions (that is the Asset Custodian's role)
+- See available stock: no catalogue and no "in inventory" hint in the approval queue (since 2026-12-01); approving does not need stock levels
 - Generate official COA forms or reports
 - View the full inventory dashboard
 - View the audit trail
@@ -229,7 +230,7 @@ Read-only oversight role. Management accesses dashboards and reports for monitor
 | Login | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Submit requisition / replacement | ✓ | ✓ | ✓ | — | — |
 | Track own requests | ✓ | ✓ | ✓ | — | — |
-| Browse the asset catalogue (requisition picker) | ✓ | ✓ | ✓ | — | — |
+| Browse the stock catalogue (requesters describe what they need instead, 2026-12-01) | — | — | ✓ | — | — |
 | See assets I hold; file return / repair / damage / loss / theft on them | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Receive notifications | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Print a numbered paper copy of a record I can see (requisition, return / incident request, repair) | ✓ ⁴ | ✓ ⁴ | ✓ ³ | ✓ | ✓ |
@@ -259,7 +260,7 @@ Read-only oversight role. Management accesses dashboards and reports for monitor
 
 | Role | Pages |
 |---|---|
-| **Employee** | `/login`, `/employee/{dashboard, catalogue, requisitions, requisitions/new, requisitions/[id], assigned-assets, returns-incidents, notifications}` |
+| **Employee** | `/login`, `/employee/{dashboard, requisitions, requisitions/new, requisitions/[id], assigned-assets, returns-incidents, notifications}` (`/employee/catalogue` redirects to `requisitions/new` since 2026-12-01) |
 | **Supervisor** (Approving Officer) | `/login`, `/approving-officer/{dashboard, approvals, approval-history, requisitions, assigned-assets, notifications, settings}` |
 | **Asset Custodian** | `/login`, `/asset-custodian/{dashboard, it-inventory, fixed-assets, supplies, disposed-assets, assets/new, assets/[id], fulfillment, custody, qr-scanner, maintenance, physical-inventory, disposal, reports, management-reports, requisitions, assigned-assets, notifications}`, plus `returns-incidents` (reachable, not in the menu) |
 | **System Admin** (System Administrator) | `/login`, `/system-admin/{dashboard, users, roles, configuration, audit, returns-incidents, repairs, fulfillment, assigned-assets, notifications}` |

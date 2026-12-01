@@ -110,3 +110,86 @@ describe('RequisitionsController - who may file and who may fulfil', () => {
     );
   });
 });
+
+// Requesters and approvers never learn what is in stock (2026-12-01): the
+// `inInventory` hint is stripped from every requisition answer they receive.
+describe('RequisitionsController - stock hints', () => {
+  const withHint = () => ({
+    id: 'r1',
+    items: [{ id: 'i1', itemDescription: 'Laptop', inInventory: false }],
+  });
+
+  it('findOne returns no inInventory to an employee', async () => {
+    const controller = new RequisitionsController({
+      findOneForView: jest.fn().mockResolvedValue(withHint()),
+    } as never);
+    const res = await controller.findOne('r1', {
+      user: { id: 'e1', role: UserRole.EMPLOYEE },
+    } as never);
+    expect('inInventory' in res.data.items[0]).toBe(false);
+  });
+
+  it('findAll returns no inInventory to a supervisor', async () => {
+    const controller = new RequisitionsController({
+      findAll: jest.fn().mockResolvedValue({ data: [withHint()], total: 1 }),
+    } as never);
+    const res = await controller.findAll(
+      { user: { id: 's1', role: UserRole.SUPERVISOR } } as never,
+      1,
+      15,
+    );
+    expect('inInventory' in res.data.data[0].items[0]).toBe(false);
+  });
+
+  it('findAll keeps inInventory for an asset custodian', async () => {
+    const controller = new RequisitionsController({
+      findAll: jest.fn().mockResolvedValue({ data: [withHint()], total: 1 }),
+    } as never);
+    const res = await controller.findAll(
+      { user: { id: 'c1', role: UserRole.ASSET_CUSTODIAN } } as never,
+      1,
+      15,
+    );
+    expect(res.data.data[0].items[0].inInventory).toBe(false);
+  });
+
+  it.each(['findMine', 'findDecided'] as const)(
+    '%s returns no inInventory to a supervisor',
+    async (method) => {
+      const page = jest
+        .fn()
+        .mockResolvedValue({ data: [withHint()], total: 1 });
+      const controller = new RequisitionsController({
+        findMine: page,
+        findDecidedBy: page,
+      } as never);
+      const res = await controller[method](
+        { user: { id: 's1', role: UserRole.SUPERVISOR } } as never,
+        1,
+        15,
+      );
+      expect('inInventory' in res.data.data[0].items[0]).toBe(false);
+    },
+  );
+
+  it('create, approve and reject return no inInventory to the caller', async () => {
+    const one = jest
+      .fn()
+      .mockResolvedValue({ ...withHint(), requestNumber: 'REQ-1' });
+    const controller = new RequisitionsController({
+      create: one,
+      approve: one,
+      reject: one,
+    } as never);
+    const employee = { user: { id: 'e1', role: UserRole.EMPLOYEE } } as never;
+    const supervisor = {
+      user: { id: 's1', role: UserRole.SUPERVISOR },
+    } as never;
+    const created = await controller.create({} as never, employee);
+    const approved = await controller.approve('r1', {}, supervisor);
+    const rejected = await controller.reject('r1', {} as never, supervisor);
+    for (const res of [created, approved, rejected]) {
+      expect('inInventory' in res.data.items[0]).toBe(false);
+    }
+  });
+});

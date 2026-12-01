@@ -19,7 +19,6 @@ import {
   MapPin,
   PackageCheck,
   Plus,
-  Search,
   Undo2,
   Zap,
 } from 'lucide-react';
@@ -111,7 +110,6 @@ export function EmployeeDashboard() {
         title={`Good day, ${user?.firstName || 'there'}`}
         actions={[
           { href: '/employee/requisitions/new', label: 'New requisition', icon: Plus, primary: true },
-          { href: '/employee/catalogue', label: 'Browse catalogue', icon: Search },
           { href: '/employee/returns-incidents', label: 'File return or incident', icon: Undo2 },
         ]}
       />

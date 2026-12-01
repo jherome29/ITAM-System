@@ -13,12 +13,17 @@ describe('role-based sidebar navigation', () => {
     const labels = roleNavigation[ProposedUserRole.EMPLOYEE].map((item) => item.label);
     expect(labels).toEqual([
       'Dashboard',
-      'Asset Catalogue',
       'My Requisitions',
       'My Assigned Assets',
       'Returns & Incidents',
       'Notifications',
     ]);
+  });
+
+  // Requesters describe what they need; they never browse stock (CICC, 2026-12-01).
+  it('has no stock catalogue in the employee menu', () => {
+    const hrefs = roleNavigation[ProposedUserRole.EMPLOYEE].map((item) => item.href);
+    expect(hrefs).not.toContain('/employee/catalogue');
   });
 
   it('combines custodian operations while keeping three inventory pages', () => {

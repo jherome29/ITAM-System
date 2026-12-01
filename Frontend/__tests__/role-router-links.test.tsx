@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import ItAssetCustodianPage from '@/app/asset-custodian/[[...slug]]/page';
 import PropertyCustodianPage from '@/app/property-custodian/[[...slug]]/page';
 import { roleNavigation } from '@/lib/roles/role-navigation';
+import EmployeeCataloguePage from '@/app/employee/catalogue/page';
 
 // The pre-redesign shells (/admin, /supervisor, /it-personnel, /management) are gone, so
 // nothing may send anyone there. Their one capability with no equivalent was the IT
@@ -72,5 +73,20 @@ describe('navigation', () => {
   it('never links to a pre-redesign shell', () => {
     const hrefs = Object.values(roleNavigation).flatMap((items) => items.map((i) => i.href));
     expect(hrefs.filter((h) => /^\/(admin|supervisor|it-personnel|management)(\/|$)/.test(h))).toEqual([]);
+  });
+});
+
+// The Asset Catalogue is gone for requesters (2026-12-01): an old link or bookmark lands
+// on the new-requisition screen instead of a 404.
+describe('Employee catalogue', () => {
+  it('redirects the retired /employee/catalogue to the new requisition screen', () => {
+    let digest = '';
+    try {
+      // Next passes the old ?q= along; the page ignores it and always redirects.
+      EmployeeCataloguePage();
+    } catch (error) {
+      digest = String((error as { digest?: string }).digest ?? '');
+    }
+    expect(digest).toContain('/employee/requisitions/new');
   });
 });
