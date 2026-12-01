@@ -11,22 +11,6 @@ const CUSTODY_ACTION_FOR_STATUS: Record<string, string> = {
   returned: 'Return',
 };
 
-/** Label of the blue per-row button. */
-export function rowActionLabel(slug: string): string {
-  switch (slug) {
-    case 'approvals':
-      return 'Review';
-    case 'fulfillment':
-      return 'Fulfill';
-    case 'custody':
-      return 'Manage';
-    case 'disposal':
-      return 'Manage';
-    default:
-      return 'Open';
-  }
-}
-
 /** Actions offered in a record's drawer, given its current status. */
 export function detailActions(slug: string, status = '', condition = ''): string[] {
   switch (slug) {

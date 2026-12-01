@@ -19,8 +19,7 @@ import {
   type StockOption,
 } from '@/lib/requisitions/supply-stock';
 import { formatDate, requesterLabel, requisitionStatusLabel, requisitionTypeLabel } from '@/lib/requisitions/requisition-view';
-import { rowActionMode } from '@/lib/workflow/row-action';
-import { detailActions, rowActionLabel } from '@/lib/workflow/actions';
+import { detailActions } from '@/lib/workflow/actions';
 import { assetApiToRow, humanize, unitAssets, type AssetRow } from '@/lib/workflow/asset-rows';
 import { DEFAULT_REQUISITION_SORT, REQUISITION_SORT_OPTIONS, compareRequisitionRows } from '@/lib/workflow/requisition-sort';
 import { DetailDrawer } from '@/components/ui/DetailDrawer';
@@ -49,6 +48,7 @@ const ASSET_SORT_KEYS = ['item', 'status', 'heldBy', 'location'] as const;
 const SORT_LABEL: Record<string, string> = { issuedNewest: 'Issued date: Newest first', issuedOldest: 'Issued date: Oldest first', item: 'Item', status: 'Status', heldBy: 'Held by', location: 'Location' };
 
 type Row = AssetRow;
+type RecordSelection = { row: Row; mode: 'view' | 'manage' };
 
 function compareIssuedDates(a: Row, b: Row, sort: string) {
   const aDate = Date.parse(String(a.lastIssuedAt ?? ''));
@@ -184,10 +184,12 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
   const [statusFilter, setStatusFilter] = useState('All');
   const [sortKey, setSortKey] = useState<string>(isRequisitionPage ? DEFAULT_REQUISITION_SORT : 'item');
   const [page, setPage] = useState(1);
-  const [selected, setSelected] = useState<Row | null>(null);
+  const [selection, setSelection] = useState<RecordSelection | null>(null);
+  const selected = selection?.row ?? null;
+  const managing = selection?.mode === 'manage';
 
   // Notification deep-link: once the queue has loaded, fetch the requested
-  // record and open its drawer. Fetching by id (rather than only looking in the
+  // record and open its workflow. Fetching by id (rather than only looking in the
   // loaded queue) means the click still lands when the request is no longer in
   // this queue - already decided, or the user's own - and the drawer's actions
   // are status-gated, so nothing stale is offered.
@@ -199,12 +201,11 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
       .getOne(openId)
       .then((res) => {
         setRequisitionById((current) => ({ ...current, [res.data.id]: res.data }));
-        setSelected(requisitionApiToRow(res.data));
+        setSelection({ row: requisitionApiToRow(res.data), mode: 'manage' });
       })
       .catch(() => setLiveFetchError('That request could not be found, or you no longer have access to it.'));
   }, [openId, isRequisitionPage, loading]);
   const [confirmAction, setConfirmAction] = useState<string | null>(null);
-  const [manageAsset, setManageAsset] = useState(false);
   const [toast, setToast] = useState('');
   const [remarks, setRemarks] = useState('');
   const [issueEmployeeId, setIssueEmployeeId] = useState('');
@@ -265,7 +266,7 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
         await requisitionsApi.reject(id, trimmedRemarks);
       }
       setConfirmAction(null);
-      setSelected(null);
+      setSelection(null);
       setRemarks('');
       setErrors({});
       notify(action === 'Approve' ? 'Requisition approved.' : 'Requisition rejected.');
@@ -354,7 +355,7 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
         await requisitionsApi.hold(id, trimmedRemarks);
       }
       setConfirmAction(null);
-      setSelected(null);
+      setSelection(null);
       setRemarks('');
       setErrors({});
       notify(
@@ -401,7 +402,7 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
         expectedReturnDate: action === 'Issue' ? (issueExpectedReturnDate || undefined) : undefined,
       });
       setConfirmAction(null);
-      setSelected(null);
+      setSelection(null);
       setIssueEmployeeId('');
       setIssueExpectedReturnDate('');
       setTransferToLocation('');
@@ -463,7 +464,7 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
         <div aria-label="Custody and issuance categories" className="flex flex-wrap gap-5 border-b border-slate-200">
           {([['ICT', 'ICT'], ['Fixed', 'Fixed Assets'], ['Supplies', 'Issued Supplies']] as const).map(([value, label]) => (
             <button key={value} type="button" aria-pressed={custodyTab === value}
-              onClick={() => { setCustodyTab(value); setPage(1); setStatusFilter('All'); setSelected(null); }}
+              onClick={() => { setCustodyTab(value); setPage(1); setStatusFilter('All'); setSelection(null); }}
               className={'border-b-2 px-1 py-2.5 text-sm font-semibold ' + (custodyTab === value ? 'border-blue-700 text-blue-700' : 'border-transparent text-slate-600 hover:text-blue-700')}>
               {label}
             </button>
@@ -543,10 +544,8 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
                   <td className={tdClass}><StatusBadge status={String(row.status ?? 'Open')} label={liveReq ? requisitionStatusLabel(liveReq.status) : undefined} /></td>
                   <td className={tdClass}>
                     <div className="flex justify-end gap-2">
-                      <button type="button" onClick={() => { setManageAsset(false); setSelected(row); }} className={buttonClass({ variant: 'secondary', size: 'sm' })}>View</button>
-                      <button type="button" onClick={() => { setManageAsset(isAssetPage); setSelected(row); if (!isCustodianFulfillment && rowActionMode(normalizedSlug) === 'confirm') setConfirmAction(rowActionLabel(normalizedSlug)); }} className={buttonClass({ size: 'sm' })}>
-                        {isCustodianFulfillment ? 'Manage' : rowActionLabel(normalizedSlug)}
-                      </button>
+                      <button type="button" onClick={() => setSelection({ row, mode: 'view' })} className={buttonClass({ variant: 'secondary', size: 'sm' })}>View</button>
+                      <button type="button" onClick={() => setSelection({ row, mode: 'manage' })} className={buttonClass({ size: 'sm' })}>Manage</button>
                     </div>
                   </td>
                 </tr>
@@ -562,10 +561,10 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
       </section>
       </>}
 
-      <RecordDialog open={Boolean(selected) && !handover} title={String(selectedRequisitionDetail?.requestNumber ?? selected?.item ?? 'Record')} onClose={() => setSelected(null)} inactive={Boolean(confirmAction)}>
+      <RecordDialog open={Boolean(selected) && !handover} title={String(selectedRequisitionDetail?.requestNumber ?? selected?.item ?? 'Record')} onClose={() => setSelection(null)} inactive={Boolean(confirmAction)}>
         {selected && (
           <div className="space-y-4">
-            {selectedRequisitionDetail && <RequisitionDetailView request={selectedRequisitionDetail} fulfillment={isCustodianFulfillment} />}
+            {selectedRequisitionDetail && <RequisitionDetailView request={selectedRequisitionDetail} fulfillment={isCustodianFulfillment} detailsOnly={!managing} />}
             {isAssetPage && (
               <>
                 <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -584,20 +583,22 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
                     </div>
                   ))}
                 </dl>
-                <Link href={`${assetRecordBase}/${String(selected.id)}`} className="inline-block text-sm font-bold text-blue-700 hover:underline">
-                  Open the full asset record — history, barcode and lifecycle
-                </Link>
+                {managing && (
+                  <Link href={`${assetRecordBase}/${String(selected.id)}`} className="inline-block text-sm font-bold text-blue-700 hover:underline">
+                    Open the full asset record — history, barcode and lifecycle
+                  </Link>
+                )}
               </>
             )}
-            {isCustodyPage && manageAsset && (selected.lastIssuedRequisitionId
+            {isCustodyPage && managing && (selected.lastIssuedRequisitionId
               ? <RecordPrints key={String(selected.lastIssuedRequisitionId)} kind="requisition" recordId={String(selected.lastIssuedRequisitionId)} stacked />
               : <RecordPrints key={String(selected.id)} kind="custody" recordId={String(selected.id)} stacked />)}
-            {selectedIsSelfApproval && (
+            {managing && selectedIsSelfApproval && (
               <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-amber-800">
                 This is your own request, so you can&apos;t approve or reject it. It is routed to another approver.
               </p>
             )}
-            {!selectedIsSelfApproval && (
+            {managing && !selectedIsSelfApproval && (
               <div className="flex flex-wrap gap-2">
                 {detailActions(normalizedSlug, String(selected.status ?? ''), String(selected.condition ?? '')).map((action) => (
                   <button key={action} type="button" onClick={() => setConfirmAction(action)} className={buttonClass()}>
@@ -615,7 +616,7 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
           onClose={() => setConfirmAction(null)}
           onFulfilled={() => {
             setConfirmAction(null);
-            setSelected(null);
+            setSelection(null);
             notify('Handover recorded. See Custody & Issuance for the updated records.');
             askToPrint('requisition', handover.id, handover.requestNumber);
             void fetchLiveRows().catch(() => notify('Handover recorded. Refresh to see the latest queue.'));

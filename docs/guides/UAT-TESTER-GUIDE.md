@@ -122,6 +122,8 @@ CICC asked for a printed proof after every step. You can print a copy of any **r
 | Reports & Forms | Make the official forms (PAR, ICS, PTR and others) and see the archive |
 | Management Reports | Master list, issuance, returns and repair reports (PDF or Excel) |
 
+Where a queue offers **View** and **Manage**, View shows the record details. Open Manage for the history, documents, and any actions your role can take.
+
 **Where your work goes next:** the employee is notified. Forms appear in the archive for Management.
 
 **Not in the menu above, but reachable directly:** `/asset-custodian/returns-incidents` is your inbox for employees' return, repair, damage, loss and theft reports — **approve**, then **mark received**. Type that address after the site's address if the menu doesn't show it for you.
