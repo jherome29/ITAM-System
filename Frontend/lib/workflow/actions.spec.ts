@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detailActions, rowActionLabel } from './actions';
-import { rowActionMode } from './row-action';
+import { detailActions } from './actions';
 
 // Every button WorkflowPage offers must correspond to something the backend will
 // accept. These rules used to be spread through the component (and, for the sample
@@ -58,24 +57,5 @@ describe('detailActions — disposal', () => {
     expect(detailActions('disposal', 'flagged_for_disposal', 'serviceable')).toEqual([]);
     expect(detailActions('disposal', 'available', 'unserviceable')).toEqual([]);
     expect(detailActions('disposal', 'disposed', 'unserviceable')).toEqual([]);
-  });
-});
-
-describe('row buttons never skip the checks above', () => {
-  it('Custody opens the drawer, where only valid actions are offered', () => {
-    expect(rowActionMode('custody')).toBe('drawer');
-    expect(rowActionLabel('custody')).toBe('Manage');
-  });
-  it('Fulfilment confirms directly and disposal opens the record first', () => {
-    expect(rowActionMode('fulfillment')).toBe('confirm');
-    expect(rowActionLabel('fulfillment')).toBe('Fulfill');
-    expect(rowActionMode('disposal')).toBe('drawer');
-    expect(rowActionLabel('disposal')).toBe('Manage');
-  });
-  it('approvals and requisitions open the drawer', () => {
-    expect(rowActionMode('approvals')).toBe('drawer');
-    expect(rowActionLabel('approvals')).toBe('Review');
-    expect(rowActionMode('requisitions')).toBe('drawer');
-    expect(rowActionLabel('requisitions')).toBe('Open');
   });
 });

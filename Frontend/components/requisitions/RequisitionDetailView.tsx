@@ -101,7 +101,11 @@ function DocumentsSection({ request }: Readonly<{ request: Requisition }>) {
  * Requisitions). Identifies people by name/employee ID — never by UUID — and
  * builds the timeline from the stored decision timestamps.
  */
-export function RequisitionDetailView({ request, fulfillment = false }: Readonly<{ request: Requisition; fulfillment?: boolean }>) {
+export function RequisitionDetailView({ request, fulfillment = false, detailsOnly = false }: Readonly<{
+  request: Requisition;
+  fulfillment?: boolean;
+  detailsOnly?: boolean;
+}>) {
   const items = request.items ?? [];
   const totalQty = items.reduce((sum, item) => sum + item.quantity, 0);
   const facts: Array<[string, string]> = [
@@ -152,24 +156,26 @@ export function RequisitionDetailView({ request, fulfillment = false }: Readonly
       </div>
     </div>
 
-    <DocumentsSection key={`documents-${request.id}`} request={request} />
+    {!detailsOnly && <DocumentsSection key={`documents-${request.id}`} request={request} />}
 
     <div><p className="text-xs font-bold text-slate-500">Justification</p><p className="mt-2 whitespace-pre-line text-sm text-slate-700">{request.justification}</p></div>
 
-    <div>
-      <p className="text-xs font-bold text-slate-500">Progress</p>
-      <ol className="mt-2 divide-y divide-slate-100 rounded-lg border border-slate-200">
-        {requisitionTimeline(request).map((step, index) => <li key={step.label} className="flex items-start gap-3 px-3 py-2.5">
-          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-blue-50 text-xs font-bold text-blue-700">{index + 1}</span>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm text-slate-800">{step.label}</p>
-            {step.note && <p className="mt-0.5 text-xs text-slate-500">“{step.note}”</p>}
-          </div>
-          {step.at && <span className="shrink-0 text-xs text-slate-500">{formatDateTime(step.at)}</span>}
-        </li>)}
-      </ol>
-    </div>
+    {!detailsOnly && <>
+      <div>
+        <p className="text-xs font-bold text-slate-500">Progress</p>
+        <ol className="mt-2 divide-y divide-slate-100 rounded-lg border border-slate-200">
+          {requisitionTimeline(request).map((step, index) => <li key={step.label} className="flex items-start gap-3 px-3 py-2.5">
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-blue-50 text-xs font-bold text-blue-700">{index + 1}</span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm text-slate-800">{step.label}</p>
+              {step.note && <p className="mt-0.5 text-xs text-slate-500">“{step.note}”</p>}
+            </div>
+            {step.at && <span className="shrink-0 text-xs text-slate-500">{formatDateTime(step.at)}</span>}
+          </li>)}
+        </ol>
+      </div>
 
-    <RecordPrints key={`prints-${request.id}`} kind="requisition" recordId={request.id} stacked={fulfillment} />
+      <RecordPrints key={`prints-${request.id}`} kind="requisition" recordId={request.id} stacked={fulfillment} />
+    </>}
   </div>;
 }
