@@ -147,12 +147,13 @@ already fully re-verified and green on every required check — nothing is block
 - [ ] Production `.env` via secrets, not files (JWT secrets ≥ 32 chars, DB URL, `ALLOWED_ORIGIN`,
       `TRUST_PROXY`; the process runs on Asia/Manila time unless `TZ` is set).
 - [ ] Backup / restore procedure + a tested restore.
-- [ ] Run the full schema set `Database/schemas/001…022` against the prod DB, in order (020 is a
+- [ ] Run the full schema set `Database/schemas/001…024` against the prod DB, in order (020 is a
       numbering gap, there is no such file — `Database/README.md`). **Run `003`, `006`, `007`,
-      `008`, `010`, `013` and `019` with plain `psql -f` (no `--single-transaction`):**
+      `008`, `010`, `013`, `019` and `024` with plain `psql -f` (no `--single-transaction`):**
       they use `ALTER TYPE … ADD VALUE`, which cannot run inside a transaction. All are safe to re-run.
 - [x] Verified that shared dev Supabase accepts a null asset class on requisition items after applying `021`.
 - [x] Applied schema `022` to store the approved catalogue brand for handover validation.
+- [ ] Apply schema `024` to existing databases before releasing disposal notifications.
 - [ ] The pilot must **not** use the shared Supabase dev database: 15-connection cap, and it holds
       demo rows (`DEMO-`). (The `[VERIFY-2026-10-14]` rows were removed on 2026-10-18.)
 

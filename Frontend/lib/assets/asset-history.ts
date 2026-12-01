@@ -1,5 +1,5 @@
 import type { AuditLog } from '@/lib/api/audit';
-import { auditEventLabel } from '@/lib/audit-label';
+import { auditEventLabel, disposalAuditEvent } from '@/lib/audit-label';
 import { backendRoleLabel } from '@/lib/roles/role-label';
 
 // What the asset page's "Transaction History" shows for one audit entry: the
@@ -52,14 +52,15 @@ export function describeHistory(entry: AuditLog): HistoryEntry {
   const from = text(meta.fromStatus);
   const to = text(meta.toStatus);
 
-  let event = EVENT_LABELS[entry.action];
+  const disposal = disposalAuditEvent(entry);
+  let event = disposal?.label ?? EVENT_LABELS[entry.action];
   if (!event && entry.action === 'asset_updated') {
     if (to) event = STATUS_EVENT[to] ?? `Moved to ${sentence(to).toLowerCase()}`;
     else event = 'Details edited';
   }
   event ??= sentence(auditEventLabel(entry));
 
-  const details: string[] = [];
+  const details = disposal?.fields.map(([label, value]) => `${label}: ${value}`) ?? [];
   if (from && to) details.push(`${sentence(from)} → ${sentence(to)}`);
   const fromLocation = text(meta.fromLocation);
   const toLocation = text(meta.toLocation);
@@ -74,9 +75,10 @@ export function describeHistory(entry: AuditLog): HistoryEntry {
   const outcome = text(meta.outcome);
   if (outcome) details.push(`Outcome: ${sentence(outcome)}`);
   const notes = text(meta.notes);
-  if (notes) details.push(notes);
+  if (notes && !disposal?.fields.length) details.push(notes);
 
-  return { id: entry.id, when: entry.timestamp, event, by: roleLabel(entry.userRole), details };
+  const recorder = disposal || entry.action === 'asset_flagged_disposal' ? entry.userName : null;
+  return { id: entry.id, when: entry.timestamp, event, by: recorder || roleLabel(entry.userRole), details };
 }
 
 /** The asset's history, newest first. Anything that is not a list is no history. */

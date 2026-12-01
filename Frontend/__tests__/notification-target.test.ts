@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { notificationTarget, workspaceBasePath } from '@/lib/notifications/notification-target';
 
+it('opens a disposal case for Management and the Custodian', () => {
+  const notice = { alertType: 'disposal_update', relatedRecordType: 'asset_disposal', relatedRecordId: 'asset-1' };
+  expect(notificationTarget('/management-audit', notice, { openDetails: false })).toBe('/management-audit/disposal-review?open=asset-1');
+  expect(notificationTarget('/asset-custodian', notice)).toBe('/asset-custodian/disposal?open=asset-1');
+  expect(notificationTarget('/property-custodian', notice)).toBe('/asset-custodian/disposal?open=asset-1');
+  expect(notificationTarget('/employee', notice)).toBeNull();
+});
+
 const REQ = '11111111-2222-4333-8444-555555555555';
 const req = (alertType: string) => ({ alertType, relatedRecordId: REQ, relatedRecordType: 'requisition' });
 
