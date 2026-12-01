@@ -7,10 +7,13 @@ import { Notice } from '@/components/ui/Notice';
 import { assetsApi, type Asset } from '@/lib/api/assets';
 import { requisitionsApi, type Requisition, type RequisitionItem } from '@/lib/api/requisitions';
 import { matchesRequisitionCatalogueItem, normalizeInventoryText } from '../../../packages/shared/src/catalogue-match';
+import { isCataloguePicked, unitChoices } from '@/lib/requisitions/unit-choices';
 
 const isSupply = (item: RequisitionItem) => item.assetType === 'Supplies' || item.assetClass === 'IES';
 const stockType = (item: RequisitionItem) => isSupply(item) ? 'Supplies' : item.assetType;
 const control = 'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 disabled:bg-slate-50';
+// Past this many other units, a described line asks for a search before listing them.
+const OTHER_UNITS_LIST_LIMIT = 20;
 
 type Slot = { item: RequisitionItem; key: string; index: number };
 type Inventory = Record<string, Asset[]>;
@@ -19,9 +22,11 @@ function matchingInventory(item: RequisitionItem, inventory: Inventory) {
   return (inventory[stockType(item)] ?? []).filter((asset) => matchesRequisitionCatalogueItem(item, asset));
 }
 
+// Only a line picked from the old catalogue names one exact item, so only it is
+// filled in automatically. A described line always lets the custodian choose.
 function automaticSelections(slots: Slot[], inventory: Inventory) {
   const groups = new Map<string, Slot[]>();
-  for (const slot of slots) {
+  for (const slot of slots.filter((s) => isCataloguePicked(s.item))) {
     const key = JSON.stringify([
       stockType(slot.item), normalizeInventoryText(slot.item.itemDescription),
       slot.item.assetClass ?? null, slot.item.catalogueBrand ?? null,
@@ -110,9 +115,7 @@ export function FulfillmentHandover({ id, requestNumber, onClose, onFulfilled }:
       if (!eligible.some((candidate) => candidate.id === asset.id) ||
         asset.status !== 'available' || asset.condition !== 'serviceable' || asset.custodianId ||
         asset.assetType !== slot.item.assetType ||
-        ((slot.item.catalogueBrand != null || slot.item.inInventory ||
-          matchingInventory(slot.item, inventory).length > 0) &&
-          !matchesRequisitionCatalogueItem(slot.item, asset))) {
+        (isCataloguePicked(slot.item) && !matchesRequisitionCatalogueItem(slot.item, asset))) {
         setError('This tag does not identify an available matching unit for this request.');
         return;
       }
@@ -154,18 +157,24 @@ export function FulfillmentHandover({ id, requestNumber, onClose, onFulfilled }:
           {slots.map(({ item, key, index }) => {
             const supply = isSupply(item);
             const label = item.itemDescription + (supply ? ` · Qty ${item.quantity}` : item.quantity > 1 ? ` · Unit ${index + 1} of ${item.quantity}` : '');
-            const exactMatches = matchingInventory(item, inventory);
             const query = normalizeInventoryText(searches[key] ?? '');
-            const manualSearch = !exactMatches.length && item.catalogueBrand == null && !item.inInventory;
-            const eligible = (manualSearch ? inventory[stockType(item)] ?? [] : exactMatches).filter((asset) => {
+            const free = (asset: Asset) => {
               const otherPicks = slots.filter((slot) => slot.key !== key && picks[slot.key] === asset.id);
               return supply
                 ? asset.quantity >= item.quantity + otherPicks.reduce((total, slot) => total + slot.item.quantity, 0)
                 : !otherPicks.length;
-            });
-            const options = manualSearch ? eligible.filter((asset) => asset.id === picks[key] ||
+            };
+            const choices = unitChoices(item, inventory[stockType(item)] ?? []);
+            const suggested = choices.suggested.filter(free);
+            const others = choices.others.filter(free);
+            const eligible = [...suggested, ...others];
+            // A long list of other units waits for a search; a short one is listed whole.
+            const manualSearch = others.length > OTHER_UNITS_LIST_LIMIT;
+            const shownOthers = manualSearch ? others.filter((asset) => asset.id === picks[key] ||
               (query.length >= 2 && [asset.itemDescription, asset.propertyNumber, asset.serialNumber, asset.itemCode]
-                .some((value) => value && normalizeInventoryText(value).includes(query)))) : eligible;
+                .some((value) => value && normalizeInventoryText(value).includes(query)))) : others;
+            const options = [...suggested, ...shownOthers];
+            const grouped = !isCataloguePicked(item) && suggested.length > 0 && shownOthers.length > 0;
 
             if (automatic[key]) {
               return (
@@ -182,7 +191,7 @@ export function FulfillmentHandover({ id, requestNumber, onClose, onFulfilled }:
               <div key={key} className="space-y-2">
                 {manualSearch && (
                   <label className="block space-y-1.5 text-sm text-slate-700">
-                    <span>No exact inventory match for {label}. Search by model, property number, or serial number.</span>
+                    <span>{suggested.length ? `Other available units for ${label}` : `No unit matches the description for ${label}`}: search by model, property number, or serial number.</span>
                     <input type="search" value={searches[key] ?? ''} disabled={busy || checkingTag} className={control}
                       onChange={(event) => {
                         const value = event.target.value;
@@ -201,7 +210,14 @@ export function FulfillmentHandover({ id, requestNumber, onClose, onFulfilled }:
                     <option value="">{options.length ? supply ? 'Choose a stock record' : 'Choose a property or serial number'
                       : manualSearch && query.length < 2 ? 'Search inventory to see options'
                       : supply ? 'No matching stock record has enough units' : 'No available matching units'}</option>
-                    {options.map((asset) => <option key={asset.id} value={asset.id}>{inventoryLabel(asset, supply)}</option>)}
+                    {grouped ? <>
+                      <optgroup label="Matches the description">
+                        {suggested.map((asset) => <option key={asset.id} value={asset.id}>{inventoryLabel(asset, supply)}</option>)}
+                      </optgroup>
+                      <optgroup label="Other available units">
+                        {shownOthers.map((asset) => <option key={asset.id} value={asset.id}>{inventoryLabel(asset, supply)}</option>)}
+                      </optgroup>
+                    </> : options.map((asset) => <option key={asset.id} value={asset.id}>{inventoryLabel(asset, supply)}</option>)}
                   </select>
                 </label>
                 {!supply && eligible.length > 0 && (
