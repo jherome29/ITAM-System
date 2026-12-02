@@ -143,7 +143,11 @@ export class AuditService {
       ),
     ];
     const userIds = [
-      ...new Set([...entries.map((e) => e.userId), ...idsOf('users')]),
+      ...new Set([
+        ...entries.map((e) => e.userId),
+        ...idsOf('users'),
+        ...idsOf('user'),
+      ]),
     ];
     const requestIds = idsOf('asset_request');
     const requisitionIds = idsOf('requisition');
@@ -203,6 +207,9 @@ export class AuditService {
             ? `${a.itemDescription}${a.propertyNumber ? ` (${a.propertyNumber})` : ''}`
             : null;
         }
+        // Sign-in events are logged against 'users' and account changes
+        // (created, role assigned, reset...) against 'user': both name a person.
+        case 'user':
         case 'users': {
           const u = person.get(e.affectedRecordId);
           return u ? `${fullName(u)} (${u.employeeId})` : null;
