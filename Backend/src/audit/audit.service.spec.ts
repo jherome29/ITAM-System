@@ -218,6 +218,8 @@ describe('AuditService', () => {
       ['requisition', 'q-1', 'REQ-2026-0003'],
       ['asset', 'a-1', 'Dell Latitude 5440 Laptop (DEMO-ICT-0003)'],
       ['users', 'u-1', 'Ana Reyes (CICC-IT-001)'],
+      // Account changes (user_created, role_assigned) are logged as 'user'.
+      ['user', 'u-1', 'Ana Reyes (CICC-IT-001)'],
       ['form', 'f-1', 'PAR-2026-0007'],
       ['form', 'f-2', 'RPCI'],
     ])('labels a %s record', async (type, id, label) => {
