@@ -32,6 +32,18 @@ const ALLOW = {
   // patterns from our own config at lint time — never from user input, never
   // in the shipped app. Drop this when a patched braces is published.
   'GHSA-vfj7-8cjw-p6xm': 'braces stack-exhaustion DoS (lint-time globbing only, no fix released)',
+  // unzipper <= 0.12.4 Zip Slip path-validation bypass. unzipper is a transitive
+  // dependency of exceljs@4.4.0, pinned by exceljs's own package.json to ^0.10.11.
+  // The only fix is unzipper >= 0.12.5, which requires a full lockfile relock
+  // (npm will not apply a version override to an already-resolved transitive dep
+  // without one) — verified this drags in unrelated version drift across the
+  // monorepo (unacceptable blast radius for one CVE). The vulnerable code is
+  // unzipper's own unzip, used only by exceljs's streaming XLSX reader
+  // (lib/stream/xlsx/workbook-reader.js); this app never calls it — reports are
+  // written with workbook.xlsx.writeBuffer() and the CICC import script reads
+  // with the non-streaming workbook.xlsx.readFile(). Re-check when exceljs bumps
+  // its own unzipper dependency past 0.12.4.
+  'GHSA-2756-j7rr-9464': 'unzipper Zip Slip path-validation bypass (unreachable: non-streaming xlsx reader only)',
 };
 
 const dir = resolve(process.argv[2] ?? '.');

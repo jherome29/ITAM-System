@@ -1,7 +1,7 @@
 # AIMRS — Asset Inventory Management and Requisition System
 ## CLAUDE.md — Project Intelligence File
 
-> **Last reviewed against the code: 2026-11-28.** §18 lists every other markdown file and what must be updated when something changes.
+> **Last reviewed against the code: 2026-12-15.** §18 lists every other markdown file and what must be updated when something changes.
 
 > **For:** Cybercrime Investigation and Coordinating Center (CICC)
 > **Academic Institution:** University of Santo Tomas, College of Information and Computing Sciences, Department of Information Systems
@@ -443,6 +443,8 @@ All reports are generated from live database records at time of export. Access g
 
 `POST /api/v1/reports/generate` validates `reportType` against the shared `ReportType` enum (unknown → 400). **Audit Trail Report** (`AUDIT_TRAIL`) lists who/role/action/record/IP newest first for an optional `dateFrom`/`dateTo`, capped at 10,000 rows (the cap is stated in the title); only the System Administrator and Management may generate it (403 otherwise). Surfaced as **Report (PDF / Excel)** on the Audit Log page. Physical Count Summary excludes disposed assets, matching the Physical Inventory sheet. *Asset Utilization Summary is not built.*
 
+**Date-range filtering (2026-12-15):** the same optional `dateFrom`/`dateTo` (YYYY-MM-DD, end inclusive) now filters six more reports, each on the date column that matches what it reports: Asset Master List on `acquisitionDate`, Requisition History Log on `submittedAt`, Asset Return Record on its receipt timestamp, Repair History on `openedAt`, and Asset Issuance Record / Disposal Documentation Report on `updatedAt` (the closest available event date — there is no dedicated "issued at" or "disposed at" column, so an unrelated edit to the asset in that window can make it appear in the range). Physical Count Summary stays unfiltered — it is a snapshot of what is on the books right now, not a history log, so a period does not apply to it. `ReportsContent.tsx` shows the `DateRange` picker only for the reports that take one, labelled with the date it filters by.
+
 ### 7.2 Official COA/CICC Transaction Forms (Auto-generated)
 
 | File Reference | Official Form Name | Trigger Event |
@@ -472,7 +474,7 @@ All reports are generated from live database records at time of export. Access g
 - Tables paginate (`drawTable` / `ensureSpace` / "Page n of N"); text drawn below `CONTENT_BOTTOM` makes pdfkit start a new page per call, so anything after a table goes through `ensureSpace`.
 - RSMI lists supply (IES) lines only, priced from the stock they were issued from (`fulfilledAssetId`); a line with no stock link prints a dash and is left out of the total. RPCI carries the stock on record and leaves the physical count blank. Conditions print as words (`conditionLabel`).
 - Receipts accept `returneeEmployeeId`; a unit collected by a replacement requisition takes its holder from that requisition. A PTR without `targetOffice` is a 400.
-- `GET /api/v1/reports/forms` returns `assetLabel`, `requisitionNumber`, `generatedByName`, `documentNumber` and filters by `formType` / `search` (document number) with paging. The page is **Reports & Forms** (`components/shared/FormsWorkspaceContent.tsx`): a catalogue of the 18 forms (`lib/forms/form-catalog.ts`) with a drawer per form (record pickers, not UUIDs) and the archive; Management gets the archive only.
+- `GET /api/v1/reports/forms` returns `assetLabel`, `requisitionNumber`, `generatedByName`, `documentNumber` and filters by `formType` / `search` (document number) with paging, plus `generatedFrom`/`generatedTo` (YYYY-MM-DD, end inclusive; 2026-12-15) on the real `generatedAt` timestamp every stored form already carries — uniform across all 18 form types, narrowed further by whichever form-type/search filter is already set. The page is **Reports & Forms** (`components/shared/FormsWorkspaceContent.tsx`): a catalogue of the 18 forms (`lib/forms/form-catalog.ts`) with a drawer per form (record pickers, not UUIDs) and the archive (`components/forms/FormsArchive.tsx`, with its own `DateRange` filter); Management gets the archive only.
 
 **Layout and content rules (`Backend/src/reports/forms/base-form.generator.ts`, found by rendering and reading all 18 forms on 2026-10-16):**
 - `drawFormTitle` stacks the reference box: label on top, value (document number / appendix / form code) under it, shrinking a long code to fit. Never draw both at the same y.

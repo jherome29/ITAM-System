@@ -1,5 +1,6 @@
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
+import { BadRequestException } from '@nestjs/common';
 import { GenerateReportDto, ReportsController } from './reports.controller';
 import type { ReportsService } from './reports.service';
 import type { Response } from 'express';
@@ -89,6 +90,69 @@ describe('ReportsController — generate', () => {
     const headers = res.set.mock.calls[0][0] as Record<string, string>;
     expect(headers['Content-Type']).toBe('application/pdf');
     expect(headers['Content-Disposition']).toMatch(/\.pdf"$/);
+  });
+});
+
+describe('ReportsController — findAllForms', () => {
+  const makeService = () =>
+    ({
+      findAllForms: jest
+        .fn()
+        .mockResolvedValue({ data: [], total: 0, page: 1, limit: 50 }),
+    }) as unknown as ReportsService & { findAllForms: jest.Mock };
+
+  it('passes a valid generated date range through to the service', async () => {
+    const service = makeService();
+    const controller = new ReportsController(service);
+
+    await controller.findAllForms(
+      makeReq(),
+      1,
+      50,
+      undefined,
+      undefined,
+      '2026-09-01',
+      '2026-09-30',
+    );
+
+    expect(service.findAllForms).toHaveBeenCalledWith(1, 50, {
+      formType: undefined,
+      search: undefined,
+      viewerId: 'user-1',
+      generatedFrom: '2026-09-01',
+      generatedTo: '2026-09-30',
+    });
+  });
+
+  it.each(['2026/09/01', 'not-a-date', '09-01-2026'])(
+    'rejects a malformed generatedFrom "%s" instead of passing it to the service',
+    async (value) => {
+      const service = makeService();
+      const controller = new ReportsController(service);
+
+      await expect(
+        controller.findAllForms(makeReq(), 1, 50, undefined, undefined, value),
+      ).rejects.toThrow(BadRequestException);
+      expect(service.findAllForms).not.toHaveBeenCalled();
+    },
+  );
+
+  it('rejects a malformed generatedTo instead of passing it to the service', async () => {
+    const service = makeService();
+    const controller = new ReportsController(service);
+
+    await expect(
+      controller.findAllForms(
+        makeReq(),
+        1,
+        50,
+        undefined,
+        undefined,
+        undefined,
+        '2026/09/30',
+      ),
+    ).rejects.toThrow(BadRequestException);
+    expect(service.findAllForms).not.toHaveBeenCalled();
   });
 });
 

@@ -130,16 +130,28 @@ export class ReportsController {
     @Query('limit') limit = 50,
     @Query('formType') formType?: string,
     @Query('search') search?: string,
+    @Query('generatedFrom') generatedFrom?: string,
+    @Query('generatedTo') generatedTo?: string,
   ) {
     if (
       formType &&
       !Object.values(OfficialFormType).includes(formType as OfficialFormType)
     )
       throw new BadRequestException(`Unknown form type: ${formType}`);
+    for (const [name, value] of [
+      ['generatedFrom', generatedFrom],
+      ['generatedTo', generatedTo],
+    ] as const) {
+      if (value && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        throw new BadRequestException(`${name} must be YYYY-MM-DD`);
+      }
+    }
     const result = await this.svc.findAllForms(+page, +limit, {
       formType: formType as OfficialFormType | undefined,
       search,
       viewerId: req.user.id,
+      generatedFrom,
+      generatedTo,
     });
     return { message: 'Forms retrieved', data: result };
   }

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
 import { Panel, SearchToolbar, SecondaryButton, StatusChip, TableWrap, tdClass, tdNoWrapClass, thClass } from '@/components/admin/AdminUi';
+import { DateRange } from '@/components/ui/DateField';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { Toast } from '@/components/ui/Toast';
 import { apiErrorMessage } from '@/lib/api/error-message';
@@ -32,6 +33,8 @@ export function FormsArchive({ refreshKey }: Readonly<{ refreshKey: number }>) {
   const [search, setSearch] = useState('');
   const [debounced, setDebounced] = useState('');
   const [formType, setFormType] = useState('All');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [downloading, setDownloading] = useState<string | null>(null);
@@ -45,7 +48,12 @@ export function FormsArchive({ refreshKey }: Readonly<{ refreshKey: number }>) {
   useEffect(() => {
     let current = true;
     reportsApi
-      .forms(page, PAGE_SIZE, { formType: formType === 'All' ? undefined : formType, search: debounced || undefined })
+      .forms(page, PAGE_SIZE, {
+        formType: formType === 'All' ? undefined : formType,
+        search: debounced || undefined,
+        generatedFrom: from || undefined,
+        generatedTo: to || undefined,
+      })
       .then((res) => {
         if (!current) return;
         setForms(res.data.data);
@@ -61,7 +69,14 @@ export function FormsArchive({ refreshKey }: Readonly<{ refreshKey: number }>) {
     return () => {
       current = false;
     };
-  }, [page, formType, debounced, refreshKey]);
+  }, [page, formType, debounced, from, to, refreshKey]);
+
+  const handleDateChange = (edge: 'from' | 'to', day: string) => {
+    setLoading(true);
+    setPage(1);
+    if (edge === 'from') setFrom(day);
+    else setTo(day);
+  };
 
   const download = async (form: FormMeta) => {
     setDownloading(form.id);
@@ -80,7 +95,7 @@ export function FormsArchive({ refreshKey }: Readonly<{ refreshKey: number }>) {
     setPage(next);
   };
 
-  const filtered = formType !== 'All' || debounced !== '';
+  const filtered = formType !== 'All' || debounced !== '' || Boolean(from) || Boolean(to);
 
   return (
     <div className="space-y-4">
@@ -100,7 +115,12 @@ export function FormsArchive({ refreshKey }: Readonly<{ refreshKey: number }>) {
           setPage(1);
           setFormType(value);
         }}
-      />
+      >
+        <DateRange from={from} to={to} onFromChange={(day) => handleDateChange('from', day)} onToChange={(day) => handleDateChange('to', day)} />
+        {(from || to) && (
+          <SecondaryButton onClick={() => { setLoading(true); setPage(1); setFrom(''); setTo(''); }}>Clear dates</SecondaryButton>
+        )}
+      </SearchToolbar>
       {loadError && <Notice tone="red">{loadError}</Notice>}
       <Panel title="Generated forms" detail={loading ? 'Loading…' : `${total.toLocaleString('en-PH')} ${filtered ? 'matching ' : ''}${total === 1 ? 'form' : 'forms'} on file`}>
         {loading ? (

@@ -42,7 +42,7 @@ export interface KpiData {
 export interface GenerateReportDto {
   reportType: string;
   format: 'pdf' | 'excel';
-  /** Period (YYYY-MM-DD, inclusive) for the reports that take one: AUDIT_TRAIL. */
+  /** Period (YYYY-MM-DD, inclusive) for the reports that take one — see REPORT_TYPES in ReportsContent.tsx. */
   dateFrom?: string;
   dateTo?: string;
 }
@@ -68,10 +68,21 @@ export const reportsApi = {
   list: () =>
     client.get<ApiResponse<PaginatedResponse<ReportMeta>>>('/v1/reports').then((r) => r.data),
 
-  forms: (page = 1, limit = 20, filter: { formType?: string; search?: string } = {}) =>
+  forms: (
+    page = 1,
+    limit = 20,
+    filter: { formType?: string; search?: string; generatedFrom?: string; generatedTo?: string } = {},
+  ) =>
     client
       .get<ApiResponse<PaginatedResponse<FormMeta>>>('/v1/reports/forms', {
-        params: { page, limit, ...(filter.formType ? { formType: filter.formType } : {}), ...(filter.search ? { search: filter.search } : {}) },
+        params: {
+          page,
+          limit,
+          ...(filter.formType ? { formType: filter.formType } : {}),
+          ...(filter.search ? { search: filter.search } : {}),
+          ...(filter.generatedFrom ? { generatedFrom: filter.generatedFrom } : {}),
+          ...(filter.generatedTo ? { generatedTo: filter.generatedTo } : {}),
+        },
       })
       .then((r) => r.data),
 

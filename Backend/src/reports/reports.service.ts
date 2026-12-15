@@ -9,6 +9,8 @@ import {
   Between,
   ILike,
   In,
+  LessThanOrEqual,
+  MoreThanOrEqual,
   Not,
   Repository,
   type FindOptionsWhere,
@@ -39,6 +41,7 @@ import {
   type RecordKind,
 } from './record-print';
 import { loadAssetReturnHistory } from './asset-return-history';
+import { parseDateBound } from '../common/utils/date-range.util';
 import {
   OfficialFormType,
   AuditAction,
@@ -101,6 +104,31 @@ export interface ReportRange {
   to?: string;
 }
 
+/** A Between/MoreThanOrEqual/LessThanOrEqual filter for a report's date column, or undefined when the range is empty. */
+function dateRangeFilter(range: ReportRange) {
+  const from = parseDateBound(range.from, 'start');
+  const to = parseDateBound(range.to, 'end');
+  if (from && to) return Between(from, to);
+  if (from) return MoreThanOrEqual(from);
+  if (to) return LessThanOrEqual(to);
+  return undefined;
+}
+
+/** True when a date falls inside the range, or the range is empty (no filter). For data pulled from raw SQL, where it cannot be pushed into a WHERE clause. */
+function inDateRange(
+  date: Date | string | null | undefined,
+  range: ReportRange,
+): boolean {
+  const from = parseDateBound(range.from, 'start');
+  const to = parseDateBound(range.to, 'end');
+  if (!from && !to) return true;
+  if (!date) return false;
+  const t = new Date(date).getTime();
+  if (from && t < from.getTime()) return false;
+  if (to && t > to.getTime()) return false;
+  return true;
+}
+
 /** An audit export is held in memory and drawn row by row, so it is bounded. */
 const AUDIT_REPORT_ROW_LIMIT = 10_000;
 
@@ -141,6 +169,8 @@ export class ReportsService {
       formType?: OfficialFormType;
       search?: string;
       viewerId?: string;
+      generatedFrom?: string;
+      generatedTo?: string;
     } = {},
   ) {
     // The archive includes a viewer's own paper copies alongside the shared official forms.
@@ -149,8 +179,13 @@ export class ReportsService {
       return { data: [], total: 0, page, limit };
     }
     const search = filter.search?.trim();
+    const generatedAt = dateRangeFilter({
+      from: filter.generatedFrom,
+      to: filter.generatedTo,
+    });
     const where: FindOptionsWhere<GeneratedFormEntity> = {
       formType: filter.formType ?? Not(OfficialFormType.RECORD_PRINT),
+      ...(generatedAt ? { generatedAt } : {}),
       ...(search
         ? {
             documentNumber: ILike(
@@ -536,7 +571,9 @@ export class ReportsService {
   }> {
     switch (reportType) {
       case 'ASSET_MASTER_LIST': {
+        const acquisitionDate = dateRangeFilter(range);
         const assets = await this.assetRepo.find({
+          where: acquisitionDate ? { acquisitionDate } : undefined,
           order: { createdAt: 'DESC' },
         });
         return {
@@ -573,7 +610,9 @@ export class ReportsService {
       }
 
       case 'REQUISITION_HISTORY': {
+        const submittedAt = dateRangeFilter(range);
         const reqs = await this.reqRepo.find({
+          where: submittedAt ? { submittedAt } : undefined,
           relations: { items: true },
           order: { createdAt: 'DESC' },
         });
@@ -603,8 +642,12 @@ export class ReportsService {
       }
 
       case 'ASSET_ISSUANCE': {
+        const updatedAt = dateRangeFilter(range);
         const issued = await this.assetRepo.find({
-          where: { status: AssetStatus.ISSUED },
+          where: {
+            status: AssetStatus.ISSUED,
+            ...(updatedAt ? { updatedAt } : {}),
+          },
           order: { updatedAt: 'DESC' },
         });
         return {
@@ -629,7 +672,10 @@ export class ReportsService {
       }
 
       case 'ASSET_RETURN': {
-        const returns = await loadAssetReturnHistory(this.assetRepo.manager);
+        const allReturns = await loadAssetReturnHistory(this.assetRepo.manager);
+        const returns = allReturns.filter((entry) =>
+          inDateRange(entry.received_at, range),
+        );
         const missing = 'Not recorded';
         return {
           title: 'Asset Return Record',
@@ -688,12 +734,18 @@ export class ReportsService {
 
       // SVC: Improve — repair history: turnaround, outcomes, repeat repairs.
       case 'REPAIR_HISTORY': {
-        const repairs = await this.repairRepo
+        const repairsQb = this.repairRepo
           .createQueryBuilder('r')
           .leftJoinAndSelect('r.asset', 'asset')
           .leftJoinAndSelect('r.holder', 'holder')
-          .orderBy('r.openedAt', 'DESC')
-          .getMany();
+          .orderBy('r.openedAt', 'DESC');
+        const openedFrom = parseDateBound(range.from, 'start');
+        const openedTo = parseDateBound(range.to, 'end');
+        if (openedFrom)
+          repairsQb.andWhere('r.openedAt >= :openedFrom', { openedFrom });
+        if (openedTo)
+          repairsQb.andWhere('r.openedAt <= :openedTo', { openedTo });
+        const repairs = await repairsQb.getMany();
         const day = (d: Date | string | null) =>
           d ? new Date(d).toISOString().slice(0, 10) : '—';
         const turnaround = (r: AssetRepairEntity) =>
@@ -734,13 +786,19 @@ export class ReportsService {
       }
 
       case 'DISPOSAL': {
-        const disposal = await this.assetRepo
+        const disposalQb = this.assetRepo
           .createQueryBuilder('a')
           .where('a.status IN (:...statuses)', {
             statuses: [AssetStatus.FLAGGED_FOR_DISPOSAL, AssetStatus.DISPOSED],
           })
-          .orderBy('a.updatedAt', 'DESC')
-          .getMany();
+          .orderBy('a.updatedAt', 'DESC');
+        const updatedFrom = parseDateBound(range.from, 'start');
+        const updatedTo = parseDateBound(range.to, 'end');
+        if (updatedFrom)
+          disposalQb.andWhere('a.updatedAt >= :updatedFrom', { updatedFrom });
+        if (updatedTo)
+          disposalQb.andWhere('a.updatedAt <= :updatedTo', { updatedTo });
+        const disposal = await disposalQb.getMany();
         return {
           title: 'Disposal Documentation Report',
           headers: [
