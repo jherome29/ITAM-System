@@ -12,6 +12,9 @@
 # ─── Local test-account notes (plaintext dev passwords) ──────
 users.md
 
+# ─── Local tool config (holds a live GitHub token — never commit) ───
+.codex/
+
 # ─── Demo-seed credentials (real logins — never commit) ──────
 Backend/test/demo-seed/accounts.local.json
 Backend/scripts/cicc-import/accounts.local.json
