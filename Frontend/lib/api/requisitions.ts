@@ -21,8 +21,8 @@ export interface Requisition {
   submittedAt: string;
   createdAt: string;
   updatedAt: string;
-  /** Minimal summaries from the API — name/employee ID/section only. */
-  requester?: { id: string; name: string; employeeId: string; officeOrSection: string; division?: string } | null;
+  /** The requester's full allowed profile (CLAUDE.md §8.4); the approver stays name/employee ID only. */
+  requester?: { id: string; name: string; employeeId: string; officeOrSection: string; division?: string; role?: string; email?: string } | null;
   approver?: { id: string; name: string; employeeId: string } | null;
   /** Replacement requisitions only — the unit being replaced. */
   replacedAsset?: ReplacedAsset | null;

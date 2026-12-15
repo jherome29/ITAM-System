@@ -9,6 +9,7 @@ import { RecordPrints, usePrintPrompt } from '@/components/shared/RecordPrints';
 import { FulfillmentHandover } from '@/components/requisitions/FulfillmentHandover';
 import { IssuedSupplies } from '@/components/requisitions/IssuedSupplies';
 import { RequisitionDetailView, SlaBadge } from '@/components/requisitions/RequisitionDetailView';
+import { EmployeePreviewButton } from '@/components/shared/EmployeePreview';
 import { requisitionItemsLabel } from '@/lib/requisitions/catalogue-items';
 import {
   defaultStockId,
@@ -45,7 +46,7 @@ import { DEFAULT_PAGE_SIZE, clampPage, pageSlice } from '@/lib/pagination';
 
 // The custody pages sort asset rows by one of these keys; the requisition pages have their own list.
 const ASSET_SORT_KEYS = ['item', 'status', 'heldBy', 'location'] as const;
-const SORT_LABEL: Record<string, string> = { issuedNewest: 'Issued date: Newest first', issuedOldest: 'Issued date: Oldest first', item: 'Item', status: 'Status', heldBy: 'Held by', location: 'Location' };
+const SORT_LABEL: Record<string, string> = { issuedNewest: 'Issued date: Newest first', issuedOldest: 'Issued date: Oldest first', item: 'Item', status: 'Status', heldBy: 'Assigned to', location: 'Location' };
 
 type Row = AssetRow;
 type RecordSelection = { row: Row; mode: 'view' | 'manage' };
@@ -435,7 +436,7 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
     ['Location', String(selected.location || 'Not recorded')],
     ['Condition', humanize(String(selected.condition ?? ''))],
     ['Status', humanize(String(selected.status ?? ''))],
-    ['Held by', String(selected.heldBy || 'Not issued')],
+    ['Assigned to', String(selected.heldBy || 'Not issued')],
     ['Last issued', String(selected.issuedDateLabel || 'Not recorded')],
     ['Requisition no.', String(selected.lastIssuedFor || 'Not recorded')],
     ['Expected return', String(selected.returnDate || 'Not recorded')],
@@ -495,7 +496,7 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
                 {isCustodyPage && <th className={thClass}>Requisition no.</th>}
                 <th className={thClass}>{isRequisitionPage ? 'Request' : 'Asset'}</th>
                 {isCustodianFulfillment && <th className={thClass}>Requested item</th>}
-                <th className={thClass}>{isRequisitionPage ? 'Requested by' : 'Held by'}</th>
+                <th className={thClass}>{isRequisitionPage ? 'Requested by' : 'Assigned to'}</th>
                 {isCustodyPage && <th className={thClass}>Issued date</th>}
                 <th className={thClass}>{isRequisitionPage ? 'Required by' : 'Location'}</th>
                 <th className={thClass}>Status</th>
@@ -532,7 +533,7 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
                   {liveReq && (
                     <>
                       <td className={tdClass}>
-                        <p className="font-semibold text-slate-800">{liveReq.requester?.name ?? 'Unknown requester'}</p>
+                        <p className="font-semibold text-slate-800">{liveReq.requester ? <EmployeePreviewButton person={liveReq.requester} /> : 'Unknown requester'}</p>
                         <p className="text-xs text-slate-500">{[liveReq.requester?.employeeId, liveReq.requester?.officeOrSection, requisitionTypeLabel(liveReq.requisitionType)].filter(Boolean).join(' · ')}</p>
                       </td>
                       <td className={tdClass}>
@@ -545,7 +546,7 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
                   <td className={tdClass}>
                     <div className="flex justify-end gap-2">
                       <button type="button" onClick={() => setSelection({ row, mode: 'view' })} className={buttonClass({ variant: 'secondary', size: 'sm' })}>View</button>
-                      <button type="button" onClick={() => setSelection({ row, mode: 'manage' })} className={buttonClass({ size: 'sm' })}>Manage</button>
+                      <button type="button" onClick={() => setSelection({ row, mode: 'manage' })} className={buttonClass({ size: 'sm' })}>{isRequisitionPage ? 'Review' : 'Manage'}</button>
                     </div>
                   </td>
                 </tr>
@@ -573,7 +574,7 @@ export function WorkflowPage({ role, slug, openId }: Readonly<{
                     ['Serial no.', selected.serialNumber],
                     ['Status', humanize(String(selected.status))],
                     ['Condition', humanize(String(selected.condition))],
-                    ['Held by', selected.heldBy],
+                    ['Assigned to', selected.heldBy],
                     ['Due back', selected.returnDate ? `${String(selected.returnDate)}${selected.overdue ? ' — overdue' : ''}` : '—'],
                     ['Location', selected.location],
                   ] as const).map(([label, value]) => (

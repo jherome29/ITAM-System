@@ -74,7 +74,7 @@ export function IssuedSupplies() {
                       : <Chip>Not recorded</Chip>}
                   </td>
                   <td className="px-4 py-3">
-                    {row.requisitionId && <button type="button" onClick={() => setSelected(row)} className={buttonClass({ size: 'sm' })}>Manage</button>}
+                    {row.requisitionId && <button type="button" onClick={() => setSelected(row)} className={buttonClass({ size: 'sm' })}>View</button>}
                   </td>
                 </tr>
               ))}

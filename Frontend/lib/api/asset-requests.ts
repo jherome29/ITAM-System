@@ -36,7 +36,7 @@ export interface AssetRequest {
   cancelledAt: string | null;
   createdAt: string;
   updatedAt: string;
-  requester: (AssetRequestPerson & { officeOrSection: string }) | null;
+  requester: (AssetRequestPerson & { officeOrSection: string; division?: string; role?: string; email?: string }) | null;
   decidedBy: AssetRequestPerson | null;
   completedBy: AssetRequestPerson | null;
   asset: {

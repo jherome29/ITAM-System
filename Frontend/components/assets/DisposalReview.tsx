@@ -195,7 +195,8 @@ function DisposalRecord({ assetId, mode }: Readonly<{ assetId: string; mode: Mod
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
             <Fact label="Property number">{asset.propertyNumber || '—'}</Fact>
             <Fact label="Asset type">{asset.assetType}</Fact>
-            <Fact label="Location">{asset.officeLocation || asset.officeOrSection || '—'}</Fact>
+            <Fact label="Office / Section">{asset.officeOrSection || '—'}</Fact>
+            <Fact label="Physical Location">{asset.officeLocation || '—'}</Fact>
             <Fact label="Flag reason">{reason || 'No flag reason recorded.'}</Fact>
           </dl>
           {mode === 'custodian' && !completed && (

@@ -110,7 +110,7 @@ export function ReplacementReview({ eyebrow, assetBasePath }: Readonly<{ eyebrow
       <Panel title="Due for replacement" detail="Held items that meet a replacement criterion but have no open request. The holder can request one from My Assigned Assets.">
         <TableWrap>
           <table className="w-full min-w-[900px]">
-            <thead><tr><th className={thClass}>Asset</th><th className={thClass}>Holder</th><th className={thClass}>Criterion</th><th className={thClass}>Repairs (12 mo)</th><th className={thClass}>Acquired</th><th className={thClass}>Why</th></tr></thead>
+            <thead><tr><th className={thClass}>Asset</th><th className={thClass}>Assigned to</th><th className={thClass}>Criterion</th><th className={thClass}>Repairs (12 mo)</th><th className={thClass}>Acquired</th><th className={thClass}>Why</th></tr></thead>
             <tbody>
               {pagedCandidates.pageItems.map((a) => (
                 <tr key={a.id} className="hover:bg-blue-50/40">

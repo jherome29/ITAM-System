@@ -43,7 +43,9 @@ describe('RequisitionDetailView', () => {
   it('shows requisition facts in View without the workflow sections', () => {
     const html = renderToStaticMarkup(<RequisitionDetailView request={request} fulfillment detailsOnly />);
     expect(html).toContain('REQ-2026-0013');
-    expect(html).toContain('Requester division');
+    expect(html).toContain('Division');
+    // The requester's name is clickable, opening their full profile.
+    expect(html).toMatch(/<button[^>]*>Example Employee<\/button>/);
     expect(html).toContain('Not in inventory');
     expect(html).toContain('Laptop for assigned duties.');
     expect(html).not.toContain('Approval note for the workflow');

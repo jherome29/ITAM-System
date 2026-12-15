@@ -22,7 +22,7 @@ export interface Repair {
   outcome: RepairOutcome | null;
   completedAt: string | null;
   completedBy: { id: string; name: string; employeeId: string } | null;
-  holder: { id: string; name: string; employeeId: string } | null;
+  holder: { id: string; name: string; employeeId: string; officeOrSection?: string; division?: string; role?: string; email?: string } | null;
   asset: {
     id: string;
     itemDescription: string;
