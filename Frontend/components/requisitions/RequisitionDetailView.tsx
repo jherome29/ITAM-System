@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { AlertTriangle, FileDown } from 'lucide-react';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { requisitionsApi, type Requisition, type RequisitionDocument } from '@/lib/api/requisitions';
@@ -15,6 +15,7 @@ import {
 } from '@/lib/requisitions/requisition-view';
 import { Chip } from '@/components/ui/Chip';
 import { RecordPrints } from '@/components/shared/RecordPrints';
+import { EmployeePreviewButton } from '@/components/shared/EmployeePreview';
 import { humanize } from '@/lib/text';
 
 // The SLA countdown is a chip in the shared tones: red once overdue, amber when close.
@@ -108,20 +109,25 @@ export function RequisitionDetailView({ request, fulfillment = false, detailsOnl
 }>) {
   const items = request.items ?? [];
   const totalQty = items.reduce((sum, item) => sum + item.quantity, 0);
-  const facts: Array<[string, string]> = [
-    ['Request No.', request.requestNumber],
-    ['Requested by', fulfillment && request.requester
-      ? `${request.requester.name} · ${request.requester.employeeId}`
+  const facts: Array<[string, ReactNode]> = [
+    ['Requisition no.', request.requestNumber],
+    ['Requested by', request.requester
+      ? <>
+          <EmployeePreviewButton person={request.requester} />
+          {fulfillment
+            ? ` · ${request.requester.employeeId}`
+            : ` · ${[request.requester.employeeId, request.requester.officeOrSection].filter(Boolean).join(' · ')}`}
+        </>
       : requesterLabel(request.requester)],
-    ['Approving officer', request.approver ? `${request.approver.name} · ${request.approver.employeeId}` : 'Not yet assigned'],
+    ['Approving Officer', request.approver ? `${request.approver.name} · ${request.approver.employeeId}` : 'Not yet assigned'],
     ['Request type', humanize(request.requisitionType)],
     ['Total quantity', String(totalQty)],
     ['Required by', formatDate(request.requiredDate)],
   ];
   if (fulfillment) {
     facts.push(
-      ['Requester division', request.requester?.division || 'Not recorded'],
-      ['Requester office / section', request.requester?.officeOrSection || 'Not recorded'],
+      ['Division', request.requester?.division || 'Not recorded'],
+      ['Office / Section', request.requester?.officeOrSection || 'Not recorded'],
     );
   }
 

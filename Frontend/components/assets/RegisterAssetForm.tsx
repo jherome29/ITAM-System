@@ -445,7 +445,7 @@ export function RegisterAssetForm({
               placeholder="e.g. ICT Section"
             />
           </Field>
-          <Field label="Office Location">
+          <Field label="Physical Location">
             <input
               className={controlClass}
               value={form.officeLocation}

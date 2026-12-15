@@ -134,9 +134,9 @@ export function BarcodeLookup({ detailBasePath, eyebrow }: Readonly<{ detailBase
                 <Fact label="Serial number">{result.serialNumber || '—'}</Fact>
                 <Fact label="Class and type">{[result.assetClass, result.assetType].filter(Boolean).join(' · ') || '—'}</Fact>
                 <Fact label="Condition"><span className="capitalize">{result.condition?.replace(/_/g, ' ') || '—'}</span></Fact>
-                <Fact label="Office or section">{result.officeOrSection || '—'}</Fact>
-                <Fact label="Location">{result.officeLocation || '—'}</Fact>
-                {result.custodian && <Fact label="Held by">{result.custodian.name} · {result.custodian.employeeId}</Fact>}
+                <Fact label="Office / Section">{result.officeOrSection || '—'}</Fact>
+                <Fact label="Physical Location">{result.officeLocation || '—'}</Fact>
+                {result.custodian && <Fact label="Assigned to">{result.custodian.name} · {result.custodian.employeeId}</Fact>}
               </dl>
               <div className="flex flex-col gap-2 border-t border-slate-100 p-5 sm:flex-row">
                 <button type="button" onClick={() => router.push(`${detailBasePath}/${result.id}`)} className={`${buttonClass()} w-full sm:w-auto`}>

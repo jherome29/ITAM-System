@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, CheckCircle2, Clock, Wrench } from 'lucide-react';
 import { AdminPageHeader, Field, MetricCard, PrimaryButton, SearchToolbar, SecondaryButton, StatusChip, TableWrap, inputClass, tdClass, tdNoWrapClass, thClass } from '@/components/admin/AdminUi';
 import { CenteredModal } from '@/components/ui/CenteredModal';
@@ -21,6 +21,7 @@ import { EmptyRow } from '@/components/ui/EmptyRow';
 import { ClampText } from '@/components/ui/ClampText';
 import { Pager } from '@/components/ui/Pager';
 import { RecordPrints, usePrintPrompt } from '@/components/shared/RecordPrints';
+import { EmployeePreviewButton } from '@/components/shared/EmployeePreview';
 import { usePaged } from '@/lib/use-paged';
 
 const FILTERS = [
@@ -310,13 +311,13 @@ export function RepairQueue({
         )}
         <TableWrap>
           <table className="w-full text-left text-sm">
-            <thead><tr><th className={thClass}>Asset</th><th className={thClass}>Held by</th><th className={thClass}>Service</th><th className={thClass}>Opened</th><th className={thClass}>Due back</th><th className={thClass}>Status</th><th className={`${thClass} text-right`}>Actions</th></tr></thead>
+            <thead><tr><th className={thClass}>Asset</th><th className={thClass}>Assigned to</th><th className={thClass}>Service</th><th className={thClass}>Opened</th><th className={thClass}>Due back</th><th className={thClass}>Status</th><th className={`${thClass} text-right`}>Actions</th></tr></thead>
             <tbody>
               {paged.pageItems.map((r) => {
                 const status = statusOf(r);
                 return <tr key={r.id} className="hover:bg-blue-50/40">
                   <td className={tdClass}><p className="font-bold text-slate-950"><ClampText lines={2}>{r.asset?.itemDescription}</ClampText></p><p className="text-xs text-slate-500">{[r.asset?.propertyNumber, r.asset && `${r.asset.assetType} · ${r.asset.assetClass}`].filter(Boolean).join(' · ')}</p></td>
-                  <td className={tdClass}>{r.holder ? <><p>{r.holder.name}</p><p className="text-xs text-slate-500">{r.holder.employeeId}</p></> : <span className="text-slate-500">In stock</span>}</td>
+                  <td className={tdClass}>{r.holder ? <><p><EmployeePreviewButton person={r.holder} /></p><p className="text-xs text-slate-500">{r.holder.employeeId}</p></> : <span className="text-slate-500">In stock</span>}</td>
                   <td className={tdClass}>{SERVICE_TYPE_LABEL[r.serviceType]}{r.serviceProvider ? <p className="text-xs text-slate-500">{r.serviceProvider}</p> : null}</td>
                   <td className={tdNoWrapClass}>{formatDate(r.openedAt)}</td>
                   <td className={tdClass}>{r.completedAt ? formatDate(r.completedAt) : formatDate(r.dueDate)}</td>
@@ -337,12 +338,14 @@ export function RepairQueue({
             <dl className="grid grid-cols-2 gap-3 text-sm">
               {([
                 ['Property #', selected.asset?.propertyNumber ?? '—'],
-                ['Holder', selected.holder ? `${selected.holder.name} · ${selected.holder.employeeId}` : 'In stock'],
+                ['Assigned to', selected.holder
+                  ? <><EmployeePreviewButton person={selected.holder} /> · {selected.holder.employeeId}</>
+                  : 'In stock'],
                 ['Opened', formatDateTime(selected.openedAt)],
                 [selected.completedAt ? 'Closed' : 'Due back', selected.completedAt ? formatDateTime(selected.completedAt) : formatDate(selected.dueDate)],
                 ['Condition', humanize(selected.asset?.condition) || '—'],
                 ['Status', statusOf(selected).label],
-              ] as const).map(([label, value]) => <div key={label} className="rounded-lg bg-slate-50 p-3"><dt className="text-xs font-bold uppercase tracking-wide text-slate-500">{label}</dt><dd className="mt-1 font-semibold text-slate-900">{value}</dd></div>)}
+              ] as Array<[string, ReactNode]>).map(([label, value]) => <div key={label} className="rounded-lg bg-slate-50 p-3"><dt className="text-xs font-bold uppercase tracking-wide text-slate-500">{label}</dt><dd className="mt-1 font-semibold text-slate-900">{value}</dd></div>)}
             </dl>
             {selected.overdue && <Notice tone="red" icon={<Clock className="mt-0.5 h-5 w-5 flex-none" aria-hidden="true" />}>Past its expected completion — update the date or record the outcome.</Notice>}
             <div><p className="text-xs font-bold text-slate-500">Reported problem</p><p className="mt-1 whitespace-pre-line text-sm text-slate-700">{selected.reportedProblem ?? 'No description was recorded when it went in.'}</p></div>
