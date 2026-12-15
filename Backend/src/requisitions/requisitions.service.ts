@@ -64,14 +64,17 @@ const FULFILLER_LABEL: Partial<Record<UserRole, string>> = {
   [UserRole.PROPERTY_CUSTODIAN]: 'Asset Custodian',
 };
 
-/** Who submitted a requisition — just enough for an approver or custodian to
- *  identify them (CLAUDE.md §8.4). Never email, role, or credential hashes. */
+/** Who submitted a requisition — the full allowed profile (CLAUDE.md §8.4),
+ *  so an approver or custodian can preview the requester's details. Never
+ *  credential hashes. */
 export interface RequesterSummary {
   id: string;
   name: string;
   employeeId: string;
   officeOrSection: string;
   division: string;
+  role: string;
+  email: string;
 }
 
 /** Item names compare ignoring case and stray spacing ("  usb DRIVES " = "USB drives"). */
@@ -87,6 +90,8 @@ function toRequesterSummary(user?: UserEntity | null): RequesterSummary | null {
     employeeId: user.employeeId,
     officeOrSection: user.officeOrSection,
     division: user.division,
+    role: user.role,
+    email: user.email,
   };
 }
 

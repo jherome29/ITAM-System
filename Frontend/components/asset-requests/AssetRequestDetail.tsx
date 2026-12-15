@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { CheckSquare, FileDown } from 'lucide-react';
 import { StatusChip } from '@/components/admin/AdminUi';
 import { AttachmentGallery } from './AttachmentGallery';
 import { RecordPrints } from '@/components/shared/RecordPrints';
+import { EmployeePreviewButton } from '@/components/shared/EmployeePreview';
 import { assetRequestsApi, type AssetRequest, type AssetRequestDocument } from '@/lib/api/asset-requests';
 import {
   FORM_LABEL,
@@ -125,10 +126,12 @@ export function AssetRequestDetail({
 }: Readonly<{ request: AssetRequest; audience?: 'requester' | 'custodian'; onRegenerate?: () => void }>) {
   const steps = audience === 'requester' ? nextSteps(r) : null;
   const outcome = outcomeSummary(r);
-  const facts: Array<[string, string]> = [
+  const facts: Array<[string, ReactNode]> = [
     ['Type', REQUEST_TYPE_LABEL[r.type]],
     [REQUEST_DATE_COPY[r.type].detailLabel, formatDate(r.preferredDate)],
-    ['Requested by', r.requester ? `${r.requester.name} · ${r.requester.employeeId}` : '—'],
+    ['Requested by', r.requester
+      ? <><EmployeePreviewButton person={r.requester} /> · {r.requester.employeeId}</>
+      : '—'],
     ['Handled by', r.custodianLabel ?? '—'],
   ];
   return (

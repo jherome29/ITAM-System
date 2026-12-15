@@ -304,8 +304,9 @@ export class AssetRequestsService {
   ) {}
 
   // ── View shape ─────────────────────────────────────────────────────────────
-  // Requester / actors reduced to name + employee ID (CLAUDE.md §8.4); the
-  // attachment blob never leaves through this path.
+  // Requester / actors carry the full allowed profile (CLAUDE.md §8.4) so the
+  // custodian deciding this request can preview who filed it; the attachment
+  // blob never leaves through this path.
   private toView(
     req: AssetRequestEntity,
     people: Record<string, UserEntity | null | undefined> = {},
@@ -361,6 +362,9 @@ export class AssetRequestsService {
             name: fullName(requester),
             employeeId: requester.employeeId,
             officeOrSection: requester.officeOrSection,
+            division: requester.division,
+            role: requester.role,
+            email: requester.email,
           }
         : null,
       decidedBy: person(req.decidedById),

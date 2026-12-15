@@ -12,6 +12,7 @@ import { usePrintPrompt } from '@/components/shared/RecordPrints';
 import { AdminPageHeader, Field, Panel, PrimaryButton, SearchToolbar, SecondaryButton, StatusChip, TableWrap, inputClass, tdClass, tdNoWrapClass, thClass } from '@/components/admin/AdminUi';
 import { AssetRequestDetail } from './AssetRequestDetail';
 import { AttachmentPicker } from './AttachmentPicker';
+import { EmployeePreviewButton } from '@/components/shared/EmployeePreview';
 import { assetRequestsApi, type AssetRequest, type ReturnCondition } from '@/lib/api/asset-requests';
 import {
   REQUEST_STATUS_LABEL,
@@ -230,7 +231,7 @@ export function AssetRequestQueue({ eyebrow, openId, focusId, adminFallback = fa
                   </td>
                   <td className={tdClass}><ClampText>{r.asset?.itemDescription}</ClampText>{pendingReturns && <p className="text-xs text-slate-500">{r.asset?.propertyNumber}</p>}</td>
                   <td className={tdClass}>
-                    <p>{r.requester?.name ?? '—'}</p>
+                    <p>{r.requester ? <EmployeePreviewButton person={r.requester} /> : '—'}</p>
                     <p className="text-xs text-slate-500">{r.requester?.employeeId}</p>
                   </td>
                   <td className={tdNoWrapClass}>{pendingReturns ? formatDate(r.preferredDate) : formatDateTime(r.createdAt)}</td>

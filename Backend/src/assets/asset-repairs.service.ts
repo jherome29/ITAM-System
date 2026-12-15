@@ -136,12 +136,18 @@ export class AssetRepairsService {
             employeeId: completedBy.employeeId,
           }
         : null,
-      // Name + employee ID only (CLAUDE.md §8.4).
+      // The full allowed profile (CLAUDE.md §8.4) — the custodian (and admin on
+      // the fallback case) can already act on this repair, so previewing the
+      // holder's details here is the same access, just richer than name + ID.
       holder: r.holder
         ? {
             id: r.holder.id,
             name: fullName(r.holder),
             employeeId: r.holder.employeeId,
+            officeOrSection: r.holder.officeOrSection,
+            division: r.holder.division,
+            role: r.holder.role,
+            email: r.holder.email,
           }
         : null,
       asset: r.asset

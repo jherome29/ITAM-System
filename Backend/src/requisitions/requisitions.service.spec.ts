@@ -2955,8 +2955,9 @@ describe('RequisitionsService', () => {
   // ── findAll() ─────────────────────────────────────────────────────────────
   // ── Requester summary — approvers/custodians identify WHO asked ──────────
   // Supervisors can't call GET /users, so the requisition payload itself must
-  // carry a minimal requester summary (CLAUDE.md §8.4: name, employee ID,
-  // section — never email, role, or credential hashes).
+  // carry the requester summary: the full allowed profile (CLAUDE.md §8.4 —
+  // name, employee ID, division, section, role, email), so the employee
+  // preview popover can show it — never credential hashes.
   describe('requester summary', () => {
     const requester = {
       id: 'emp-uuid-1',
@@ -2964,6 +2965,7 @@ describe('RequisitionsService', () => {
       lastName: 'Dela Cruz',
       employeeId: 'CICC-EMP-001',
       officeOrSection: 'Cybercrime Operations',
+      division: 'Cybercrime Division',
       email: 'juan@cicc.gov.ph',
       passwordHash: '$2b$12$secret',
       refreshTokenHash: 'rt-secret',
@@ -2974,6 +2976,9 @@ describe('RequisitionsService', () => {
       name: 'Juan Dela Cruz',
       employeeId: 'CICC-EMP-001',
       officeOrSection: 'Cybercrime Operations',
+      division: 'Cybercrime Division',
+      role: UserRole.EMPLOYEE,
+      email: 'juan@cicc.gov.ph',
     };
     // The requester sees who is approving, not a raw supervisorId UUID.
     const approver = {
@@ -2990,14 +2995,14 @@ describe('RequisitionsService', () => {
       name: 'Maria Santos',
       employeeId: 'CICC-SUP-001',
     };
+    // The approver summary stays minimal (name, employee ID) — the preview
+    // feature only expands the requester/holder, never the decider.
     const expectMinimal = (row: object) => {
       expect(row).not.toHaveProperty('requestedBy');
       expect(row).not.toHaveProperty('supervisor');
-      expect(JSON.stringify(row)).not.toMatch(/maria@cicc/);
       const json = JSON.stringify(row);
-      expect(json).not.toMatch(
-        /passwordHash|refreshTokenHash|juan@cicc|\$2b\$/,
-      );
+      expect(json).not.toMatch(/maria@cicc/);
+      expect(json).not.toMatch(/passwordHash|refreshTokenHash|\$2b\$/);
     };
 
     it('findAll() joins the requester and returns only the summary', async () => {
