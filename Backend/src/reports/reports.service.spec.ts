@@ -5,7 +5,7 @@ import {
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
-import { ILike, Not } from 'typeorm';
+import { Between, ILike, MoreThanOrEqual, Not } from 'typeorm';
 import { ReportsService } from './reports.service';
 import { GeneratedReportEntity } from './entities/generated-report.entity';
 import { GeneratedFormEntity } from './entities/generated-form.entity';
@@ -251,6 +251,27 @@ describe('ReportsService', () => {
 
     // The archive is searched by form type and by the number written on the
     // paper copy; filtering only the rows already on screen would miss the rest.
+    it('filters by generated date range', async () => {
+      mockFormRepo.findAndCount.mockResolvedValue([[], 0]);
+
+      await service.findAllForms(1, 15, {
+        generatedFrom: '2026-09-01',
+        generatedTo: '2026-09-30',
+      });
+
+      expect(mockFormRepo.findAndCount).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            formType: Not(OfficialFormType.RECORD_PRINT),
+            generatedAt: Between(
+              new Date('2026-09-01T00:00:00.000Z'),
+              new Date('2026-09-30T23:59:59.999Z'),
+            ),
+          },
+        }),
+      );
+    });
+
     it('filters by form type and by document number on the server', async () => {
       mockFormRepo.findAndCount.mockResolvedValue([[], 0]);
 
@@ -678,6 +699,7 @@ describe('ReportsService', () => {
 
     const makeDisposalQb = (assets: AssetEntity[]) => ({
       where: jest.fn().mockReturnThis(),
+      andWhere: jest.fn().mockReturnThis(),
       orderBy: jest.fn().mockReturnThis(),
       getMany: jest.fn().mockResolvedValue(assets),
     });
@@ -703,6 +725,42 @@ describe('ReportsService', () => {
       expect(r.rows[0][10]).toBe('—'); // null date → fallback
     });
 
+    it('ASSET_MASTER_LIST filters by acquisitionDate when a range is given', async () => {
+      mockAssetRepo.find.mockResolvedValue([]);
+
+      await fetch('ASSET_MASTER_LIST', {
+        from: '2026-09-01',
+        to: '2026-09-30',
+      });
+
+      expect(mockAssetRepo.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            acquisitionDate: Between(
+              new Date('2026-09-01T00:00:00.000Z'),
+              new Date('2026-09-30T23:59:59.999Z'),
+            ),
+          },
+        }),
+      );
+    });
+
+    it('ASSET_MASTER_LIST supports an open-ended range (from only)', async () => {
+      mockAssetRepo.find.mockResolvedValue([]);
+
+      await fetch('ASSET_MASTER_LIST', { from: '2026-09-01' });
+
+      expect(mockAssetRepo.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            acquisitionDate: MoreThanOrEqual(
+              new Date('2026-09-01T00:00:00.000Z'),
+            ),
+          },
+        }),
+      );
+    });
+
     it('REQUISITION_HISTORY maps reqs and shows — for null fulfilledAt', async () => {
       mockReqRepo.find.mockResolvedValue([
         {
@@ -724,6 +782,26 @@ describe('ReportsService', () => {
       expect(r.rows[0][6]).toBe('—'); // null fulfilledAt
     });
 
+    it('REQUISITION_HISTORY filters by submittedAt when a range is given', async () => {
+      mockReqRepo.find.mockResolvedValue([]);
+
+      await fetch('REQUISITION_HISTORY', {
+        from: '2026-09-01',
+        to: '2026-09-30',
+      });
+
+      expect(mockReqRepo.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            submittedAt: Between(
+              new Date('2026-09-01T00:00:00.000Z'),
+              new Date('2026-09-30T23:59:59.999Z'),
+            ),
+          },
+        }),
+      );
+    });
+
     it('ASSET_ISSUANCE returns issued asset rows', async () => {
       mockAssetRepo.find.mockResolvedValue([
         makeAsset({ status: AssetStatus.ISSUED }),
@@ -733,6 +811,24 @@ describe('ReportsService', () => {
 
       expect(r.title).toBe('Asset Issuance Record');
       expect(r.rows).toHaveLength(1);
+    });
+
+    it('ASSET_ISSUANCE filters by updatedAt when a range is given, on top of the issued-status filter', async () => {
+      mockAssetRepo.find.mockResolvedValue([]);
+
+      await fetch('ASSET_ISSUANCE', { from: '2026-09-01', to: '2026-09-30' });
+
+      expect(mockAssetRepo.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            status: AssetStatus.ISSUED,
+            updatedAt: Between(
+              new Date('2026-09-01T00:00:00.000Z'),
+              new Date('2026-09-30T23:59:59.999Z'),
+            ),
+          },
+        }),
+      );
     });
 
     it('ASSET_RETURN shows receipt-time details and labels audit-only gaps', async () => {
@@ -781,6 +877,26 @@ describe('ReportsService', () => {
       ]);
     });
 
+    it('ASSET_RETURN keeps only the rows whose received_at falls inside the range', async () => {
+      mockAssetRepo.manager.query.mockResolvedValue([
+        {
+          received_at: new Date('2026-11-27T05:03:00Z'),
+          request_number: 'AR-2026-0015',
+          source: 'Return request',
+        },
+        {
+          received_at: new Date('2026-11-01T05:00:00Z'),
+          request_number: 'AR-2026-0001',
+          source: 'Return request',
+        },
+      ]);
+
+      const r = await fetch('ASSET_RETURN', { to: '2026-11-20' });
+
+      expect(r.rows).toHaveLength(1);
+      expect(r.rows[0][1]).toBe('AR-2026-0001');
+    });
+
     it('PHYSICAL_COUNT counts what is still on the books, not disposed assets', async () => {
       mockAssetRepo.find.mockResolvedValue([makeAsset()]);
 
@@ -815,6 +931,20 @@ describe('ReportsService', () => {
       expect(r.title).toBe('Disposal Documentation Report');
       expect(r.rows[0][7]).toBe('—'); // null cost
       expect(r.rows[1][7]).toBe('PHP 25,000.00'); // not "₱": the PDF font prints it as "±"
+    });
+
+    it('DISPOSAL filters by updatedAt when a range is given', async () => {
+      const qb = makeDisposalQb([]);
+      mockAssetRepo.createQueryBuilder.mockReturnValue(qb);
+
+      await fetch('DISPOSAL', { from: '2026-09-01', to: '2026-09-30' });
+
+      expect(qb.andWhere).toHaveBeenCalledWith('a.updatedAt >= :updatedFrom', {
+        updatedFrom: new Date('2026-09-01T00:00:00.000Z'),
+      });
+      expect(qb.andWhere).toHaveBeenCalledWith('a.updatedAt <= :updatedTo', {
+        updatedTo: new Date('2026-09-30T23:59:59.999Z'),
+      });
     });
 
     it('REPAIR_HISTORY lists each repair with service, outcome and turnaround', async () => {
@@ -865,6 +995,25 @@ describe('ReportsService', () => {
       expect(r.rows[1]).toEqual(
         expect.arrayContaining(['In stock', 'In-house', 'in progress', 'open']),
       );
+    });
+
+    it('REPAIR_HISTORY filters by openedAt when a range is given', async () => {
+      const qb = {
+        leftJoinAndSelect: jest.fn().mockReturnThis(),
+        orderBy: jest.fn().mockReturnThis(),
+        andWhere: jest.fn().mockReturnThis(),
+        getMany: jest.fn().mockResolvedValue([]),
+      };
+      mockRepairRepo.createQueryBuilder.mockReturnValue(qb);
+
+      await fetch('REPAIR_HISTORY', { from: '2026-09-01', to: '2026-09-30' });
+
+      expect(qb.andWhere).toHaveBeenCalledWith('r.openedAt >= :openedFrom', {
+        openedFrom: new Date('2026-09-01T00:00:00.000Z'),
+      });
+      expect(qb.andWhere).toHaveBeenCalledWith('r.openedAt <= :openedTo', {
+        openedTo: new Date('2026-09-30T23:59:59.999Z'),
+      });
     });
 
     it('rejects a report type it does not know instead of returning an asset list', async () => {

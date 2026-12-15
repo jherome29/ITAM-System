@@ -8,26 +8,8 @@ import { AssetRequestEntity } from '../asset-requests/entities/asset-request.ent
 import { RequisitionEntity } from '../requisitions/entities/requisition.entity';
 import { GeneratedFormEntity } from '../reports/entities/generated-form.entity';
 import { resolveAssetTypeScope } from '../common/utils/asset-type-scope.util';
+import { parseDateBound } from '../common/utils/date-range.util';
 import { AuditAction, UserRole } from '../../../packages/shared/src/enums';
-
-const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
-
-/**
- * Turn a query-string date bound into a Date, or undefined if it cannot be
- * parsed. A date-only string is expanded to the edge of that UTC day so a
- * single-day range (start === end) still matches entries logged during it.
- */
-function parseDateBound(
-  value: string | undefined,
-  edge: 'start' | 'end',
-): Date | undefined {
-  if (!value) return undefined;
-  const iso = DATE_ONLY.test(value)
-    ? `${value}T${edge === 'start' ? '00:00:00.000' : '23:59:59.999'}Z`
-    : value;
-  const parsed = new Date(iso);
-  return Number.isNaN(parsed.getTime()) ? undefined : parsed;
-}
 
 export interface CreateAuditLogDto {
   userId: string;

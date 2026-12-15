@@ -2,21 +2,22 @@
 
 import { useState } from 'react';
 import { Download } from 'lucide-react';
-import { AdminPageHeader, Panel, PrimaryButton } from '@/components/admin/AdminUi';
+import { AdminPageHeader, Panel, PrimaryButton, SecondaryButton } from '@/components/admin/AdminUi';
 import { apiErrorMessage } from '@/lib/api/error-message';
 import { reportsApi } from '@/lib/api/reports';
 import { downloadBlob } from '@/lib/download';
 import { Chip } from '@/components/ui/Chip';
+import { DateRange } from '@/components/ui/DateField';
 import { Notice } from '@/components/ui/Notice';
 
-const ALL_REPORT_TYPES = [
-  { value: 'ASSET_MASTER_LIST', label: 'Asset Master List', detail: 'Every asset with its class, status, location and cost.', formats: ['pdf', 'excel'] as const },
-  { value: 'REQUISITION_HISTORY', label: 'Requisition History Log', detail: 'Requisitions with their status, dates and items.', formats: ['pdf', 'excel'] as const },
-  { value: 'ASSET_ISSUANCE', label: 'Asset Issuance Record', detail: 'Assets issued to personnel.', formats: ['pdf'] as const },
-  { value: 'ASSET_RETURN', label: 'Asset Return Record', detail: 'Assets returned to custody.', formats: ['pdf'] as const },
-  { value: 'PHYSICAL_COUNT', label: 'Physical Count Summary', detail: 'Assets on the books, with condition and location. Disposed assets are left out.', formats: ['pdf', 'excel'] as const },
-  { value: 'DISPOSAL', label: 'Disposal Documentation Report', detail: 'Assets flagged for disposal or disposed.', formats: ['pdf'] as const },
-  { value: 'REPAIR_HISTORY', label: 'Repair History', detail: 'Repairs with turnaround, outcome and repeat repairs.', formats: ['pdf', 'excel'] as const },
+export const ALL_REPORT_TYPES = [
+  { value: 'ASSET_MASTER_LIST', label: 'Asset Master List', detail: 'Every asset with its class, status, location and cost.', formats: ['pdf', 'excel'] as const, dateFilterLabel: 'Acquired' },
+  { value: 'REQUISITION_HISTORY', label: 'Requisition History Log', detail: 'Requisitions with their status, dates and items.', formats: ['pdf', 'excel'] as const, dateFilterLabel: 'Submitted' },
+  { value: 'ASSET_ISSUANCE', label: 'Asset Issuance Record', detail: 'Assets issued to personnel.', formats: ['pdf'] as const, dateFilterLabel: 'Last updated' },
+  { value: 'ASSET_RETURN', label: 'Asset Return Record', detail: 'Assets returned to custody.', formats: ['pdf'] as const, dateFilterLabel: 'Received' },
+  { value: 'PHYSICAL_COUNT', label: 'Physical Count Summary', detail: 'Assets on the books, with condition and location. Disposed assets are left out.', formats: ['pdf', 'excel'] as const, dateFilterLabel: null },
+  { value: 'DISPOSAL', label: 'Disposal Documentation Report', detail: 'Assets flagged for disposal or disposed.', formats: ['pdf'] as const, dateFilterLabel: 'Last updated' },
+  { value: 'REPAIR_HISTORY', label: 'Repair History', detail: 'Repairs with turnaround, outcome and repeat repairs.', formats: ['pdf', 'excel'] as const, dateFilterLabel: 'Opened' },
 ];
 
 export function ReportsContent({
@@ -28,6 +29,8 @@ export function ReportsContent({
   const REPORT_TYPES = reportTypes ? ALL_REPORT_TYPES.filter((r) => reportTypes.includes(r.value)) : ALL_REPORT_TYPES;
   const [selectedReport, setSelectedReport] = useState('');
   const [format, setFormat] = useState<'pdf' | 'excel'>('pdf');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
@@ -41,7 +44,13 @@ export function ReportsContent({
     setError('');
     setSuccess('');
     try {
-      const blob = await reportsApi.generate({ reportType: selectedReport, format });
+      const blob = await reportsApi.generate({
+        reportType: selectedReport,
+        format,
+        ...(currentReport?.dateFilterLabel
+          ? { dateFrom: dateFrom || undefined, dateTo: dateTo || undefined }
+          : {}),
+      });
       const ext = format === 'excel' ? 'xlsx' : 'pdf';
       downloadBlob(blob, `${selectedReport}-${new Date().toISOString().slice(0, 10)}.${ext}`);
       setSuccess(`${currentReport?.label} downloaded.`);
@@ -106,6 +115,20 @@ export function ReportsContent({
                     {f.toUpperCase()}
                   </label>
                 ))}
+              </div>
+            </fieldset>
+          )}
+
+          {currentReport?.dateFilterLabel && (
+            <fieldset>
+              <legend className="mb-2 text-xs font-bold text-slate-600">
+                Date range — {currentReport.dateFilterLabel} (optional)
+              </legend>
+              <div className="flex flex-wrap items-center gap-3">
+                <DateRange from={dateFrom} to={dateTo} onFromChange={setDateFrom} onToChange={setDateTo} />
+                {(dateFrom || dateTo) && (
+                  <SecondaryButton onClick={() => { setDateFrom(''); setDateTo(''); }}>Clear dates</SecondaryButton>
+                )}
               </div>
             </fieldset>
           )}

@@ -151,9 +151,11 @@ editable at runtime (System Admin only, audited, with "last changed … by …")
   guesses (RSMI prices supplies from the stock they came from; the RPCI leaves the
   physical count blank).
 - **Reports & Forms** screen: a catalogue of the 18 forms with record pickers, and
-  the archive (search by document number). Management reports (Asset Master List,
-  Issuance / Return records, Requisition History, Disposal, Physical Count, Repair
-  History, Audit Trail) are generated live; an unknown report type is a 400.
+  the archive (search by document number, form type, and now a **date range** on
+  `generatedAt`). Management reports (Asset Master List, Issuance / Return records,
+  Requisition History, Disposal, Physical Count, Repair History, Audit Trail) are
+  generated live; an unknown report type is a 400. Six of those seven now take an
+  optional **date range** too (Physical Count stays a snapshot, unfiltered).
 
 **UI**
 - **No mock or sample data anywhere in the frontend.** Every reachable screen reads
